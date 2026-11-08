@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120">
+<defs>
+  <style>
+    .bg{fill:#f7f7f4}.ink{fill:#202322}.muted{fill:#737773}.line{fill:none;stroke:#303431;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.thin{fill:none;stroke:#606561;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dash{fill:none;stroke:#434844;stroke-width:2.5;stroke-dasharray:8 9;stroke-linecap:round;stroke-linejoin:round}.panel{fill:#fff;stroke:#d7dad5;stroke-width:2}.wall{fill:#f1f1ed;stroke:#353936;stroke-width:3}.floor{fill:#e7e8e3;stroke:#353936;stroke-width:3}.dark{fill:#303431}.white{fill:#fff}.title{font:600 36px Arial,sans-serif;letter-spacing:.3px;fill:#202322}.subtitle{font:18px Arial,sans-serif;fill:#737773}.label{font:600 18px Arial,sans-serif;fill:#202322}.small{font:15px Arial,sans-serif;fill:#555a56}.tiny{font:13px Arial,sans-serif;fill:#646964}.node{font:700 15px Arial,sans-serif;fill:#fff}.cardtitle{font:700 16px Arial,sans-serif;letter-spacing:1px;fill:#626762}.cardhead{font:700 20px Arial,sans-serif;fill:#202322}.body{font:16px Arial,sans-serif;fill:#414642}.foot{font:14px Arial,sans-serif;fill:#737773}.number{font:700 18px Arial,sans-serif;fill:#fff}
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#454a46"/></marker>
+</defs>
+<rect class="bg" width="1800" height="1120"/>
+<!-- Heading -->
+<text class="title" x="70" y="74">AirCheck</text>
+<text class="subtitle" x="70" y="108">Концепция размещения в помещении и снаружи · 3 узла · 1 контроллер ESP32</text>
+<text class="tiny" x="1728" y="77" text-anchor="end">СХЕМА УСТАНОВКИ / 01</text>
+<path d="M70 132H1730" stroke="#d7dad5" stroke-width="2"/>
+<!-- Scene card -->
+<rect x="60" y="158" width="1055" height="682" rx="16" class="panel"/>
+<text class="cardtitle" x="90" y="198">РАЗРЕЗ ПОМЕЩЕНИЯ</text>
+<!-- House roof / outside ground -->
+<path d="M99 300L410 196L824 300" class="line"/>
+<path d="M112 305L410 211L810 305" class="thin"/>
+<path d="M822 299V738H279V299" class="wall"/>
+<path d="M279 738L822 738L1004 794H463Z" class="floor"/>
+<path d="M822 299L1004 357V794L822 738Z" fill="#f5f5f1" stroke="#353936" stroke-width="3"/>
+<!-- interior wall details -->
+<path d="M279 738V299" class="thin"/>
+<path d="M279 738L463 794" class="thin"/>
+<path d="M293 723H809" stroke="#c9ccc6" stroke-width="2"/>
+<text class="small" x="322" y="341">КОМНАТА</text>
+<!-- Door -->
+<path d="M321 737V506Q321 491 337 491H440V737" class="thin"/>
+<path d="M440 737A104 104 0 0 0 336 633" class="thin"/>
+<circle cx="422" cy="610" r="4" class="dark"/>
+<!-- Indoor node box -->
+<rect x="356" y="426" width="96" height="120" rx="8" fill="#fff" stroke="#2f3430" stroke-width="3"/>
+<path d="M370 443H438M370 455H438" class="thin"/>
+<path d="M372 480H436M372 489H436M372 498H436" stroke="#8a8f89" stroke-width="2"/>
+<circle cx="375" cy="525" r="3" class="dark"/><circle cx="386" cy="525" r="3" class="dark"/><circle cx="397" cy="525" r="3" class="dark"/>
+<circle cx="339" cy="421" r="18" class="dark"/><text class="number" x="339" y="427" text-anchor="middle">1</text>
+<text class="label" x="352" y="570">Внутренний узел</text>
+<text class="tiny" x="352" y="592">SCD41 + SPS30</text>
+<!-- Controller cabinet -->
+<rect x="523" y="493" width="144" height="159" rx="7" fill="#fff" stroke="#2f3430" stroke-width="3"/>
+<rect x="538" y="508" width="114" height="126" rx="4" fill="#f7f7f4" stroke="#777c77" stroke-width="2"/>
+<rect x="556" y="532" width="78" height="54" rx="3" fill="#e9eae5" stroke="#343936" stroke-width="2"/>
+<text x="595" y="554" text-anchor="middle" class="tiny" font-weight="700">ESP32</text>
+<path d="M564 565H626M564 573H626" class="thin"/>
+<path d="M550 604H640" stroke="#c2c6c0" stroke-width="2"/>
+<circle cx="652" cy="521" r="3" class="dark"/><circle cx="652" cy="532" r="3" class="dark"/>
+<circle cx="504" cy="489" r="18" class="dark"/><text class="number" x="504" y="495" text-anchor="middle">3</text>
+<text class="label" x="511" y="679">Шкаф управления</text>
+<text class="tiny" x="511" y="701">единственная ESP32</text>
+<!-- Window opening in front wall -->
+<rect x="687" y="374" width="135" height="151" fill="#fff" stroke="#303431" stroke-width="3"/>
+<path d="M754 375V524M688 449H821" class="thin"/>
+<path d="M694 381L749 444V517L694 459Z" fill="#f0f1ed" stroke="#606561" stroke-width="2"/>
+<!-- actuator -->
+<rect x="725" y="348" width="60" height="18" rx="4" fill="#fff" stroke="#303431" stroke-width="2"/>
+<path d="M755 366V379" class="thin"/>
+<text class="tiny" x="687" y="548">Окно + привод</text>
+<!-- Outdoor node, canopy and wall mount -->
+<path d="M838 442H942L929 424H851Z" fill="#e7e8e3" stroke="#303431" stroke-width="2.5"/>
+<rect x="852" y="448" width="78" height="114" rx="5" fill="#fff" stroke="#303431" stroke-width="3"/>
+<path d="M863 462H919M863 472H919" class="thin"/>
+<path d="M864 493H918M864 501H918" stroke="#8a8f89" stroke-width="2"/>
+<circle cx="945" cy="435" r="18" class="dark"/><text class="number" x="945" y="441" text-anchor="middle">2</text>
+<text class="label" x="837" y="587">Наружный узел</text>
+<text class="tiny" x="837" y="609">SHT45 + SPS30</text>
+<!-- outside ambient / partial tree -->
+<path d="M1000 522V694M1000 555L969 527M1000 572L1030 543M1000 607L971 585" class="thin"/>
+<circle cx="968" cy="514" r="21" fill="#eeeeea" stroke="#9ca19b" stroke-width="2"/><circle cx="1001" cy="498" r="25" fill="#eeeeea" stroke="#9ca19b" stroke-width="2"/><circle cx="1032" cy="520" r="21" fill="#eeeeea" stroke="#9ca19b" stroke-width="2"/>
+<path d="M952 694H1053" class="thin"/>
+<text class="tiny" x="951" y="719">УЛИЦА</text>
+<!-- Sensor/data wiring -->
+<path d="M452 517C477 517 492 535 523 541" class="dash"/>
+<path d="M891 562V668H692V635H667" class="dash"/>
+<circle cx="523" cy="541" r="4" class="dark"/><circle cx="667" cy="635" r="4" class="dark"/>
+
+<!-- actuators and airflow -->
+<rect x="535" y="297" width="82" height="35" rx="4" fill="#fff" stroke="#303431" stroke-width="2.5"/>
+<circle cx="576" cy="314" r="11" fill="none" stroke="#555a56" stroke-width="2"/>
+<path d="M576 303V325M565 314H587" class="thin"/>
+<text class="tiny" x="535" y="285">Вытяжка</text>
+<rect x="536" y="708" width="83" height="25" rx="4" fill="#fff" stroke="#303431" stroke-width="2.5"/>
+<path d="M546 714L554 727M560 714L568 727M574 714L582 727M588 714L596 727" class="thin"/>
+<text class="tiny" x="537" y="759">Приток</text>
+<path d="M580 352V337" class="thin" marker-end="url(#arrow)"/>
+<path d="M580 666V700" class="thin" marker-end="url(#arrow)"/>
+<path d="M686 467H657" class="thin" marker-end="url(#arrow)"/>
+
+<!-- Network link is shown in the connection strip below. -->
+<!-- Node count pill -->
+<rect x="88" y="770" width="352" height="42" rx="21" fill="#e9eae5"/>
+<text class="small" x="112" y="797">2 измерительных корпуса + 1 шкаф управления</text>
+<!-- Right cards -->
+<rect x="1140" y="158" width="590" height="210" rx="16" class="panel"/>
+<circle cx="1184" cy="205" r="18" class="dark"/><text class="node" x="1184" y="210" text-anchor="middle">1</text>
+<text class="cardhead" x="1217" y="211">Внутри комнаты</text>
+<text class="body" x="1180" y="254">SCD41</text><text class="small" x="1270" y="254">CO₂, температура, влажность</text>
+<text class="body" x="1180" y="286">SPS30</text><text class="small" x="1270" y="286">PM2.5</text>
+<text class="tiny" x="1180" y="335">Настенный корпус с открытыми воздушными окнами</text>
+<rect x="1140" y="388" width="590" height="210" rx="16" class="panel"/>
+<circle cx="1184" cy="435" r="18" class="dark"/><text class="node" x="1184" y="440" text-anchor="middle">2</text>
+<text class="cardhead" x="1217" y="441">Снаружи</text>
+<text class="body" x="1180" y="484">SHT45</text><text class="small" x="1270" y="484">температура, влажность</text>
+<text class="body" x="1180" y="516">SPS30</text><text class="small" x="1270" y="516">PM2.5</text>
+<text class="tiny" x="1180" y="565">Под карнизом / козырьком; условия эксплуатации уточнить</text>
+<rect x="1140" y="618" width="590" height="222" rx="16" class="panel"/>
+<circle cx="1184" cy="665" r="18" class="dark"/><text class="node" x="1184" y="670" text-anchor="middle">3</text>
+<text class="cardhead" x="1217" y="671">Шкаф управления</text>
+<rect x="1182" y="699" width="140" height="82" rx="6" fill="#f1f1ed" stroke="#4a4f4b" stroke-width="2"/>
+<text class="tiny" x="1252" y="730" text-anchor="middle" font-weight="700">ESP32-DevKitC</text><text class="tiny" x="1252" y="753" text-anchor="middle">1 плата</text>
+<text class="small" x="1345" y="719">Принимает все 4 датчика</text>
+<text class="small" x="1345" y="746">Управляет окном и вентиляцией</text>
+<text class="tiny" x="1345" y="779">Сеть → локальный сервер AirCheck</text>
+<!-- Bottom connection strip -->
+<rect x="60" y="862" width="1670" height="200" rx="16" class="panel"/>
+<text class="cardtitle" x="90" y="902">ЛОГИКА СОЕДИНЕНИЯ</text>
+<!-- sensors group -->
+<rect x="93" y="925" width="363" height="96" rx="10" fill="#f6f6f2" stroke="#d7dad5" stroke-width="2"/>
+<text class="label" x="118" y="957">4 датчика</text>
+<text class="small" x="118" y="984">SCD41 · SHT45 · SPS30 × 2</text>
+<text class="tiny" x="118" y="1007">Два измерительных корпуса</text>
+<path d="M456 973H619" class="line" marker-end="url(#arrow)"/>
+<text class="tiny" x="537" y="954" text-anchor="middle">проводные шины</text>
+<!-- one controller -->
+<rect x="640" y="925" width="347" height="96" rx="10" fill="#e9eae5" stroke="#353936" stroke-width="2.5"/>
+<text class="label" x="667" y="957">1 × ESP32</text>
+<text class="small" x="667" y="984">сбор · локальное управление</text>
+<text class="tiny" x="667" y="1007">единый контроллер системы</text>
+<!-- parallel paths: actuator control and server telemetry -->
+<path d="M987 957H1070V945H1110" class="line" marker-end="url(#arrow)"/>
+<text class="tiny" x="1055" y="932" text-anchor="middle">GPIO</text>
+<path d="M987 990H1070V1005H1110" class="dash" marker-end="url(#arrow)"/>
+<text class="tiny" x="1054" y="1032" text-anchor="middle">Wi-Fi / HTTPS</text>
+<rect x="1130" y="915" width="310" height="82" rx="10" fill="#f6f6f2" stroke="#d7dad5" stroke-width="2"/>
+<text class="label" x="1152" y="947">Исполнительные</text>
+<text class="small" x="1152" y="975">окно · вытяжка · приток</text>
+<text class="tiny" x="1152" y="990">через отдельные драйверы</text>
+<rect x="1130" y="1005" width="310" height="46" rx="10" fill="#f6f6f2" stroke="#d7dad5" stroke-width="2"/>
+<text class="label" x="1152" y="1035">Сервер AirCheck · панель</text>
+<text class="foot" x="90" y="1040">Компоновка концептуальная: места установки, длины кабелей и пригодность наружного SPS30 нужно подтвердить на объекте.</text>
+</svg>
