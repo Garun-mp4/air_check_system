@@ -82,7 +82,9 @@ export default function AvatarCropDialog({
   useEffect(() => {
     setZoom(1)
     setOffset(null)
-    setImageLoaded(false)
+    // A preloaded blob can finish before this effect or its load handler runs.
+    const image = imageRef.current
+    setImageLoaded(Boolean(image?.complete && image.naturalWidth > 0))
     setCropError(null)
   }, [source.url])
 
