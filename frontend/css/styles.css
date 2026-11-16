@@ -9522,3 +9522,90 @@ body.is-chart-expanded {
   .simulator-workspace.is-expanded .simulator-stage-topline { min-height: 56px; padding-block: var(--spacing-xs); }
   .simulator-workspace.is-expanded .simulator-stage-footer { min-height: 36px; padding-block: var(--spacing-xxs); }
 }
+/* 3D stand controls: shared Cal tokens, consistent density and wrapping. */
+.simulator-sidebar { min-width: 0; overflow-wrap: anywhere; }
+.sim-device-selector { margin: 0; padding: 20px 20px 0; border: 0; }
+.simulator-page select {
+  appearance: none;
+  padding: 10px 36px 10px 12px;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-md);
+  background: var(--color-canvas) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23374151' stroke-width='1.8' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.simulator-page select:hover { border-color: var(--color-muted-soft); }
+.simulator-sidebar select { padding-right: 36px; }
+.sim-tool-group { min-width: 0; }
+.sim-tool-title { display: block; margin-bottom: 8px; }
+.sim-tool-choice-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px; min-height: 64px; }
+.sim-tool-choice-list button > small { text-align: left; color: var(--color-muted); line-height: 1.45; }
+.simulator-page :is(.sim-tool-choice-list, .sim-cutaway-options) button.is-active { border-color: var(--color-ink); background: var(--color-surface-soft); color: var(--color-ink); }
+.sim-speed-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.sim-speed-options button, .sim-cutaway-options button { min-height: 44px; padding: 8px; }
+.sim-cutaway-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sim-cutaway-options button { min-width: 0; font-size: 12px; }
+.sim-control-block-heading { flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.sim-reading-group-title { flex-wrap: wrap; gap: 8px; line-height: 1.4; }
+.sim-device-chip { max-width: 100%; border-radius: var(--rounded-md); white-space: normal; line-height: 1.5; }
+.sim-device-meta > div { min-width: 0; }
+.sim-outdoor-strip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+.sim-outdoor-strip small { width: 100%; text-align: right; }
+.simulator-footnote { display: flex; flex-wrap: wrap; gap: 8px; }
+.simulator-view-toolbar { flex-wrap: wrap; align-items: flex-start; }
+.sim-view-switcher { flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; }
+.sim-camera-hint { flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; line-height: 1.8; }
+.sim-stage-state { flex-wrap: wrap; line-height: 1.6; }
+.simulator-stage-footer { gap: 8px 16px; }
+.sim-debug-slider > span { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; line-height: 1.5; }
+.sim-debug-slider output { flex-shrink: 0; color: var(--color-ink); font-variant-numeric: tabular-nums; font-weight: 600; }
+.sim-debug-slider input { width: 100%; min-width: 0; min-height: 32px; margin: 0; accent-color: var(--color-ink); }
+.sim-debug-panel summary { gap: 12px; min-height: 48px; }
+.sim-debug-panel summary > span { min-width: 0; }
+.sim-debug-panel summary i { transition: transform 120ms ease-out; }
+.sim-debug-panel[open] summary i { transform: rotate(180deg); }
+.simulator-topbar { flex-wrap: wrap; height: auto; padding-block: 10px; gap: 12px 20px; }
+.simulator-topbar-center { flex-wrap: wrap; }
+.simulator-topbar-actions { margin-left: auto; }
+.simulator-page button { touch-action: manipulation; }
+@media (min-width: 941px) and (max-width: 1200px) {
+  .simulator-topbar-center { display: none; }
+  .simulator-stage-hud { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 940px) {
+  .simulator-sidebar { display: flex; flex-direction: column; }
+  .simulator-stage-topline { flex-wrap: wrap; }
+  .sim-stage-quick-actions { flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  .sim-device-selector { padding: 16px 16px 0; }
+  .simulator-topbar { gap: 8px; }
+  .simulator-main-nav.is-open .simulator-nav-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .simulator-nav-tabs button { min-width: 0; padding-inline: 8px; text-align: center; font-size: 12px; }
+  .simulator-stage-topline .sim-stage-quick-actions { width: 100%; gap: 6px; }
+  .sim-compact-select { flex: 1; min-width: 0; }
+  .sim-compact-select select { width: 100%; max-width: none; min-height: 44px; height: 44px; }
+  .simulator-page .sim-icon-button { width: 44px; height: 44px; flex-shrink: 0; }
+  .simulator-page .simulator-fullscreen-toggle.is-active { width: auto; }
+  .simulator-stage-hud .sim-hud-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sim-hud-card { min-width: 0; }
+  .sim-hud-card > span { white-space: normal; line-height: 1.4; }
+  .sim-scenario-list { grid-template-columns: 1fr; }
+  .sim-scenario-list button { grid-template-columns: 30px minmax(0, 1fr) 18px; }
+  .sim-scenario-list button > span:last-child { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .sim-debug-panel summary i { transition: none; } }
+@media (max-width: 640px) {
+  .simulator-topbar { display: flex; flex-wrap: wrap; }
+  .simulator-topbar > .simulator-brand { flex: 1 1 auto; }
+  .simulator-topbar > .simulator-primary-nav { order: 3; flex: 1 1 100%; justify-content: center; margin: 0; }
+  .sim-stage-quick-actions .sim-compact-select { flex: 1 1 100%; }
+}
+@media (max-width: 360px) {
+  .simulator-brand .simulator-brand-subtitle { display: none; }
+}

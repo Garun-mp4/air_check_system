@@ -8,6 +8,7 @@ import { getCo2Level } from '../../lib/air-quality'
 import { sensorQualityLabels } from '../../lib/telemetry'
 import SceneCanvas from './SceneLoader'
 import StandBootScreen from './StandBootScreen'
+import SimulatorParameter from './SimulatorParameter'
 import { getSimulatorBootStage } from './boot-state'
 import { useSceneFullscreen } from './useSceneFullscreen'
 import { useSimulatorState } from './useSimulatorState'
@@ -251,7 +252,7 @@ export default function SimulatorApp() {
         <div className="simulator-topbar-actions">
           <AccountMenu variant="simulator" />
           <a className="sim-button sim-button-primary" href="/">Панель AirCheck <span aria-hidden="true">↗</span></a>
-          <button className="sim-mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}><span aria-hidden="true">☰</span></button>
+          <button className="sim-mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}><ControlIcon kind="menu" /></button>
         </div>
       </header>
 
@@ -280,8 +281,8 @@ export default function SimulatorApp() {
                     Камера
                   </button>
                 ) : null}
-                <button className="sim-icon-button" type="button" onClick={resetCamera} aria-label="Сбросить камеру" title="Сброс камеры">⌖</button>
-                <button className="sim-icon-button" type="button" onClick={() => selectedPoint && setCameraCommand((previous) => ({ id: previous.id + 1, focus: selectedPoint }))} disabled={!selectedPoint} aria-label="Сфокусировать камеру на выбранном устройстве" title="Фокус на выбранном устройстве">◎</button>
+                <button className="sim-icon-button" type="button" onClick={resetCamera} aria-label="Сбросить камеру" title="Сброс камеры"><ControlIcon kind="reset" /></button>
+                <button className="sim-icon-button" type="button" onClick={() => selectedPoint && setCameraCommand((previous) => ({ id: previous.id + 1, focus: selectedPoint }))} disabled={!selectedPoint} aria-label="Сфокусировать камеру на выбранном устройстве" title="Фокус на выбранном устройстве"><ControlIcon kind="focus" /></button>
                 {fullscreen.expanded ? <button ref={fullscreenDevicesRef} className="sim-icon-button simulator-fullscreen-devices" type="button" aria-expanded={panel === 'devices' && mobileDevicePanelOpen} aria-controls="simulator-device-panel" onClick={() => { setPanel('devices'); setMobileDevicePanelOpen(open => panel === 'devices' ? !open : true) }}>Устройства</button> : null}
                 <button ref={fullscreenToggleRef} className={'sim-icon-button simulator-fullscreen-toggle' + (fullscreen.expanded ? ' is-active' : '')} type="button" onClick={() => void fullscreen.toggle()} disabled={fullscreen.pending} aria-busy={fullscreen.pending} aria-pressed={fullscreen.expanded} aria-controls="simulator-workspace" aria-label={fullscreen.expanded ? 'Выйти из полноэкранного режима' : 'Развернуть 3D-стенд на весь экран'} title={fullscreen.expanded ? 'Выйти из полноэкранного режима · Esc' : 'Развернуть 3D-стенд на весь экран'}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={fullscreen.expanded ? 'M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5' : 'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5'} /></svg>
@@ -336,14 +337,14 @@ export default function SimulatorApp() {
           className={'simulator-sidebar' + (panel === 'devices' ? ' is-device-panel' : '') + (panel === 'devices' && mobileDevicePanelOpen ? ' is-mobile-sheet-open' : '')}
           aria-label={panel === 'devices' ? 'Информация об устройстве' : panel === 'controls' ? 'Сценарии симуляции' : 'Инструменты стенда'}
         >
-          {panel === 'devices' ? <label className="sim-tool-group"><span className="sim-tool-title">Выбрать устройство</span><select className="form-select" aria-label="Устройство стенда" value={selectedId ?? ''} onChange={event => { const id = event.target.value; setSelectedId(id || null); setSelectedPoint(id ? devicePoint(id, snapshot) : null); setPanel('devices'); setMobileDevicePanelOpen(true) }}><option value="">Все устройства</option>{Object.entries(DEVICE_INFO).map(([id, info]) => <option key={id} value={id}>{info.title} · {info.zone}</option>)}</select></label> : null}
+          {panel === 'devices' ? <label className="sim-tool-group sim-device-selector"><span className="sim-tool-title">Выбрать устройство</span><select className="form-select" aria-label="Устройство стенда" value={selectedId ?? ''} onChange={event => { const id = event.target.value; setSelectedId(id || null); setSelectedPoint(id ? devicePoint(id, snapshot) : null); setPanel('devices'); setMobileDevicePanelOpen(true) }}><option value="">Все устройства</option>{Object.entries(DEVICE_INFO).map(([id, info]) => <option key={id} value={id}>{info.title} · {info.zone}</option>)}</select></label> : null}
           {panel === 'devices' && mobileDevicePanelOpen ? <button className="simulator-mobile-device-close" type="button" onClick={closeMobileDevicePanel}>Закрыть сведения об устройстве</button> : null}
           {panel === 'devices' ? (
             <DevicePanel snapshot={snapshot} selectedId={selectedId} info={selectedInfo} sensor={selectedSensor} isOperator={isOperator} busy={busy} onCommand={sendDeviceCommand} />
           ) : panel === 'controls' ? (
             <ScenarioPanel snapshot={snapshot} isOperator={isOperator} busy={busy} onAction={callAction} />
           ) : (
-            <ToolsPanel snapshot={snapshot} isOperator={isOperator} busy={busy} onAction={callAction} onMode={setMode} onCutaway={setCutaway} />
+            <ToolsPanel snapshot={snapshot} isOperator={isOperator} busy={busy} onAction={callAction} mode={mode} cutaway={cutaway} onMode={setMode} onCutaway={setCutaway} />
           )}
           <div className="simulator-sidebar-bottom">
             {notice ? <p className="sim-feedback" role="status">{notice}</p> : null}
@@ -420,7 +421,7 @@ function ScenarioPanel({ snapshot, isOperator, busy, onAction }: { snapshot: Sim
   if (snapshot.mode === 'real') return <div className="sim-sidebar-primary"><PanelHeading eyebrow="Источник данных" title="Подключена ESP32" description="Сцена показывает телеметрию физической системы. Испытательные сценарии доступны при запуске системы в режиме симуляции." /><p className="sim-muted">Команды реальным механизмам находятся на вкладке «Устройства».</p></div>
   return (
     <div className="sim-sidebar-primary">
-      <PanelHeading eyebrow="Среда помещения" title="Сценарии демонстрации" description="Готовые исходные условия загружаются из конфигурации Simulation Core. Формулы и автоматика остаются в Python/backend." />
+      <PanelHeading eyebrow="Среда помещения" title="Сценарии демонстрации" description="Готовые исходные условия загружаются из конфигурации Simulation Core. Выберите условия для проверки вентиляции и автоматики." />
       <div className="sim-scenario-current"><span>Текущий сценарий</span><strong>{snapshot.simulation.scenario}</strong><small>{snapshot.simulation.occupancy} {snapshot.simulation.occupancy === 1 ? 'человек' : 'чел.'} · скорость {fmt(snapshot.simulation.speed)}×</small></div>
       <div className="sim-scenario-list">{snapshot.simulation.scenarios.map((scenario, index) => <button key={scenario.id} type="button" aria-pressed={scenario.title === snapshot.simulation.scenario} disabled={!isOperator || busy} className={scenario.title === snapshot.simulation.scenario ? 'is-selected' : ''} onClick={() => void onAction('scenario', { scenario_id: scenario.id })}><span className="sim-scenario-number">{String(index + 1).padStart(2, '0')}</span><span>{scenario.title}</span><span aria-hidden="true">→</span></button>)}</div>
       <div className="sim-auto-demo-card"><div><span className="eyebrow">Сквозная демонстрация</span><strong>{snapshot.demo.active ? snapshot.demo.phase : 'Автоматический показ'}</strong><p>{snapshot.demo.detail}</p></div><button className="sim-button sim-button-primary" type="button" disabled={!isOperator || busy || snapshot.demo.active} onClick={() => void onAction('demo_start')}>{snapshot.demo.active ? 'Идёт показ' : 'Запустить'}</button>{snapshot.demo.active && isOperator ? <button className="sim-button" type="button" disabled={busy} onClick={() => void onAction('demo_stop')}>Остановить</button> : null}</div>
@@ -429,23 +430,31 @@ function ScenarioPanel({ snapshot, isOperator, busy, onAction }: { snapshot: Sim
   )
 }
 
-function ToolsPanel({ snapshot, isOperator, busy, onAction, onMode, onCutaway }: { snapshot: SimulatorSnapshot; isOperator: boolean; busy: boolean; onAction: (action: string, payload?: Record<string, string | number | boolean>) => Promise<void>; onMode: (mode: VisualizationMode) => void; onCutaway: (mode: CutawayMode) => void }) {
+function ToolsPanel({ snapshot, isOperator, busy, onAction, mode, cutaway, onMode, onCutaway }: { mode: VisualizationMode; cutaway: CutawayMode; snapshot: SimulatorSnapshot; isOperator: boolean; busy: boolean; onAction: (action: string, payload?: Record<string, string | number | boolean>) => Promise<void>; onMode: (mode: VisualizationMode) => void; onCutaway: (mode: CutawayMode) => void }) {
   const real = snapshot.mode === 'real'
   return (
     <div className="sim-sidebar-primary">
       <PanelHeading eyebrow="Представление сцены" title={real ? 'Диагностика системы' : 'Инструменты стенда'} description={real ? 'Состояние контроллера и слои отображения.' : 'Управление камерой, слоями оборудования и тестовыми параметрами симуляции.'} />
-      {real ? <div className="sim-reading-group"><p className="sim-muted">Последний приём: {snapshot.connection?.received_at ? new Date(snapshot.connection.received_at).toLocaleString('ru-RU') : 'нет данных'}</p>{snapshot.telemetry ? <dl className="sim-device-meta"><div><dt>Прошивка</dt><dd>{snapshot.telemetry.frame.controller.firmware_version}</dd></div><div><dt>Uptime</dt><dd>{fmt(snapshot.telemetry.frame.controller.uptime_ms / 1000)} с</dd></div><div><dt>Свободная память</dt><dd>{fmt(snapshot.telemetry.frame.controller.free_heap)} байт</dd></div><div><dt>Минимум памяти</dt><dd>{fmt(snapshot.telemetry.frame.controller.minimum_free_heap)} байт</dd></div><div><dt>Пакет / очередь</dt><dd>{snapshot.telemetry.frame.sequence} / {snapshot.telemetry.frame.controller.queue_depth}</dd></div>{Object.entries(snapshot.telemetry.frame.controller.stack_watermarks ?? {}).map(([task, bytes]) => <div key={task}><dt>Стек {task}: минимум свободного</dt><dd>{fmt(bytes)} байт</dd></div>)}</dl> : null}{snapshot.warnings?.map(message => <p className="sim-readonly-note" key={message}>{message}</p>)}</div> : <div className="sim-tool-group"><span className="sim-tool-title">Скорость симуляции</span><div className="sim-speed-options">{snapshot.simulation.supported_speeds.map((speed) => <button key={speed} type="button" disabled={!isOperator || busy} className={snapshot.simulation.speed === speed ? 'is-active' : ''} onClick={() => void onAction('speed', { speed })}>{speed === 0 ? 'Пауза' : `${fmt(speed)}×`}</button>)}</div></div>}
-      <div className="sim-tool-group"><span className="sim-tool-title">Слои отображения</span><div className="sim-tool-choice-list">{MODE_OPTIONS.map((option) => <button key={option.id} type="button" className={undefined} onClick={() => onMode(option.id)}><span>{option.label}</span><small>{option.help}</small></button>)}</div></div>
-      <div className="sim-tool-group"><span className="sim-tool-title">Стена</span><div className="sim-cutaway-options">{(['visible', 'transparent', 'hidden'] as const).map((value) => <button key={value} type="button" onClick={() => onCutaway(value)}>{value === 'visible' ? 'Видимая' : value === 'transparent' ? 'Прозрачная' : 'Скрыта'}</button>)}</div></div>
-      {!real ? <details className="sim-debug-panel" open={false}>
-        <summary><span><b>Developer / Debug</b><small>Изменение условий среды</small></span><i>⌄</i></summary>
+      {real ? <div className="sim-reading-group"><p className="sim-muted">Последний приём: {snapshot.connection?.received_at ? new Date(snapshot.connection.received_at).toLocaleString('ru-RU') : 'нет данных'}</p>{snapshot.telemetry ? <dl className="sim-device-meta"><div><dt>Прошивка</dt><dd>{snapshot.telemetry.frame.controller.firmware_version}</dd></div><div><dt>Uptime</dt><dd>{fmt(snapshot.telemetry.frame.controller.uptime_ms / 1000)} с</dd></div><div><dt>Свободная память</dt><dd>{fmt(snapshot.telemetry.frame.controller.free_heap)} байт</dd></div><div><dt>Минимум памяти</dt><dd>{fmt(snapshot.telemetry.frame.controller.minimum_free_heap)} байт</dd></div><div><dt>Пакет / очередь</dt><dd>{snapshot.telemetry.frame.sequence} / {snapshot.telemetry.frame.controller.queue_depth}</dd></div>{Object.entries(snapshot.telemetry.frame.controller.stack_watermarks ?? {}).map(([task, bytes]) => <div key={task}><dt>Стек {task}: минимум свободного</dt><dd>{fmt(bytes)} байт</dd></div>)}</dl> : null}{snapshot.warnings?.map(message => <p className="sim-readonly-note" key={message}>{message}</p>)}</div> : <div className="sim-tool-group"><span className="sim-tool-title">Скорость симуляции</span><div className="sim-speed-options">{snapshot.simulation.supported_speeds.map((speed) => <button key={speed} type="button" disabled={!isOperator || busy} aria-pressed={snapshot.simulation.speed === speed} className={snapshot.simulation.speed === speed ? 'is-active' : ''} onClick={() => void onAction('speed', { speed })}>{speed === 0 ? 'Пауза' : `${fmt(speed)}×`}</button>)}</div></div>}
+      <div className="sim-tool-group"><span className="sim-tool-title">Слои отображения</span><div className="sim-tool-choice-list">{MODE_OPTIONS.map((option) => <button key={option.id} type="button" aria-pressed={mode === option.id} className={mode === option.id ? 'is-active' : ''} onClick={() => onMode(option.id)}><span>{option.label}</span><small>{option.help}</small></button>)}</div></div>
+      <div className="sim-tool-group"><span className="sim-tool-title">Стена</span><div className="sim-cutaway-options">{(['visible', 'transparent', 'hidden'] as const).map((value) => <button key={value} type="button" aria-pressed={cutaway === value} className={cutaway === value ? 'is-active' : ''} onClick={() => onCutaway(value)}>{value === 'visible' ? 'Видимая' : value === 'transparent' ? 'Прозрачная' : 'Скрыта'}</button>)}</div></div>
+      {!real ? <details className="sim-debug-panel" >
+        <summary><span><b>Параметры среды</b><small>Изменение условий среды</small></span><i>⌄</i></summary>
         {!isOperator ? <p className="sim-readonly-note">Настройки доступны только оператору.</p> : <div className="sim-debug-fields">{Object.entries(snapshot.simulation.developer_parameters).map(([key, parameter]) => {
           const value = snapshot.simulation.developer_values[key]
           if (value === undefined) return null
-          return <label className="sim-debug-slider" key={key}><span>{DEBUG_LABELS[key] ?? key}<strong>{fmt(value, parameter.integral ? 0 : 2)}{key.endsWith('percent') || key === 'filter_efficiency' ? '%' : key.endsWith('_c') ? ' °C' : key.endsWith('_m3_h') ? ' м³/ч' : ''}</strong></span><input type="range" min={parameter.minimum} max={parameter.maximum} step={parameter.step} defaultValue={value} disabled={busy} onChange={(event) => { const input = event.currentTarget; const output = input.parentElement?.querySelector('strong'); if (output) output.textContent = `${fmt(Number(input.value), parameter.integral ? 0 : 2)}${key.endsWith('percent') || key === 'filter_efficiency' ? '%' : key.endsWith('_c') ? ' °C' : key.endsWith('_m3_h') ? ' м³/ч' : ''}` }} onPointerUp={(event) => void onAction('debug_set', { key, value: Number(event.currentTarget.value) })} onKeyUp={(event) => void onAction('debug_set', { key, value: Number(event.currentTarget.value) })} /></label>
+          return <SimulatorParameter key={key} parameter={parameter} value={value} label={DEBUG_LABELS[key] ?? key} disabled={busy}
+            percent={key === 'filter_efficiency'} unit={key.endsWith('percent') || key === 'filter_efficiency' ? '%' : key.endsWith('_c') ? ' °C' : key.endsWith('_m3_h') ? ' м³/ч' : key.endsWith('_ppm') ? ' ppm' : key.endsWith('_ug_m3') ? ' мкг/м³' : key.endsWith('_m_s') ? ' м/с' : key === 'infiltration_ach' ? ' ACH' : undefined}
+            onCommit={value => void onAction('debug_set', { key, value })} />
         })}</div>}
       </details> : null}
       {snapshot.backend.message ? <div className="sim-backend-message"><span className={snapshot.backend.online ? 'is-online' : 'is-offline'} />{snapshot.backend.message}</div> : null}
     </div>
   )
+}
+
+function ControlIcon({ kind }: { kind: 'reset' | 'focus' | 'menu' }) {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    {kind === 'reset' ? <><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" /><path d="M12 8v4l3 2" /></> : kind === 'focus' ? <><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5" /><circle cx="12" cy="12" r="3" /></> : <path d="M4 6h16M4 12h16M4 18h16" />}
+  </svg>
 }
