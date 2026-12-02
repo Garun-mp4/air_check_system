@@ -4,7 +4,7 @@
 
 ```sh
 npm --prefix frontend ci
-python -m pip install -r ml-service/requirements.txt -r aircheck_simulator_3d/requirements-headless.txt
+python -m pip install -r ml-service/requirements.txt -r aircheck_simulator_3d/requirements-test.txt
 cd frontend
 npx playwright install --with-deps chromium
 npm run build

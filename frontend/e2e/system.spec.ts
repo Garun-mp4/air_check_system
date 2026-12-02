@@ -497,6 +497,40 @@ test('real auth, roles, settings, command lifecycle, diagnostics and WebGL', asy
     await page.setViewportSize({ width: 1440, height: 1080 })
     console.info('E2E: lifecycle, dashboard and responsive checks succeeded')
     await page.goto('/simulator')
+    await test.step('filter slider sends a fraction and preserves the confirmed value after reload', async () => {
+      async function openFilterSettings() {
+        await page.getByRole('navigation', { name: 'Разделы цифрового стенда' })
+          .getByRole('button', { name: 'Инструменты' }).click()
+        await page.getByText('Параметры среды', { exact: true }).click()
+        return page.getByRole('slider', { name: 'Эффективность фильтра' })
+      }
+
+      const slider = await openFilterSettings()
+      await expect(slider).toHaveAttribute('aria-valuetext', '82%')
+
+      const responsePromise = page.waitForResponse(response =>
+        new URL(response.url()).pathname === '/api/simulator/actions' &&
+        response.request().method() === 'POST',
+      )
+      await slider.press('ArrowLeft')
+      const response = await responsePromise
+      expect(response.status()).toBe(202)
+      expect(response.request().postDataJSON()).toEqual({
+        action: 'debug_set',
+        payload: { key: 'filter_efficiency', value: 0.77 },
+      })
+
+      // A fresh GET must contain the updated value before checking the UI again.
+      await expect.poll(async () => {
+        const state = await page.request.get('/api/simulator/state')
+        expect(state.ok()).toBe(true)
+        return (await state.json()).data.simulation.developer_values.filter_efficiency
+      }).toBe(0.77)
+      await page.reload()
+      await expect(await openFilterSettings()).toHaveAttribute('aria-valuetext', '77%')
+    })
+    console.info('E2E: filter parameter round trip succeeded')
+    await page.goto('/simulator')
     const canvas = page
       .getByRole('application', {
         name: 'Интерактивная 3D-сцена стенда AirCheck',

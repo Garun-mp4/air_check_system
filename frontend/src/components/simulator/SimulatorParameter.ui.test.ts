@@ -36,6 +36,23 @@ describe('simulator parameter control', () => {
     view.rerender(createElement(SimulatorParameter, { ...props, value: 0.7 }))
     expect(slider.value).toBe('0.7')
   })
+  it('does not send an unchanged value at a limit or after returning to the confirmed value', () => {
+    const onCommit = vi.fn()
+    render(createElement(SimulatorParameter, { parameter, value: 1, label: 'Фильтр', disabled: false, onCommit }))
+    const slider = screen.getByRole('slider')
+
+    fireEvent.keyDown(slider, { key: 'ArrowRight' })
+    fireEvent.keyUp(slider, { key: 'ArrowRight' })
+    expect(onCommit).not.toHaveBeenCalled()
+
+    // A drag can return to the confirmed value before the user releases the thumb.
+    fireEvent.change(slider, { target: { value: '0.75' } })
+    fireEvent.change(slider, { target: { value: '1' } })
+    fireEvent.pointerUp(slider)
+    fireEvent.blur(slider)
+    expect(onCommit).not.toHaveBeenCalled()
+  })
+
   it('rounds integral parameters and clamps keyboard increments', () => {
     const onCommit = vi.fn()
     render(createElement(SimulatorParameter, { parameter: { minimum: 0, maximum: 5, step: 1, integral: true }, value: 4, label: 'Люди', disabled: false, onCommit }))

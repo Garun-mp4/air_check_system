@@ -13,7 +13,7 @@ export default function SimulatorParameter({ parameter, value, label, unit, perc
   function commit() {
     if (!dirty.current || disabled) return
     dirty.current = false
-    onCommit(draft)
+    if (draft !== value) onCommit(draft)
   }
   const displayValue = percent ? draft * 100 : draft
   const formatted = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: parameter.integral || percent ? 0 : 2 }).format(displayValue)
