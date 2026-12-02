@@ -315,10 +315,14 @@ def e2e_stack(request: pytest.FixtureRequest) -> IsolatedComposeStack:
     request.addfinalizer(stack.cleanup)
     stack.compose("config", "--quiet")
 
+    # Build first so the five- and ten-minute ML lookbacks still have recent data
+    # when the first simulator packet arrives, even on a cold Docker cache.
+    stack.started = True
+    stack.compose("build", "--with-dependencies", "backend", "web-simulator", timeout=900)
+
     # Start only backend dependencies. The test profile is uniquely named and
     # PostgreSQL/ML published ports are removed by the temporary override.
-    stack.started = True
-    stack.compose("up", "--detach", "--build", "backend", timeout=900)
+    stack.compose("up", "--detach", "--no-build", "backend")
     _wait_for(
         lambda: stack.request_json("GET", "/api/v1/measurements/latest")[1].get("data") is not None,
         "backend and its temporary PostgreSQL database",
@@ -346,7 +350,7 @@ def e2e_stack(request: pytest.FixtureRequest) -> IsolatedComposeStack:
     )
 
     stack.simulator_started_at = datetime.now(timezone.utc)
-    stack.compose("up", "--detach", "--build", "web-simulator", timeout=900)
+    stack.compose("up", "--detach", "--no-build", "--no-deps", "web-simulator")
     _wait_for(
         lambda: stack.request_json("GET", "/healthz")[1].get("status") == "ok",
         "headless simulator health endpoint",
@@ -378,7 +382,11 @@ def test_web_simulator_publishes_telemetry_and_real_ml_forecast(e2e_stack: Isola
 
     def latest_prediction() -> dict[str, Any] | None:
         _, response = e2e_stack.request_json("GET", "/api/v1/prediction/latest")
-        return response.get("data")
+        forecast = response.get("data")
+        if not forecast or not forecast.get("source_timestamp"):
+            return None
+        timestamp = datetime.fromisoformat(forecast["source_timestamp"].replace("Z", "+00:00"))
+        return forecast if timestamp >= started_at else None
 
     prediction = _wait_for(latest_prediction, "a forecast produced by the trained ML service", timeout=30)
     assert isinstance(prediction["predicted_co2_15min"], (int, float))

@@ -395,7 +395,8 @@ def test_python_simulators_do_not_publish_direct_http_ports(compose_runner: Comp
 def test_postgres_healthcheck_and_read_only_migration_mount(compose_runner: ComposeRunner) -> None:
     postgres = _services(compose_runner.config())["postgres"]
     healthcheck = postgres["healthcheck"]
-    assert "pg_isready" in " ".join(healthcheck["test"])
+    # The bootstrap server accepts Unix sockets before the network endpoint exists.
+    assert "pg_isready -h 127.0.0.1" in " ".join(healthcheck["test"])
     assert healthcheck["interval"] == "5s"
     assert healthcheck["timeout"] == "5s"
     assert healthcheck["retries"] == 12

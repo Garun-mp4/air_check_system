@@ -14,7 +14,8 @@ services:
       - postgres-data:/var/lib/postgresql/data
       - ./database/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-air_quality} -d $${POSTGRES_DB:-air_quality}"]
+      # The temporary server used to apply init scripts listens only on a Unix socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER:-air_quality} -d $${POSTGRES_DB:-air_quality}"]
       interval: 5s
       timeout: 5s
       retries: 12
