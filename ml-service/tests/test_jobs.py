@@ -1,5 +1,5 @@
 import time, threading
-from datetime import datetime
+from datetime import datetime, timedelta
 import pytest
 import jobs
 from jobs import ModelJobs, BusyError
@@ -11,7 +11,15 @@ from predict import Predictor
 def finished(manager):
     for _ in range(200):
         status=manager.status()['job']
-        if status['status'] in ('failed','succeeded'): return status
+        if status['status'] in ('failed', 'succeeded'):
+            # The worker publishes the result before releasing the file lock.
+            try:
+                lease = manager._lease()
+            except BusyError:
+                pass
+            else:
+                lease.close()
+                return status
         time.sleep(.05)
     pytest.fail('training did not finish')
 
@@ -36,6 +44,33 @@ def test_job_activation_failed_training_and_rollback(tmp_path):
     manager.rollback()
     assert Predictor(path).info()['model_version']==first['id']
     assert Predictor(path).info()['training']['source']=='simulator'
+
+def test_real_candidate_that_cannot_beat_persistence_preserves_active_model(tmp_path):
+    manager = ModelJobs(tmp_path / "model.joblib")
+    measurements = make_measurements(310)
+    start = datetime.fromisoformat(measurements[0]["timestamp"])
+    # A full day of synthetic samples exercises the real-source admission path.
+    for index, row in enumerate(measurements):
+        row["timestamp"] = (start + timedelta(minutes=5 * index)).isoformat()
+        row["data_source"] = "real"
+    first = manager.submit(measurements, "real")
+    assert finished(manager)["status"] == "succeeded"
+    original = manager.path.read_bytes()
+
+    # With a flat holdout, keeping the current reading has zero error.
+    plateau = measurements[230]["indoor"]["co2"]
+    for row in measurements[230:]:
+        row["indoor"]["co2"] = plateau
+    rejected = manager.submit(measurements, "real")
+
+    result = finished(manager)
+    assert result["id"] == rejected["id"]
+    assert result["status"] == "failed"
+    assert "не улучшает RMSE" in result["error"]
+    assert manager.path.read_bytes() == original
+    assert Predictor(manager.path).info()["model_version"] == first["id"]
+    assert not manager.status()["rollback_available"]
+
 
 def test_concurrent_submit_and_rollback_rejected_without_loss(tmp_path,monkeypatch):
     entered=threading.Event(); release=threading.Event()

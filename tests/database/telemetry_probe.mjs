@@ -95,5 +95,33 @@ try {
   const historyOnly=await repository.createMeasurement({timestamp:new Date(Date.now()+1000),dataSource:'real',historicalOnly:true,ingestKey:'db-historical-only',indoor:{co2:9000,temperature:23,humidity:45,pm25:5},outdoor:{temperature:18,humidity:50,pm25:8},windowOpen:false})
   assert.equal((await repository.getLatestMeasurement('real'))?.id,beforeArchive?.id)
   assert.equal((await repository.listMeasurements({dataSource:'real',limit:100})).some(row=>row.id===historyOnly.id),true)
-  console.log('telemetry: passed (concurrency, retry, conflict rollback, late history, reboot, isolation, pruning)')
+  // Replay ten minutes of queued five-second samples while live telemetry resumes.
+  const queueStart = Date.parse('2026-10-15T12:10:00Z')
+  const queuedCount = 120
+  const queueDevice = 'db-telemetry-backfill'
+  const queueFrame = sequence => ({
+    ...frameFixture(),
+    device_id: queueDevice,
+    sequence,
+    sampled_at: new Date(queueStart + sequence * 5000).toISOString(),
+  })
+  const live = queueFrame(queuedCount)
+  await store.save(live)
+  for (let next = queuedCount; next > 0; next -= 10) {
+    // Deliver newest archive frames first, twice each, as after a lost response.
+    const frames = Array.from({ length: 10 }, (_, offset) => queueFrame(next - 1 - offset))
+    const writes = await Promise.all(frames.flatMap(frame => [store.save(frame, 'archive'), store.save(frame, 'archive')]))
+    assert.equal(writes.filter(write => !write.duplicate).length, frames.length)
+    assert.ok(writes.every(write => write.current === false))
+    if (next === queuedCount / 2) {
+      assert.equal((await store.save(queueFrame(queuedCount + 1))).current, true)
+    }
+  }
+
+  const latest = await store.latest(queueDevice, 'real')
+  assert.equal(latest.frame.sequence, queuedCount + 1)
+  const history = await store.history(queueDevice, 'real', new Date(queueStart), new Date(latest.frame.sampled_at), queuedCount + 3)
+  assert.deepEqual(history.map(record => record.frame.sequence), Array.from({ length: queuedCount + 2 }, (_, sequence) => sequence))
+  assert.equal(history.filter(record => record.delivery_kind === 'archive').length, queuedCount)
+  console.log('telemetry: passed (concurrency, retry, conflict rollback, late history, reboot, isolation, pruning, archive burst)')
 } finally { await repository.close(); await pool.end() }
