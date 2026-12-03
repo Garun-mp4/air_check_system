@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
+import { bootstrapConfiguredOwner } from './owner-account.mjs'
 
 export async function migrate(client, directory) {
   await client.query('SELECT pg_advisory_lock(612347819)')
@@ -37,6 +38,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
   try {
     await client.connect()
     const count = await migrate(client, process.env.MIGRATIONS_DIR ?? '/migrations')
+    if (await bootstrapConfiguredOwner(client, process.env)) process.stdout.write('Configured owner created\n')
     process.stdout.write(`Schema ready: ${count} migrations\n`)
   } catch (error) {
     // A DB error may contain credentials/SQL. Report only safe identity.

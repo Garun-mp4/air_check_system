@@ -108,3 +108,36 @@ describe('owner password recovery tool', () => {
     expect(error.mock.calls.flat().join(' ')).not.toContain(password)
   })
 })
+
+describe('configured owner bootstrap', () => {
+  const config = {
+    AIRCHECK_OWNER_EMAIL: 'owner@example.org',
+    AIRCHECK_OWNER_PASSWORD_HASH: `${'a'.repeat(32)}:${'b'.repeat(128)}`,
+  }
+
+  it('leaves existing owner credentials and sessions intact', async () => {
+    // @ts-expect-error The Node migration helper has no TypeScript declaration.
+    const { bootstrapConfiguredOwner } = await import('../../scripts/owner-account.mjs')
+    const query = vi.fn(async (sql: string) => ({ rowCount: sql.includes("WHERE role = 'owner'") ? 1 : 0 }))
+
+    await expect(bootstrapConfiguredOwner({ query }, config)).resolves.toBe(false)
+    expect(query.mock.calls.map(([sql]) => sql)).toEqual([
+      'BEGIN',
+      "SELECT pg_advisory_xact_lock(hashtext('aircheck-owner-bootstrap'))",
+      "SELECT user_id FROM aircheck_access_roles WHERE role = 'owner' LIMIT 1",
+      'COMMIT',
+    ])
+  })
+
+  it('refuses to promote an unrelated account registered with the configured email', async () => {
+    // @ts-expect-error The Node migration helper has no TypeScript declaration.
+    const { bootstrapConfiguredOwner } = await import('../../scripts/owner-account.mjs')
+    const query = vi.fn(async (sql: string) => sql.includes('WHERE lower(email)')
+      ? { rowCount: 1, rows: [{ id: 'existing-user' }] }
+      : { rowCount: 0, rows: [] })
+
+    await expect(bootstrapConfiguredOwner({ query }, config)).rejects.toThrow('already registered')
+    expect(query.mock.calls.map(([sql]) => sql)).toContain('ROLLBACK')
+    expect(query.mock.calls.some(([sql]) => /^INSERT|^UPDATE|^DELETE/.test(sql))).toBe(false)
+  })
+})

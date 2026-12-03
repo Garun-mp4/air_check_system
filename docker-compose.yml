@@ -152,6 +152,9 @@ services:
       context: ./frontend
       target: owner-tools
     entrypoint: ["node", "scripts/migrate.mjs"]
+    env_file:
+      - path: ./.env.owner-bootstrap
+        required: false
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-air_quality}:${POSTGRES_PASSWORD:-air_quality_dev}@postgres:5432/${POSTGRES_DB:-air_quality}
       MIGRATIONS_DIR: /migrations
