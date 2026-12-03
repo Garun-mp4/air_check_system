@@ -12,10 +12,16 @@ import { useReducedMotion } from '../useReducedMotion'
 import { CAMERA_MOUSE_BUTTONS, CAMERA_TOUCHES, trackCameraKeyDown, trackCameraKeyUp } from './cameraInput'
 
 type Point = [number, number, number]
-type CameraCommand = { id: number; focus: Point | null }
+export type CameraView = 'overview' | 'exterior' | 'plan'
+export type CameraCommand = { id: number; focus: Point | null; view?: CameraView }
 
-function toWorld(point: Point): Point {
-  return [point[0], point[2], point[1]]
+function roomView(view: CameraView, aspect: number) {
+  const scale = Math.max(1.02, Math.min(2.6, 1.02 / aspect))
+  const target = new Vector3(0, view === 'plan' ? 0 : 1.34, .18)
+  const offset = view === 'plan' ? new Vector3(0, 11.6, -1.65)
+    : view === 'exterior' ? new Vector3(-3.7, 3.4, 9.2)
+    : new Vector3(-2.2, 4.65, -9.0)
+  return { target, position: offset.multiplyScalar(scale).add(target) }
 }
 
 export default function CameraRig({
@@ -29,16 +35,20 @@ export default function CameraRig({
 }) {
   const controls = useRef<OrbitControlsImpl>(null)
   const reducedMotion = useReducedMotion()
-  const { camera } = useThree()
+  const { camera, size, invalidate } = useThree()
   const keys = useRef(new Set<string>())
   const transition = useRef(new CameraTransition())
   const ready = useRef(false)
+  const lastCommand = useRef<CameraCommand | null>(null)
+  const followsPreset = useRef(true)
   const cameraSettings = snapshot.simulation.camera
-  const startPosition = toWorld(cameraSettings.start_position)
-  const startTarget = toWorld(cameraSettings.start_target)
+  const aspect = size.width / Math.max(1, size.height)
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => { trackCameraKeyDown(event, keys.current) }
+    const onKeyDown = (event: KeyboardEvent) => {
+      trackCameraKeyDown(event, keys.current)
+      if (keys.current.size) invalidate()
+    }
     const onKeyUp = (event: KeyboardEvent) => { trackCameraKeyUp(event, keys.current) }
     const clear = () => keys.current.clear()
     const onVisibilityChange = () => {
@@ -54,41 +64,55 @@ export default function CameraRig({
       window.removeEventListener('blur', clear)
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
-  }, [])
+  }, [invalidate])
 
   useEffect(() => {
     const orbit = controls.current
     if (!orbit) return
-    const cancelFocus = () => transition.current.cancel()
+    const cancelFocus = () => {
+      followsPreset.current = false
+      transition.current.cancel()
+    }
     orbit.addEventListener('start', cancelFocus)
     return () => orbit.removeEventListener('start', cancelFocus)
   }, [])
 
   useEffect(() => {
-    camera.position.set(...startPosition)
+    const { position, target } = roomView('overview', aspect)
+    camera.position.copy(position)
     if (camera instanceof PerspectiveCamera) camera.fov = cameraSettings.field_of_view_degrees
     camera.near = cameraSettings.near_plane_m
     camera.far = cameraSettings.far_plane_m
     camera.updateProjectionMatrix()
-    controls.current?.target.set(...startTarget)
+    controls.current?.target.copy(target)
     controls.current?.update()
     transition.current.cancel()
     ready.current = true
-  }, [camera, cameraSettings.far_plane_m, cameraSettings.field_of_view_degrees, cameraSettings.near_plane_m, startPosition[0], startPosition[1], startPosition[2], startTarget[0], startTarget[1], startTarget[2]])
+  }, [camera, cameraSettings.far_plane_m, cameraSettings.field_of_view_degrees, cameraSettings.near_plane_m])
 
   useEffect(() => {
     if (!ready.current || !controls.current) return
-    const controlsTarget = controls.current.target
+    const newCommand = lastCommand.current !== command
+    lastCommand.current = command
+    if (!newCommand && !followsPreset.current) return
+    followsPreset.current = true
     if (command.focus) {
-      transition.current.focus(camera.position, controlsTarget, new Vector3(...command.focus))
+      const target = new Vector3(...command.focus)
+      const outdoor = target.z > 2.26
+      const detailScale = Math.max(1, .84 / aspect)
+      const offset = new Vector3(target.x < -2.65 ? .95 : -.35, .43, outdoor ? 1.75 : -1.70).multiplyScalar(detailScale)
+      transition.current.reset(target.clone().add(offset), target)
     } else {
-      transition.current.reset(new Vector3(...startPosition), new Vector3(...startTarget))
+      const { position, target } = roomView(command.view ?? 'overview', aspect)
+      transition.current.reset(position, target)
     }
-  }, [command.id])
+    invalidate()
+  }, [command, aspect, invalidate])
 
-  useFrame((_, delta) => {
+  useFrame((_, elapsed) => {
     const orbit = controls.current
     if (!orbit) return
+    const delta = Math.min(elapsed, .05)
     const direction = camera.getWorldDirection(new Vector3())
     direction.y = 0
     direction.normalize()
@@ -101,8 +125,11 @@ export default function CameraRig({
       const movement = direction.multiplyScalar(forward * speed).addScaledVector(right, sideways * speed)
       movement.y += vertical * speed
       transition.current.move(camera.position, orbit.target, movement)
+      followsPreset.current = false
+      invalidate()
     } else {
       transition.current.advance(camera.position, orbit.target, delta, reducedMotion ? 0 : cameraSettings.transition_seconds)
+      if (transition.current.active) invalidate()
     }
     orbit.update()
   })

@@ -33,7 +33,7 @@ test('one real controller: partial sensors, confirmed window, archive isolation 
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/simulator')
   await expect(page.getByText('Реальная система · ESP32', { exact: true })).toBeVisible()
-  await expect(page.getByText('Одна ESP32 · показания устройств', { exact: true })).toBeVisible()
+  await expect(page.getByText('Поток подключён', { exact: true })).toBeVisible()
   await expect(page.locator('canvas')).toBeVisible()
   await exerciseSceneFullscreen(page, 'real')
   await expect(page.locator('.sim-stage-state')).toContainText('0%')

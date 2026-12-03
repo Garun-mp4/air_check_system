@@ -7,11 +7,10 @@ import { Canvas } from '@react-three/fiber'
 import { ACESFilmicToneMapping, Vector3 } from 'three'
 import type { SimulatorSnapshot, VisualizationMode } from '../types'
 import Airflow from './Airflow'
+import CadRoom from './CadRoom'
 import CameraRig from './CameraRig'
 import { Pickable } from './Pickable'
-import RoomShell from './RoomShell'
 import SceneCanvas from './SceneCanvas'
-import Wiring from './Wiring'
 import { CameraTransition } from './cameraTransition'
 
 const { setHovered } = vi.hoisted(() => ({ setHovered: vi.fn() }))
@@ -78,9 +77,8 @@ describe('3D scene interaction wiring', () => {
       expect((canvas!.props.gl as { toneMappingExposure: number }).toneMappingExposure).toBe(1)
 
       const scene = elements(canvas!.props.children)
-      expect(scene.find((element) => element.type === RoomShell)?.props.cutaway).toBe('transparent')
-      expect(scene.find((element) => element.type === Wiring)?.props.visible).toBe(mode === 'wiring' || mode === 'technical')
-      expect(scene.find((element) => element.type === Airflow)?.props.visible).toBe(mode === 'airflow')
+      expect(scene.find((element) => element.type === CadRoom)?.props).toMatchObject({ cutaway: 'transparent', mode })
+      expect(scene.some((element) => element.type === Airflow)).toBe(mode === 'airflow')
       expect(scene.find((element) => element.type === CameraRig)?.props.command).toEqual({ id: 3, focus: null })
     }
   })

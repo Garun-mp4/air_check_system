@@ -15,10 +15,13 @@ export async function exerciseSceneFullscreen(page: Page, mode: 'real' | 'simula
   await expect.poll(() => page.evaluate(() => document.fullscreenElement?.id)).toBe('simulator-workspace')
   await expect(workspace).toHaveClass(/is-expanded/)
   await expect(exit).toBeVisible()
+  const viewport = page.viewportSize() ?? await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
+  expect(original.width).toBeCloseTo(viewport.width, 0)
+  expect(original.height).toBeCloseTo(viewport.height, 0)
   await expect.poll(async () => {
     const bounds = await canvas.boundingBox()
     return bounds ? bounds.width * bounds.height : 0
-  }).toBeGreaterThan(original.width * original.height)
+  }).toBeGreaterThanOrEqual((viewport.width - 1) * (viewport.height - 1))
   expect(await canvas.evaluate(element => element.isConnected && element === document.querySelector('canvas'))).toBe(true)
   await workspace.getByRole('group', { name: 'Режим отображения сцены' }).getByRole('button', { name: 'Проводка', exact: true }).click()
   await workspace.getByRole('button', { name: 'Устройства', exact: true }).click()
@@ -33,7 +36,9 @@ export async function exerciseSceneFullscreen(page: Page, mode: 'real' | 'simula
   await exit.click()
   await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
   await expect(workspace).not.toHaveClass(/is-expanded/)
+  await workspace.getByRole('button', { name: 'Устройства', exact: true }).click()
   await expect(workspace.getByLabel('Устройство стенда', { exact: true })).toHaveValue('window.actuator')
+  await workspace.getByRole('button', { name: 'Закрыть сведения об устройстве', exact: true }).click()
   await expect(workspace.getByRole('button', { name: 'Проводка', exact: true })).toHaveAttribute('aria-pressed', 'true')
   expect(await canvas.evaluate(element => element.isConnected)).toBe(true)
 
@@ -73,6 +78,7 @@ export async function exerciseSceneFullscreen(page: Page, mode: 'real' | 'simula
     await workspace.evaluate(element => Reflect.deleteProperty(element, 'requestFullscreen'))
     await page.setViewportSize(originalViewport)
   }
+  await workspace.getByRole('button', { name: 'Устройства', exact: true }).click()
   await workspace.getByLabel('Устройство стенда', { exact: true }).selectOption('')
   await workspace.getByRole('button', { name: 'Общий вид', exact: true }).click()
   await workspace.getByRole('button', { name: 'Сбросить камеру', exact: true }).click()

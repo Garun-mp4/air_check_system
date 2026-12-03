@@ -26,7 +26,7 @@ function FlowTrack({
   const progress = useRef(Array.from({ length: 8 }, (_, index) => index / 8))
   const curve = useMemo(() => new CatmullRomCurve3(points.map((point) => new Vector3(...point))), [points])
   const geometry = useMemo(() => curve, [curve])
-  useFrame((_, delta) => {
+  useFrame(({ invalidate }, elapsed) => {
     const active = !reducedMotion && visible && volume !== null && volume > 0.05
     const rate = 0.18 + Math.min(0.50, (volume ?? 0) / 120)
     for (let index = 0; index < progress.current.length; index += 1) {
@@ -34,10 +34,11 @@ function FlowTrack({
       if (!bead) continue
       bead.visible = active
       if (!active) continue
-      progress.current[index] = (progress.current[index] + delta * rate) % 1
+      progress.current[index] = (progress.current[index] + Math.min(elapsed, .05) * rate) % 1
       const point = curve.getPointAt(progress.current[index])
       bead.position.copy(point)
     }
+    if (active) invalidate()
   })
   const active = visible && volume !== null && volume > 0.05
   return (
@@ -54,20 +55,15 @@ function FlowTrack({
 }
 
 export default function Airflow({ snapshot, visible }: { snapshot: SimulatorSnapshot; visible: boolean }) {
-  const d = snapshot.simulation.room_dimensions
-  const windowY = d.window_sill_height_m + d.window_height_m * 0.5
-  const windowZ = d.depth_m / 2 + 0.1
-  const exteriorFace = d.depth_m / 2 + d.wall_thickness_m / 2
-  const intakeX = -d.width_m * 0.37
-  const exhaustX = d.width_m * 0.37
-  const fanY = d.height_m * 0.81
-  const fanZ = d.depth_m / 2 - d.wall_thickness_m / 2 - 0.215
-  const exteriorOutletZ = exteriorFace + 0.22
+  // Routes follow the top opening of the R02 flap and the actual duct bores.
+  const intakeX = 2.22
+  const exhaustX = -2.22
+  const fanY = 2.592
   return (
     <group>
-      <FlowTrack visible={visible} volume={snapshot.airflow.window_m3_h} color="#2994bc" points={[[0, windowY, d.depth_m / 2 + 1.0], [0.25, windowY + 0.28, windowZ], [0.12, windowY + 0.14, d.depth_m / 2 - 0.35], [0, windowY, d.depth_m / 2 - 1.1]]} />
-      <FlowTrack visible={visible} volume={snapshot.airflow.intake_m3_h} color="#1c9a84" points={[[intakeX, fanY, exteriorFace + 0.72], [intakeX, fanY, exteriorFace + 0.17], [intakeX, fanY - 0.06, fanZ], [intakeX * 0.56, fanY - 0.12, 0.2], [0, fanY - 0.32, -0.4]]} />
-      <FlowTrack visible={visible} volume={snapshot.airflow.exhaust_m3_h} color="#e09343" points={[[0.4, fanY - 0.28, -0.2], [exhaustX * 0.56, fanY - 0.12, 0.2], [exhaustX, fanY - 0.05, fanZ], [exhaustX, fanY, exteriorOutletZ], [exhaustX, fanY, exteriorFace + 0.75]]} />
+      <FlowTrack visible={visible} volume={snapshot.airflow.window_m3_h} color="#2994bc" points={[[-.18, 2.08, 2.95], [-.16, 2.08, 2.30], [-.14, 2.077, 2.12], [-.12, 2.094, 1.95], [-.1, 2.03, 1.6], [0, 1.82, .9]]} />
+      <FlowTrack visible={visible} volume={snapshot.airflow.intake_m3_h} color="#1c9a84" points={[[intakeX, 2.18, 2.34], [intakeX, 2.50, 2.32], [intakeX, fanY, 2.29], [intakeX, fanY, 2.10], [intakeX, fanY, 1.48], [intakeX, fanY, 1.15], [1.45, 2.47, .32], [0, 2.27, -.4]]} />
+      <FlowTrack visible={visible} volume={snapshot.airflow.exhaust_m3_h} color="#b76a22" points={[[-.4, 2.30, -.2], [-1.50, 2.51, .42], [exhaustX, fanY, 1.38], [exhaustX, fanY, 1.71], [exhaustX, fanY, 2.10], [exhaustX, fanY, 2.29], [exhaustX, 2.50, 2.32], [exhaustX, 2.16, 2.34]]} />
     </group>
   )
 }
