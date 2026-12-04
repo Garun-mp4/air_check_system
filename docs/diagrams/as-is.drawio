@@ -1,142 +1,116 @@
 <mxfile host="Electron" agent="Codex">
-  <diagram id="as-is-bpmn" name="AS-IS BPMN">
-    <mxGraphModel dx="1471" dy="963" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1050" math="0" shadow="0">
+  <diagram id="aircheck-asis" name="AS-IS BPMN">
+    <mxGraphModel dx="2691" dy="1891" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1120" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="as-title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;whiteSpace=wrap;fontColor=#1f2937;" value="AS-IS — ручной контроль качества воздуха до внедрения AirCheck" vertex="1">
-          <mxGeometry height="34" width="1300" x="50" y="24" as="geometry" />
+        <mxCell id="as-pool" parent="1" style="swimlane;horizontal=1;startSize=36;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#f7f7f7;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;spacingLeft=12;container=1;collapsible=0;resizable=0;" value="Типовой ручной мониторинг и проветривание" vertex="1">
+          <mxGeometry height="720" width="2120" x="40" y="130" as="geometry" />
         </mxCell>
-        <mxCell id="as-subtitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontColor=#475569;whiteSpace=wrap;" value="BPMN 2.0. Существующий процесс: показания снимаются и интерпретируются вручную, а проветривание выполняется без централизованной истории и прогноза." vertex="1">
-          <mxGeometry height="28" width="1750" x="50" y="62" as="geometry" />
+        <mxCell id="as-lane-sensor" parent="as-pool" style="swimlane;horizontal=0;startSize=128;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1;fontFamily=Arial;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;container=1;collapsible=0;resizable=0;" value="Датчик / комнатный монитор" vertex="1">
+          <mxGeometry height="176" width="2120" y="36" as="geometry" />
         </mxCell>
-        <mxCell id="as-pool" parent="1" style="swimlane;horizontal=1;startSize=34;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;spacingLeft=12;container=1;collapsible=0;resizable=0;" value="Процесс ручного контроля воздуха" vertex="1">
-          <mxGeometry height="760" width="1920" x="40" y="120" as="geometry" />
+        <mxCell id="as-start" parent="as-lane-sensor" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.7;" value="" vertex="1">
+          <mxGeometry height="44" width="44" x="145" y="65" as="geometry" />
         </mxCell>
-        <mxCell id="as-lane-sensor" parent="as-pool" style="swimlane;horizontal=0;startSize=128;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1;fontFamily=Arial;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;container=1;collapsible=0;resizable=0;" value="Датчик / комнатный монитор" vertex="1">
-          <mxGeometry height="230" width="1920" y="34" as="geometry" />
+        <mxCell id="as-display" parent="as-lane-sensor" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Показать текущие показания CO₂ и PM2.5" vertex="1">
+          <mxGeometry height="78" width="190" x="225" y="48" as="geometry" />
         </mxCell>
-        <mxCell id="as-start" parent="as-lane-sensor" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=general;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;" value="" vertex="1">
-          <mxGeometry height="48" width="48" x="140" y="85" as="geometry" />
+        <mxCell id="as-lane-operator" parent="as-pool" style="swimlane;horizontal=0;startSize=128;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1;fontFamily=Arial;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;container=1;collapsible=0;resizable=0;" value="Оператор помещения" vertex="1">
+          <mxGeometry height="350" width="2120" y="212" as="geometry" />
         </mxCell>
-        <mxCell id="as-display" parent="as-lane-sensor" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;" value="Отобразить текущие показания&#xa;на комнатном мониторе" vertex="1">
-          <mxGeometry height="70" width="190" x="270" y="76" as="geometry" />
+        <mxCell id="as-capture" parent="as-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#eeeeee;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Снять текущие показания монитора" vertex="1">
+          <mxGeometry height="82" width="185" x="145" y="52" as="geometry" />
         </mxCell>
-        <mxCell id="as-lane-operator" parent="as-pool" style="swimlane;horizontal=0;startSize=128;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1;fontFamily=Arial;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;container=1;collapsible=0;resizable=0;" value="Оператор помещения" vertex="1">
-          <mxGeometry height="250" width="1920" y="264" as="geometry" />
+        <mxCell id="as-compare" parent="as-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#eeeeee;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Сравнить значения с принятыми порогами" vertex="1">
+          <mxGeometry height="82" width="185" x="370" y="52" as="geometry" />
         </mxCell>
-        <mxCell id="as-end-observe" parent="as-lane-operator" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=3;" value="" vertex="1">
-          <mxGeometry height="48" width="48" x="670" y="5" as="geometry" />
+        <mxCell id="as-g1" parent="as-lane-operator" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#eeeeee;strokeColor=#222222;strokeWidth=1.6;" value="" vertex="1">
+          <mxGeometry height="62" width="62" x="595" y="62" as="geometry" />
         </mxCell>
-        <mxCell id="as-read" parent="as-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;" value="Снять текущие показания&#xa;с комнатного монитора" vertex="1">
-          <mxGeometry height="70" width="190" x="270" y="75" as="geometry" />
+        <mxCell id="as-decide" parent="as-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#eeeeee;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Выбрать способ и длительность проветривания" vertex="1">
+          <mxGeometry height="82" width="190" x="690" y="52" as="geometry" />
         </mxCell>
-        <mxCell id="as-compare" parent="as-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;" value="Сопоставить показатели&#xa;с привычными порогами" vertex="1">
-          <mxGeometry height="78" width="210" x="500" y="75" as="geometry" />
+        <mxCell id="as-request" parent="as-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#eeeeee;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Открыть окно и / или включить вентиляцию вручную" vertex="1">
+          <mxGeometry height="82" width="200" x="910" y="52" as="geometry" />
         </mxCell>
-        <mxCell id="as-g1" parent="as-lane-operator" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;" value="" vertex="1">
-          <mxGeometry height="62" width="62" x="790" y="84" as="geometry" />
+        <mxCell id="as-wait" parent="as-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#eeeeee;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Выждать интервал проветривания" vertex="1">
+          <mxGeometry height="82" width="175" x="1390" y="52" as="geometry" />
         </mxCell>
-        <mxCell id="as-decide" parent="as-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;" value="Принять решение&#xa;о проветривании" vertex="1">
-          <mxGeometry height="78" width="210" x="910" y="75" as="geometry" />
+        <mxCell id="as-recheck" parent="as-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#eeeeee;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Повторно снять показания и оценить результат" vertex="1">
+          <mxGeometry height="82" width="190" x="1590" y="52" as="geometry" />
         </mxCell>
-        <mxCell id="as-recheck" parent="as-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;" value="Повторно оценить&#xa;состояние воздуха" vertex="1">
-          <mxGeometry height="78" width="205" x="1410" y="75" as="geometry" />
+        <mxCell id="as-g2" parent="as-lane-operator" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#eeeeee;strokeColor=#222222;strokeWidth=1.6;" value="" vertex="1">
+          <mxGeometry height="62" width="62" x="1810" y="62" as="geometry" />
         </mxCell>
-        <mxCell id="as-g2" parent="as-lane-operator" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;" value="" vertex="1">
-          <mxGeometry height="62" width="62" x="1700" y="84" as="geometry" />
+        <mxCell id="as-end-ok" parent="as-lane-operator" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="48" width="48" x="1985" y="69" as="geometry" />
         </mxCell>
-        <mxCell id="as-end-success" parent="as-lane-operator" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=3;" value="" vertex="1">
-          <mxGeometry height="48" width="48" x="1830" y="90" as="geometry" />
+        <mxCell id="as-end-noaction" parent="as-lane-operator" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="48" width="48" x="602" y="245" as="geometry" />
         </mxCell>
-        <mxCell id="as-read-compare" edge="1" parent="as-lane-operator" source="as-read" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="as-compare" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="460" y="-119" />
-              <mxPoint x="460" y="114" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="as-end-continue" parent="as-lane-operator" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="48" width="48" x="1816" y="245" as="geometry" />
         </mxCell>
-        <mxCell id="as-lane-equipment" parent="as-pool" style="swimlane;horizontal=0;startSize=128;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1;fontFamily=Arial;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;container=1;collapsible=0;resizable=0;" value="Окно и вентиляция" vertex="1">
-          <mxGeometry height="246" width="1920" y="514" as="geometry" />
+        <mxCell id="as-g1-caption" parent="as-lane-operator" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#444444;" value="Нужно проветривать?" vertex="1">
+          <mxGeometry height="28" width="120" x="565" y="126" as="geometry" />
         </mxCell>
-        <mxCell id="as-action" parent="as-lane-equipment" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=manual;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;" value="Открыть окно / включить&#xa;вентиляцию вручную" vertex="1">
-          <mxGeometry height="78" width="230" x="1190" y="75" as="geometry" />
+        <mxCell id="as-g2-caption" parent="as-lane-operator" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#444444;" value="Воздух нормализовался?" vertex="1">
+          <mxGeometry height="30" width="125" x="1780" y="126" as="geometry" />
         </mxCell>
-        <mxCell id="as-start-label" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" value="Поступили текущие&#xa;показания" vertex="1">
-          <mxGeometry height="34" width="120" x="105" y="282" as="geometry" />
+        <mxCell id="as-end-ok-caption" parent="as-lane-operator" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#444444;" value="Проветривание завершено" vertex="1">
+          <mxGeometry height="32" width="150" x="1920" y="124" as="geometry" />
         </mxCell>
-        <mxCell id="as-end-observe-label" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" value="Наблюдение&#xa;продолжается" vertex="1">
-          <mxGeometry height="30" width="170" x="640" y="438" as="geometry" />
+        <mxCell id="as-end-continue-caption" parent="as-lane-operator" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#444444;" value="Продолжить проветривание; повторить замер" vertex="1">
+          <mxGeometry height="35" width="270" x="1721" y="298" as="geometry" />
         </mxCell>
-        <mxCell id="as-g1-label" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" value="Нужно&#xa;проветривание?" vertex="1">
-          <mxGeometry height="34" width="122" x="760" y="536" as="geometry" />
+        <mxCell id="as-end-no-caption" parent="as-lane-operator" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#444444;" value="Обычный режим; следующий замер по расписанию" vertex="1">
+          <mxGeometry height="38" width="240" x="507" y="298" as="geometry" />
         </mxCell>
-        <mxCell id="as-g2-label" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" value="Результат&#xa;приемлем?" vertex="1">
-          <mxGeometry height="34" width="122" x="1670" y="536" as="geometry" />
+        <mxCell id="as-lane-equipment" parent="as-pool" style="swimlane;horizontal=0;startSize=128;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1;fontFamily=Arial;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;container=1;collapsible=0;resizable=0;" value="Окно и вентиляция" vertex="1">
+          <mxGeometry height="158" width="2120" y="562" as="geometry" />
         </mxCell>
-        <mxCell id="as-end-success-label" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" value="Проветривание&#xa;завершено" vertex="1">
-          <mxGeometry height="34" width="125" x="1800" y="536" as="geometry" />
+        <mxCell id="as-act" parent="as-lane-equipment" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Выполнить выбранное действие" vertex="1">
+          <mxGeometry height="82" width="215" x="1140" y="38" as="geometry" />
         </mxCell>
-        <mxCell id="as-start-read" edge="1" parent="1" source="as-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="as-display" value="">
+        <mxCell id="as-flow-start-display" edge="1" parent="as-pool" source="as-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-display" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="as-display-read" edge="1" parent="1" source="as-display" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="as-read" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="405" y="330" />
-              <mxPoint x="405" y="459" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="as-compare-g1" edge="1" parent="1" source="as-compare" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="as-g1" value="">
+        <mxCell id="as-flow-display-capture" edge="1" parent="as-pool" source="as-display" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-capture" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="as-g1-continue" edge="1" parent="1" source="as-g1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="as-end-observe" value="нет">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="861" y="440" />
-              <mxPoint x="734" y="440" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="as-g1-decide" edge="1" parent="1" source="as-g1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="as-decide" value="да">
+        <mxCell id="as-flow-capture-compare" edge="1" parent="as-pool" source="as-capture" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-compare" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="as-decide-action" edge="1" parent="1" source="as-decide" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" target="as-action" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1180" y="498" />
-              <mxPoint x="1180" y="670" />
-              <mxPoint x="1305" y="670" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="as-action-recheck" edge="1" parent="1" source="as-action" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" target="as-recheck" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1305" y="660" />
-              <mxPoint x="1400" y="660" />
-              <mxPoint x="1400" y="498" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="as-recheck-g2" edge="1" parent="1" source="as-recheck" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="as-g2" value="">
+        <mxCell id="as-flow-compare-g1" edge="1" parent="as-pool" source="as-compare" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-g1" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="as-g2-end" edge="1" parent="1" source="as-g2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="as-end-success" value="да">
+        <mxCell id="as-flow-g1-no" edge="1" parent="as-pool" source="as-g1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-end-noaction" value="Нет">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="as-g2-decide" edge="1" parent="1" source="as-g2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" target="as-decide" value="нет">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1731" y="840" />
-              <mxPoint x="1015" y="840" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="as-flow-g1-yes" edge="1" parent="as-pool" source="as-g1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-decide" value="Да">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="as-note" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=15;fillColor=#f8fafc;strokeColor=#94a3b8;strokeWidth=1;fontFamily=Arial;fontSize=12;fontColor=#334155;align=left;verticalAlign=top;spacing=8;" value="Наблюдения AS-IS&#xa;Показания снимаются вручную; пороги и решение зависят от оператора; история и прогноз CO₂ отсутствуют; результат контролируется повторным наблюдением." vertex="1">
-          <mxGeometry height="68" width="1060" x="470" y="915" as="geometry" />
+        <mxCell id="as-flow-decide-request" edge="1" parent="as-pool" source="as-decide" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-request" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-flow-request-act" edge="1" parent="as-pool" source="as-request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-act" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-flow-act-wait" edge="1" parent="as-pool" source="as-act" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-wait" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-flow-wait-recheck" edge="1" parent="as-pool" source="as-wait" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-recheck" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-flow-recheck-g2" edge="1" parent="as-pool" source="as-recheck" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-g2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-flow-g2-yes" edge="1" parent="as-pool" source="as-g2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-end-ok" value="Да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-flow-g2-no" edge="1" parent="as-pool" source="as-g2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="as-end-continue" value="Нет">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

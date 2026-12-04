@@ -1,0 +1,476 @@
+<mxfile host="Electron" version="32.7.4" type="device" pages="1">
+  <diagram id="aircheck-uml" name="UML-диаграмма">
+    <mxGraphModel dx="1760" dy="824" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1760" pageHeight="824" background="#FFFFFF" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="room" value="Комната" style="html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EAF2EF;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="54" y="60" width="200" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="zone" value="Зона измерения" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EAF2EF;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="340" y="60" width="175" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;внутри / снаружи&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="zone">
+          <mxGeometry x="1" y="37" width="173" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="sensor" value="Датчик" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EAF2EF;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="605" y="60" width="153" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="sensor-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;код канала&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="sensor">
+          <mxGeometry x="1" y="37" width="151" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="controller" value="Контроллер" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EAF2EF;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="853" y="60" width="210" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="controller-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;плата ESP32&lt;br&gt;опрос и локальная защита&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="controller">
+          <mxGeometry x="1" y="37" width="208" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="actuator" value="Исполнительное устройство" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EAF2EF;strokeColor=#82949D;strokeWidth=1.35;fontStyle=3;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="60" width="263" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="actuator-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;канал управления&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="actuator">
+          <mxGeometry x="1" y="37" width="261" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="state" value="Фактическое состояние" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=16;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#F5EEE3;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="1494" y="60" width="212" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="state-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;положение или обороты&lt;br&gt;достоверность&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="state">
+          <mxGeometry x="1" y="37" width="210" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="measurement" value="Измерение" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EBF2F8;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="558" y="220" width="248" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="measurement-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;время замера&lt;br&gt;значение&lt;br&gt;единица измерения&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="measurement">
+          <mxGeometry x="1" y="37" width="246" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="window" value="Привод окна" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EAF2EF;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="220" width="182" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="window-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;крайние положения&lt;br&gt;по концевикам&lt;br&gt;остановка на краю&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="window">
+          <mxGeometry x="1" y="37" width="180" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="fan" value="Вентилятор" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EAF2EF;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="1343" y="220" width="168" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="fan-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;приток / вытяжка&lt;br&gt;RPM по тахометру&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="fan">
+          <mxGeometry x="1" y="37" width="166" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="indicator" value="Показатель воздуха" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EBF2F8;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="54" y="428" width="226" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="indicator-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;CO₂, температура,&lt;br&gt;влажность, PM₂.₅&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="indicator">
+          <mxGeometry x="1" y="37" width="224" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="packet" value="Пакет телеметрии" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EBF2F8;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="558" y="428" width="248" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="packet-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;время съёмки&lt;br&gt;состояния устройств&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="packet">
+          <mxGeometry x="1" y="37" width="246" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="command" value="Команда управления" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#F5EEE3;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="1194" y="428" width="236" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="command-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;заданное действие&lt;br&gt;ручная / автоматическая&lt;br&gt;может истечь без отчёта&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="command">
+          <mxGeometry x="1" y="37" width="234" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="result" value="Результат команды" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=16;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#F5EEE3;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="1525" y="428" width="181" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="result-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;ID команды&lt;br&gt;исход и причина&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="result">
+          <mxGeometry x="1" y="37" width="179" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="forecast" value="Прогноз CO₂" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EBF2F8;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="54" y="665" width="226" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="forecast-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;оценка будущего CO₂, ppm&lt;br&gt;горизонт 15 или 20 мин&lt;br&gt;расчёт сервисом прогноза&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="forecast">
+          <mxGeometry x="1" y="37" width="224" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="rule" value="Правило автоматики" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#F5EEE3;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="379" y="665" width="229" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="rule-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;текущие показания&lt;br&gt;пороги и ограничения&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="rule">
+          <mxGeometry x="1" y="37" width="227" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="server" value="Сервер AirCheck" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EBF0F3;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="711" y="665" width="290" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="server-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;хранит историю полных замеров&lt;br&gt;выдаёт текущие показания&lt;br&gt;сверяет ID и состояние&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="server">
+          <mxGeometry x="1" y="37" width="288" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="panel" value="Веб-панель" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EBF0F3;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="1111" y="665" width="267" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;показывает показания и состояния&lt;br&gt;запрос управления по правам&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="panel">
+          <mxGeometry x="1" y="37" width="265" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="Пользователь" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=18;fontColor=#172F3B;align=center;verticalAlign=middle;fillColor=#EBF0F3;strokeColor=#82949D;strokeWidth=1.35;fontStyle=1;rounded=0;startSize=36;swimlaneFillColor=#FFFFFF;horizontal=1;spacing=0;spacingLeft=4;spacingRight=4;collapsible=0;container=1;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="1512" y="665" width="194" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="user-details" value="&lt;div style=&quot;line-height:1.25;&quot;&gt;роль доступа&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;fontFamily=Segoe UI;fontSize=15;fontColor=#172F3B;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=12;fillColor=none;strokeColor=none;" vertex="1" parent="user">
+          <mxGeometry x="1" y="37" width="192" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="configuration" value="&lt;div style=&quot;line-height:1.28;&quot;&gt;&lt;b&gt;Аппаратная приёмка предстоит.&lt;/b&gt;&lt;br&gt;Внутри SCD41 измеряет CO₂, температуру и влажность.&lt;br&gt;Снаружи SHT45 измеряет температуру и влажность.&lt;br&gt;PM₂.₅ в каждой зоне измеряет свой SPS30.&lt;br&gt;В симуляции показания синтетические,&lt;br&gt;команды исполняются виртуально.&lt;/div&gt;" style="shape=note;size=13;html=1;whiteSpace=wrap;verticalAlign=middle;align=left;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fillColor=#F6F8F8;strokeColor=#BCCDD3;spacing=0;spacingLeft=13;spacingRight=14;" vertex="1" parent="1">
+          <mxGeometry x="54" y="222" width="419" height="131" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-note" source="zone" target="configuration" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=none;endSize=7;endFill=0;dashed=1;dashPattern=6 4;exitX=0.4971429;exitY=1.0;exitPerimeter=0;entryX=0.8902148;entryY=0.0;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="room-zones" source="room" target="zone" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=1.0;exitY=0.5416667;exitPerimeter=0;entryX=0.0;entryY=0.5416667;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="room-zones-verb" parent="room-zones" vertex="1" connectable="0" value="задаёт" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="58.8" height="20">
+            <mxPoint as="offset" x="-29.4" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="room-zones-multiplicity-0" parent="room-zones" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="3" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="room-zones-multiplicity-1" parent="room-zones" vertex="1" connectable="0" value="2" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="-33" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zone-sensors" source="zone" target="sensor" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=1.0;exitY=0.5416667;exitPerimeter=0;entryX=0.0;entryY=0.5416667;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zone-sensors-verb" parent="zone-sensors" vertex="1" connectable="0" value="содержит" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="75.4" height="20">
+            <mxPoint as="offset" x="-37.7" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zone-sensors-multiplicity-0" parent="zone-sensors" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="3" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zone-sensors-multiplicity-1" parent="zone-sensors" vertex="1" connectable="0" value="2" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="-33" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller-sensors" source="controller" target="sensor" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=0.0;exitY=0.40625;exitPerimeter=0;entryX=1.0;entryY=0.5416667;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="controller-sensors-verb" parent="controller-sensors" vertex="1" connectable="0" value="опрашивает" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="92" height="20">
+            <mxPoint as="offset" x="-46" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller-sensors-multiplicity-0" parent="controller-sensors" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="-29" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller-sensors-multiplicity-1" parent="controller-sensors" vertex="1" connectable="0" value="4" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="7" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller-actuators" source="controller" target="actuator" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=1.0;exitY=0.40625;exitPerimeter=0;entryX=0.0;entryY=0.5416667;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="controller-actuators-verb" parent="controller-actuators" vertex="1" connectable="0" value="управляет" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="83.7" height="20">
+            <mxPoint as="offset" x="-41.85" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller-actuators-multiplicity-0" parent="controller-actuators" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="3" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller-actuators-multiplicity-1" parent="controller-actuators" vertex="1" connectable="0" value="3" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="-33" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actuator-state" source="actuator" target="state" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=1.0;exitY=0.5416667;exitPerimeter=0;entryX=0.0;entryY=0.40625;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="actuator-state-verb" parent="actuator-state" vertex="1" connectable="0" value="сообщает" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="75.4" height="20">
+            <mxPoint as="offset" x="-37.7" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actuator-state-multiplicity-0" parent="actuator-state" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="3" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actuator-state-multiplicity-1" parent="actuator-state" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-41.1" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sensor-measurement" source="sensor" target="measurement" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=0.503268;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sensor-measurement-verb" parent="sensor-measurement" vertex="1" connectable="0" value="выполняет" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="83.7" height="20">
+            <mxPoint as="offset" x="-92.85" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sensor-measurement-multiplicity-0" parent="sensor-measurement" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="5" y="5" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sensor-measurement-multiplicity-1" parent="sensor-measurement" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-3.1" y="-25" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="measure-indicator" source="measurement" target="indicator" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=0.0;exitY=0.4716981;exitPerimeter=0;entryX=1.0;entryY=0.5121951;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="496" y="270" />
+              <mxPoint x="496" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="measure-indicator-verb" parent="measure-indicator" vertex="1" connectable="0" value="относится к" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.5661925" y="0" width="100.3" height="20">
+            <mxPoint as="offset" x="-50.15" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="measure-indicator-multiplicity-0" parent="measure-indicator" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-45.1" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="measure-indicator-multiplicity-1" parent="measure-indicator" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="2" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="packet-measures" source="packet" target="measurement" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=0.5;exitY=0.0;exitPerimeter=0;entryX=0.5;entryY=1.0;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="packet-measures-verb" parent="packet-measures" vertex="1" connectable="0" value="содержит" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="75.4" height="20">
+            <mxPoint as="offset" x="8.3" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="packet-measures-multiplicity-0" parent="packet-measures" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-3.1" y="-25" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="packet-measures-multiplicity-1" parent="packet-measures" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-3.1" y="5" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller-packet" source="controller" target="packet" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=0.4619048;exitY=1.0;exitPerimeter=0;entryX=0.8467742;entryY=0.0;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="950" y="366" />
+              <mxPoint x="768" y="366" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller-packet-verb" parent="controller-packet" vertex="1" connectable="0" value="формирует" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.3259912" y="0" width="83.7" height="20">
+            <mxPoint as="offset" x="-41.85" y="-23" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller-packet-multiplicity-0" parent="controller-packet" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="2" y="3" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller-packet-multiplicity-1" parent="controller-packet" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-4.1" y="-23" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="window-actuator" source="window" target="actuator" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=block;endSize=13;endFill=0;dashed=0;dashPattern=6 4;exitX=0.6098901;exitY=0.0;exitPerimeter=0;entryX=0.2319392;entryY=1.0;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fan-actuator" source="fan" target="actuator" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=block;endSize=13;endFill=0;dashed=0;dashPattern=6 4;exitX=0.1488095;exitY=0.0;exitPerimeter=0;entryX=0.8288973;entryY=1.0;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="controller-commands" source="controller" target="command" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=1;dashPattern=6 4;exitX=0.7809524;exitY=1.0;exitPerimeter=0;entryX=0.1398305;entryY=0.0;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1017" y="387" />
+              <mxPoint x="1227" y="387" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="controller-commands-verb" parent="controller-commands" vertex="1" connectable="0" value="получает из очереди" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.4116183" y="0" width="166.7" height="20">
+            <mxPoint as="offset" x="-83.35" y="-23" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="command-target" source="command" target="actuator" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=0.4915254;exitY=0.0;exitPerimeter=0;entryX=0.608365;entryY=1.0;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="command-target-verb" parent="command-target" vertex="1" connectable="0" value="адресована" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-0.6" y="0" width="92" height="20">
+            <mxPoint as="offset" x="11" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="command-target-multiplicity-0" parent="command-target" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-3.1" y="-25" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="command-target-multiplicity-1" parent="command-target" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="5" y="5" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="command-result" source="command" target="result" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=1.0;exitY=0.4537037;exitPerimeter=0;entryX=0.0;entryY=0.4537037;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="command-result-verb" parent="command-result" vertex="1" connectable="0" value="имеет исход" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="100.3" height="20">
+            <mxPoint as="offset" x="-50.15" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="command-result-multiplicity-0" parent="command-result" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="3" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="command-result-multiplicity-1" parent="command-result" vertex="1" connectable="0" value="0..1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-41.1" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="result-state" source="result" target="state" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=1;dashPattern=6 4;exitX=0.4309392;exitY=0.0;exitPerimeter=0;entryX=0.5141509;entryY=1.0;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="result-state-verb" parent="result-state" vertex="1" connectable="0" value="успех по свежему отчёту&lt;br&gt;при совпадении с целью" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-0.38" y="0" width="199.9" height="39">
+            <mxPoint as="offset" x="-99.95" y="-19.5" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="packet-server" source="packet" target="server" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=0.75;exitY=1.0;exitPerimeter=0;entryX=0.1137931;entryY=0.0;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="packet-server-verb" parent="packet-server" vertex="1" connectable="0" value="поступает в" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.04" y="0" width="100.3" height="20">
+            <mxPoint as="offset" x="-108.15" y="-10" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="packet-server-multiplicity-0" parent="packet-server" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-3.1" y="5" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="packet-server-multiplicity-1" parent="packet-server" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="5" y="-25" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="server-commands" source="server" target="command" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=0.8;exitY=0.0;exitPerimeter=0;entryX=0.3135593;entryY=1.0;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="943" y="620" />
+              <mxPoint x="1268" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="server-commands-verb" parent="server-commands" vertex="1" connectable="0" value="ставит в очередь по запросу или правилу" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-0.1002203" y="0" width="332.7" height="20">
+            <mxPoint as="offset" x="-166.35" y="-23" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="server-commands-multiplicity-0" parent="server-commands" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="1" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="server-commands-multiplicity-1" parent="server-commands" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-45.1" y="5" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="packet-results" source="packet" target="result" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=0.8951613;exitY=1.0;exitPerimeter=0;entryX=0.4309392;entryY=1.0;entryPerimeter=0;jumpStyle=arc;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="780" y="574" />
+              <mxPoint x="1603" y="574" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="packet-results-verb" parent="packet-results" vertex="1" connectable="0" value="передаёт результаты" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-0.1726571" y="0" width="166.7" height="20">
+            <mxPoint as="offset" x="-83.35" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="packet-results-multiplicity-0" parent="packet-results" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="0.9" y="3" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="packet-results-multiplicity-1" parent="packet-results" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-1.1" y="3" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="forecast-measures" source="forecast" target="measurement" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=1;dashPattern=6 4;exitX=0.5575221;exitY=0.0;exitPerimeter=0;entryX=0.0;entryY=0.8113208;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="600" />
+              <mxPoint x="531" y="600" />
+              <mxPoint x="531" y="306" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="forecast-measures-verb" parent="forecast-measures" vertex="1" connectable="0" value="опирается на измерения" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-0.3568792" y="0" width="191.6" height="20">
+            <mxPoint as="offset" x="-95.8" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rule-forecast" source="rule" target="forecast" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=1;dashPattern=6 4;exitX=0.0;exitY=0.4897959;exitPerimeter=0;entryX=1.0;entryY=0.4897959;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rule-forecast-verb" parent="rule-forecast" vertex="1" connectable="0" value="учитывает&lt;br&gt;при наличии" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="100.3" height="39">
+            <mxPoint as="offset" x="-50.15" y="-42.5" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="server-rule" source="server" target="rule" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=1;dashPattern=6 4;exitX=0.0;exitY=0.4897959;exitPerimeter=0;entryX=1.0;entryY=0.4897959;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="server-rule-verb" parent="server-rule" vertex="1" connectable="0" value="применяет" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="83.7" height="20">
+            <mxPoint as="offset" x="-41.85" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="panel-server" source="panel" target="server" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=1;dashPattern=6 4;exitX=0.0;exitY=0.4897959;exitPerimeter=0;entryX=1.0;entryY=0.4897959;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-server-verb" parent="panel-server" vertex="1" connectable="0" value="читает данные" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="116.9" height="20">
+            <mxPoint as="offset" x="-58.45" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="user-panel" source="user" target="panel" parent="1" edge="1" style="html=1;noEdgeStyle=1;rounded=0;strokeColor=#617784;strokeWidth=1.45;startArrow=none;endArrow=open;endSize=7;endFill=0;dashed=0;dashPattern=6 4;exitX=0.0;exitY=0.4897959;exitPerimeter=0;entryX=1.0;entryY=0.4897959;entryPerimeter=0;jumpStyle=none;jumpSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="user-panel-verb" parent="user-panel" vertex="1" connectable="0" value="пользуется" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=15;fontColor=#415965;fontStyle=0;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="0.0" y="0" width="92" height="20">
+            <mxPoint as="offset" x="-46" y="-24" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="user-panel-multiplicity-0" parent="user-panel" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="-1.0" y="0" width="42.2" height="20">
+            <mxPoint as="offset" x="-37.1" y="4" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="user-panel-multiplicity-1" parent="user-panel" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontFamily=Segoe UI;fontSize=14;fontColor=#172F3B;fontStyle=1;align=center;verticalAlign=middle;resizable=0;rotatable=0;points=[];spacing=0;labelBackgroundColor=#FFFFFF;defaultLabelBackgroundColor=page;">
+          <mxGeometry as="geometry" relative="1" x="1.0" y="0" width="26" height="20">
+            <mxPoint as="offset" x="7" y="4" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

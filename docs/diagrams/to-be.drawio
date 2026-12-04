@@ -1,283 +1,411 @@
-<mxfile host="app.diagrams.net" modified="2026-09-12T00:00:00.000Z" agent="Codex" version="24.7.17" type="device">
-  <diagram id="to-be-bpmn" name="TO-BE BPMN">
-    <mxGraphModel dx="2520" dy="1320" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2520" pageHeight="1320" math="0" shadow="0">
+<mxfile host="Electron" agent="Codex">
+  <diagram id="aircheck-tobe" name="TO-BE BPMN">
+    <mxGraphModel dx="2395" dy="1567" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3360" pageHeight="1860" math="0" shadow="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="tb-title" value="TO-BE — автоматизированный мониторинг и управление качеством воздуха средствами AirCheck" vertex="1" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontStyle=1;whiteSpace=wrap;fontColor=#1f2937;">
-          <mxGeometry x="50" y="24" width="1900" height="34" as="geometry"/>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tb-iot-pool" parent="1" style="swimlane;horizontal=1;startSize=36;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#f7f7f7;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;spacingLeft=12;container=1;collapsible=0;resizable=0;" value="IoT-узел (одна ESP32 или симулятор)" vertex="1">
+          <mxGeometry height="330" width="3280" x="40" y="125" as="geometry" />
         </mxCell>
-        <mxCell id="tb-subtitle" value="BPMN 2.0. Целевой процесс после внедрения: цифровой контур принимает и проверяет измерения, хранит историю, получает прогноз, формирует рекомендацию и подтверждает исполнение команды." vertex="1" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontColor=#475569;whiteSpace=wrap;">
-          <mxGeometry x="50" y="62" width="2250" height="28" as="geometry"/>
+        <mxCell id="tb-iot-start-measure" parent="tb-iot-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=timer;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.7;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="115" y="82" as="geometry" />
         </mxCell>
-
-        <mxCell id="tb-iot-pool" value="IoT-узел (simulator / ESP32)" vertex="1" parent="1" style="swimlane;horizontal=1;startSize=34;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;spacingLeft=12;container=1;collapsible=0;resizable=0;">
-          <mxGeometry x="40" y="145" width="2400" height="205" as="geometry"/>
+        <mxCell id="tb-iot-collect" parent="tb-iot-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Собрать данные каналов и обратную связь" vertex="1">
+          <mxGeometry height="82" width="215" x="190" y="65" as="geometry" />
         </mxCell>
-        <mxCell id="tb-iot-start-measure" value="" vertex="1" parent="tb-iot-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=timer;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;">
-          <mxGeometry x="120" y="72" width="46" height="46" as="geometry"/>
+        <mxCell id="tb-iot-send-measure" parent="tb-iot-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Передать пакет телеметрии v2 по HTTPS" vertex="1">
+          <mxGeometry height="82" width="205" x="445" y="65" as="geometry" />
         </mxCell>
-        <mxCell id="tb-iot-send-measure" value="Сформировать и передать&#xa;пакет indoor/outdoor" vertex="1" parent="tb-iot-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=send;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="220" y="62" width="230" height="72" as="geometry"/>
+        <mxCell id="tb-iot-measure-end" parent="tb-iot-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="685" y="81" as="geometry" />
         </mxCell>
-        <mxCell id="tb-iot-end-measure" value="" vertex="1" parent="tb-iot-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=3;">
-          <mxGeometry x="500" y="72" width="46" height="46" as="geometry"/>
+        <mxCell id="tb-iot-start-poll" parent="tb-iot-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=timer;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.7;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="1880" y="83" as="geometry" />
         </mxCell>
-        <mxCell id="tb-iot-cmd-start" value="" vertex="1" parent="tb-iot-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=message;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;">
-          <mxGeometry x="1790" y="72" width="46" height="46" as="geometry"/>
+        <mxCell id="tb-iot-poll" parent="tb-iot-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Запросить действующие команды по HTTPS" vertex="1">
+          <mxGeometry height="82" width="235" x="1970" y="65" as="geometry" />
         </mxCell>
-        <mxCell id="tb-iot-get" value="Получить pending-команду" vertex="1" parent="tb-iot-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=receive;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="1870" y="62" width="140" height="72" as="geometry"/>
+        <mxCell id="tb-iot-apply" parent="tb-iot-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Исполнить команду с локальными ограничениями" vertex="1">
+          <mxGeometry height="82" width="225" x="2346" y="65" as="geometry" />
         </mxCell>
-        <mxCell id="tb-iot-exec" value="Исполнить управление&#xa;окном / вентиляцией" vertex="1" parent="tb-iot-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=script;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="2030" y="62" width="160" height="72" as="geometry"/>
+        <mxCell id="tb-iot-report" parent="tb-iot-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Передать результат команды и обратную связь" vertex="1">
+          <mxGeometry height="82" width="230" x="2631" y="65" as="geometry" />
         </mxCell>
-        <mxCell id="tb-iot-report" value="Передать reported-состояние&#xa;и applied_command_ids" vertex="1" parent="tb-iot-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=send;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="2200" y="62" width="130" height="72" as="geometry"/>
+        <mxCell id="tb-iot-command-end" parent="tb-iot-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="2901" y="83" as="geometry" />
         </mxCell>
-        <mxCell id="tb-iot-end-command" value="" vertex="1" parent="tb-iot-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=3;">
-          <mxGeometry x="2350" y="72" width="40" height="40" as="geometry"/>
+        <mxCell id="tb-iot-measure-start-flow" edge="1" parent="tb-iot-pool" source="tb-iot-start-measure" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-iot-collect" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <mxCell id="tb-main-pool" value="AirCheck — автоматизированный процесс мониторинга и управления" vertex="1" parent="1" style="swimlane;horizontal=1;startSize=34;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;spacingLeft=12;container=1;collapsible=0;resizable=0;">
-          <mxGeometry x="40" y="410" width="2400" height="560" as="geometry"/>
+        <mxCell id="tb-iot-measure-flow" edge="1" parent="tb-iot-pool" source="tb-iot-collect" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-iot-send-measure" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tb-lane-operator" value="Оператор помещения" vertex="1" parent="tb-main-pool" style="swimlane;horizontal=0;startSize=128;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1;fontFamily=Arial;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;container=1;collapsible=0;resizable=0;">
-          <mxGeometry x="0" y="34" width="2400" height="250" as="geometry"/>
+        <mxCell id="tb-iot-measure-end-flow" edge="1" parent="tb-iot-pool" source="tb-iot-send-measure" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-iot-measure-end" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tb-lane-backend" value="AirCheck backend / API" vertex="1" parent="tb-main-pool" style="swimlane;horizontal=0;startSize=128;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1;fontFamily=Arial;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;container=1;collapsible=0;resizable=0;">
-          <mxGeometry x="0" y="284" width="2400" height="276" as="geometry"/>
+        <mxCell id="tb-iot-poll-start-flow" edge="1" parent="tb-iot-pool" source="tb-iot-start-poll" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-iot-poll" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <mxCell id="tb-start" value="" vertex="1" parent="tb-lane-backend" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=message;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;">
-          <mxGeometry x="100" y="90" width="46" height="46" as="geometry"/>
+        <mxCell id="tb-iot-poll-apply-flow" edge="1" parent="tb-iot-pool" source="tb-iot-commands-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="tb-iot-apply" value="Да">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tb-validate" value="Принять и валидировать&#xa;измерение REST/JSON" vertex="1" parent="tb-lane-backend" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="190" y="90" width="185" height="72" as="geometry"/>
+        <mxCell id="tb-iot-apply-report-flow" edge="1" parent="tb-iot-pool" source="tb-iot-apply" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-iot-report" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tb-g1" value="" vertex="1" parent="tb-lane-backend" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;">
-          <mxGeometry x="410" y="100" width="60" height="60" as="geometry"/>
+        <mxCell id="tb-iot-report-end-flow" edge="1" parent="tb-iot-pool" source="tb-iot-report" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-iot-command-end" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tb-save" value="Сохранить измерение&#xa;в PostgreSQL" vertex="1" parent="tb-lane-backend" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="510" y="90" width="175" height="72" as="geometry"/>
+        <mxCell id="tb-iot-commands-gateway" parent="tb-iot-pool" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#eeeeee;strokeColor=#222222;strokeWidth=1.6;" value="" vertex="1">
+          <mxGeometry height="62" width="62" x="2240" y="75" as="geometry" />
         </mxCell>
-        <mxCell id="tb-request" value="Запросить прогноз&#xa;CO₂ на +15 минут" vertex="1" parent="tb-lane-backend" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=send;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="730" y="90" width="190" height="72" as="geometry"/>
+        <mxCell id="tb-iot-empty-response" parent="tb-iot-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Команд нет: ничего не менять; дождаться следующего опроса" vertex="1">
+          <mxGeometry height="70" width="265" x="2310" y="190" as="geometry" />
         </mxCell>
-        <mxCell id="tb-receive" value="Получить прогноз&#xa;и статус модели" vertex="1" parent="tb-lane-backend" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=receive;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="980" y="90" width="175" height="72" as="geometry"/>
+        <mxCell id="tb-iot-empty-end" parent="tb-iot-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="2610" y="202" as="geometry" />
         </mxCell>
-        <mxCell id="tb-recommend" value="Сформировать рекомендацию&#xa;по правилам и прогнозу" vertex="1" parent="tb-lane-backend" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="1190" y="90" width="210" height="72" as="geometry"/>
+        <mxCell id="tb-iot-command-question" parent="tb-iot-pool" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontFamily=Arial;fontSize=12;fontColor=#333333;align=center;verticalAlign=middle;" value="Ответ содержит команды?" vertex="1">
+          <mxGeometry height="23" width="210" x="2165" y="39" as="geometry" />
         </mxCell>
-        <mxCell id="tb-queue" value="Поставить команду&#xa;в очередь pending" vertex="1" parent="tb-lane-backend" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="1810" y="90" width="180" height="72" as="geometry"/>
+        <mxCell id="tb-iot-poll-gateway" edge="1" parent="tb-iot-pool" source="tb-iot-poll" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="tb-iot-commands-gateway" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tb-sync" value="Синхронизировать&#xa;desired / reported" vertex="1" parent="tb-lane-backend" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="2070" y="90" width="200" height="72" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-end" value="" vertex="1" parent="tb-lane-backend" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=3;">
-          <mxGeometry x="2300" y="104" width="42" height="42" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-error" value="Зафиксировать ошибку&#xa;и вернуть 4xx" vertex="1" parent="tb-lane-backend" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="510" y="178" width="190" height="60" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-error-end" value="" vertex="1" parent="tb-lane-backend" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=3;">
-          <mxGeometry x="730" y="184" width="42" height="42" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="tb-review" value="Просмотреть показатели,&#xa;прогноз и рекомендацию" vertex="1" parent="tb-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="1460" y="70" width="200" height="72" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-g2" value="" vertex="1" parent="tb-lane-operator" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;">
-          <mxGeometry x="1710" y="76" width="60" height="60" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-no-end" value="" vertex="1" parent="tb-lane-operator" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=3;">
-          <mxGeometry x="1830" y="10" width="42" height="42" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-command" value="Подтвердить рекомендацию&#xa;или задать manual override" vertex="1" parent="tb-lane-operator" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="1850" y="70" width="220" height="72" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="tb-ml-pool" value="ML-сервис (Python)" vertex="1" parent="1" style="swimlane;horizontal=1;startSize=34;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;spacingLeft=12;container=1;collapsible=0;resizable=0;">
-          <mxGeometry x="40" y="1010" width="2400" height="205" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-ml-start" value="" vertex="1" parent="tb-ml-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=message;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;">
-          <mxGeometry x="780" y="72" width="46" height="46" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-ml-task" value="Рассчитать прогноз CO₂&#xa;на горизонт +15 минут" vertex="1" parent="tb-ml-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontColor=#111827;align=center;verticalAlign=middle;">
-          <mxGeometry x="850" y="62" width="210" height="72" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-ml-end" value="" vertex="1" parent="tb-ml-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=3;">
-          <mxGeometry x="1090" y="72" width="42" height="42" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="tb-iot-start-flow" value="" edge="1" parent="1" source="tb-iot-start-measure" target="tb-iot-send-measure" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-iot-send-end" value="" edge="1" parent="1" source="tb-iot-send-measure" target="tb-iot-end-measure" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-iot-cmd-start-flow" value="" edge="1" parent="1" source="tb-iot-cmd-start" target="tb-iot-get" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-iot-get-exec" value="" edge="1" parent="1" source="tb-iot-get" target="tb-iot-exec" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-iot-exec-report" value="" edge="1" parent="1" source="tb-iot-exec" target="tb-iot-report" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-iot-report-end" value="" edge="1" parent="1" source="tb-iot-report" target="tb-iot-end-command" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="tb-measure-message" value="" edge="1" parent="1" source="tb-iot-send-measure" target="tb-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.5;">
+        <mxCell id="tb-iot-commands-no" edge="1" parent="tb-iot-pool" source="tb-iot-commands-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" target="tb-iot-empty-response" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="240" y="330"/>
-              <mxPoint x="120" y="330"/>
-              <mxPoint x="120" y="807"/>
+              <mxPoint x="2271" y="170" />
+              <mxPoint x="2271" y="225" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="tb-queue-message" value="" edge="1" parent="1" source="tb-queue" target="tb-iot-cmd-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0.5;entryY=1;">
+        <mxCell id="tb-iot-empty-end-flow" edge="1" parent="tb-iot-pool" source="tb-iot-empty-response" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="tb-iot-empty-end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-aircheck-pool" parent="1" style="swimlane;horizontal=1;startSize=36;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#f7f7f7;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;spacingLeft=12;container=1;collapsible=0;resizable=0;" value="AirCheck — локальная система для одной комнаты" vertex="1">
+          <mxGeometry height="1010" width="3280" x="40" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-operator-lane" parent="tb-aircheck-pool" style="swimlane;horizontal=0;startSize=128;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1;fontFamily=Arial;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;container=1;collapsible=0;resizable=0;" value="Оператор помещения" vertex="1">
+          <mxGeometry height="220" width="3280" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-operator-start" parent="tb-operator-lane" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.7;" value="" vertex="1">
+          <mxGeometry height="44" width="44" x="150" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-view-dashboard" parent="tb-operator-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#eeeeee;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Просмотреть показатели, прогноз, рекомендацию и состояние узла" vertex="1">
+          <mxGeometry height="82" width="235" x="230" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-manual-gateway" parent="tb-operator-lane" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#eeeeee;strokeColor=#222222;strokeWidth=1.6;" value="" vertex="1">
+          <mxGeometry height="62" width="62" x="500" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-manual-command" parent="tb-operator-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=user;fillColor=#eeeeee;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Подать ручную команду по правам доступа" vertex="1">
+          <mxGeometry height="82" width="255" x="600" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-manual-end" parent="tb-operator-lane" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="44" width="44" x="509" y="168" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-manual-caption" parent="tb-operator-lane" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#444444;" value="Ручное действие нужно?" vertex="1">
+          <mxGeometry height="24" width="130" x="470" y="113" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-backend-lane" parent="tb-aircheck-pool" style="swimlane;horizontal=0;startSize=128;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#aaaaaa;strokeWidth=1;fontFamily=Arial;fontSize=13;fontStyle=1;align=center;verticalAlign=middle;container=1;collapsible=0;resizable=0;" value="AirCheck backend / API" vertex="1">
+          <mxGeometry height="754" width="3280" y="256" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-measure-start" parent="tb-backend-lane" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=message;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.7;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="80" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-validate" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Проверить схему, источник и время пакета" vertex="1">
+          <mxGeometry height="82" width="180" x="145" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-valid-gateway" parent="tb-backend-lane" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#eeeeee;strokeColor=#222222;strokeWidth=1.6;" value="" vertex="1">
+          <mxGeometry height="62" width="62" x="350" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-save" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Сохранить телеметрию и пригодные измерения" vertex="1">
+          <mxGeometry height="82" width="170" x="450" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-build-features" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Собрать признаки по истории за 5 и 10 минут" vertex="1">
+          <mxGeometry height="82" width="185" x="655" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-request-ml" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Запросить прогноз CO₂ на 15 или 20 мин" vertex="1">
+          <mxGeometry height="82" width="190" x="875" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-receive-ml" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Получить прогноз или статус ML-сервиса" vertex="1">
+          <mxGeometry height="82" width="190" x="1095" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-prediction-gateway" parent="tb-backend-lane" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#eeeeee;strokeColor=#222222;strokeWidth=1.6;" value="" vertex="1">
+          <mxGeometry height="62" width="62" x="1310" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-forecast-ready" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Принять прогноз и сохранить модель / версию" vertex="1">
+          <mxGeometry height="82" width="210" x="1410" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-forecast-fallback" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#eeeeee;strokeColor=#555555;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Зафиксировать insufficient_history / unavailable; продолжить по текущим данным" vertex="1">
+          <mxGeometry height="92" width="235" x="1400" y="275" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-prediction-merge" parent="tb-backend-lane" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#eeeeee;strokeColor=#222222;strokeWidth=1.6;" value="" vertex="1">
+          <mxGeometry height="62" width="62" x="1680" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-recommend" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Сформировать рекомендацию по CO₂ и PM2.5" vertex="1">
+          <mxGeometry height="82" width="225" x="1785" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-dashboard-update" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Обновить панель показателями и рекомендацией" vertex="1">
+          <mxGeometry height="82" width="215" x="2035" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-critical-gateway" parent="tb-backend-lane" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#eeeeee;strokeColor=#222222;strokeWidth=1.6;" value="" vertex="1">
+          <mxGeometry height="62" width="62" x="2270" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-no-command-end" parent="tb-backend-lane" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="2358" y="627" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-command-merge" parent="tb-backend-lane" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#eeeeee;strokeColor=#222222;strokeWidth=1.6;" value="" vertex="1">
+          <mxGeometry height="62" width="62" x="2410" y="313" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-queue" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Сохранить desired-state и поставить команды в pending batch" vertex="1">
+          <mxGeometry height="86" width="225" x="2515" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-pending-end" parent="tb-backend-lane" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="2754" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-reconcile-start" parent="tb-backend-lane" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=message;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.7;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="2800" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-reconcile" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Проверить результат команды и достоверное состояние" vertex="1">
+          <mxGeometry height="90" width="285" x="2875" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-reconcile-end" parent="tb-backend-lane" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="3190" y="487" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-valid-question" parent="tb-backend-lane" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#444444;" value="Данные корректны?" vertex="1">
+          <mxGeometry height="24" width="115" x="334" y="113" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-prediction-question" parent="tb-backend-lane" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#444444;" value="Прогноз доступен?" vertex="1">
+          <mxGeometry height="24" width="115" x="1285" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-critical-question" parent="tb-backend-lane" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#444444;" value="Правила разрешают действие?" vertex="1">
+          <mxGeometry height="36" width="145" x="2230" y="251" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-reject" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#eeeeee;strokeColor=#555555;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Отклонить пакет и вернуть ошибку 4xx" vertex="1">
+          <mxGeometry height="86" width="205" x="455" y="275" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-reject-end" parent="tb-backend-lane" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="700" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-sync-end-flow" edge="1" parent="tb-backend-lane" source="tb-reconcile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-reconcile-end" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="3180" y="510.01" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tb-poll-request-start" parent="tb-backend-lane" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=message;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.7;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="2820" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-poll-check-pending" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Вернуть действующие команды или пустой список" vertex="1">
+          <mxGeometry height="86" width="245" x="2900" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-poll-response-end" parent="tb-backend-lane" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=general;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="3185" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-backend-poll-start-check" edge="1" parent="tb-backend-lane" source="tb-poll-request-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="tb-poll-check-pending" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-backend-poll-check-end" edge="1" parent="tb-backend-lane" source="tb-poll-check-pending" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="tb-poll-response-end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-auto-finish-check" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Проверить пороги CO₂, прогноз при его наличии и минимальную длительность проветривания" vertex="1">
+          <mxGeometry height="104" width="355" x="1930" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-auto-finish-gateway" parent="tb-backend-lane" style="points=[[0.25,0.25,0],[0.5,0,0],[0.75,0.25,0],[1,0.5,0],[0.75,0.75,0],[0.5,1,0],[0.25,0.75,0],[0,0.5,0]];shape=mxgraph.bpmn.gateway2;html=1;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;labelPosition=center;fillColor=#eeeeee;strokeColor=#222222;strokeWidth=1.6;" value="" vertex="1">
+          <mxGeometry height="62" width="62" x="2350" y="471" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-auto-finish-caption" parent="tb-backend-lane" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#444444;" value="Условия завершения выполнены?" vertex="1">
+          <mxGeometry height="30" width="185" x="2290" y="434" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-auto-finish-off" parent="tb-backend-lane" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Создать команды выключения только автоматически включённых каналов; ручное управление сохранить" vertex="1">
+          <mxGeometry height="96" width="288" x="2460" y="455" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-operator-view-flow" edge="1" parent="tb-aircheck-pool" source="tb-operator-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-view-dashboard" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-view-gateway-flow" edge="1" parent="tb-aircheck-pool" source="tb-view-dashboard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-manual-gateway" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-manual-no" edge="1" parent="tb-aircheck-pool" source="tb-manual-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-manual-end" value="Нет">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-manual-yes" edge="1" parent="tb-aircheck-pool" source="tb-manual-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-manual-command" value="Да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-backend-start-validate" edge="1" parent="tb-aircheck-pool" source="tb-measure-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;entryX=0.008;entryY=0.487;entryDx=0;entryDy=0;entryPerimeter=0;" target="tb-validate" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-validate-gvalid" edge="1" parent="tb-aircheck-pool" source="tb-validate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-valid-gateway" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-gvalid-save" edge="1" parent="tb-aircheck-pool" source="tb-valid-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-save" value="Да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-gvalid-reject" edge="1" parent="tb-aircheck-pool" source="tb-valid-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-reject" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2030" y="820"/>
-              <mxPoint x="2395" y="820"/>
-              <mxPoint x="2395" y="330"/>
-              <mxPoint x="1853" y="330"/>
-              <mxPoint x="1853" y="263"/>
+              <mxPoint x="380.03" y="574.03" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="tb-report-message" value="" edge="1" parent="1" source="tb-iot-report" target="tb-sync" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=1;">
+        <mxCell id="tb-reject-end-flow" edge="1" parent="tb-aircheck-pool" source="tb-reject" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-reject-end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-save-features" edge="1" parent="tb-aircheck-pool" source="tb-save" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-build-features" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-features-request" edge="1" parent="tb-aircheck-pool" source="tb-build-features" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-request-ml" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-request-receive" edge="1" parent="tb-aircheck-pool" source="tb-request-ml" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-receive-ml" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-receive-pred-gateway" edge="1" parent="tb-aircheck-pool" source="tb-receive-ml" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-prediction-gateway" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-pred-yes" edge="1" parent="tb-aircheck-pool" source="tb-prediction-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-forecast-ready" value="Да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-pred-no" edge="1" parent="tb-aircheck-pool" source="tb-prediction-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-forecast-fallback" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2305" y="370"/>
-              <mxPoint x="2210" y="370"/>
-              <mxPoint x="2210" y="856"/>
+              <mxPoint x="1341" y="577" />
             </Array>
           </mxGeometry>
         </mxCell>
-
-        <mxCell id="tb-start-validate" value="" edge="1" parent="1" source="tb-start" target="tb-validate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="tb-ready-merge" edge="1" parent="tb-aircheck-pool" source="tb-forecast-ready" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-prediction-merge" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tb-validate-g1" value="" edge="1" parent="1" source="tb-validate" target="tb-g1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="tb-fallback-merge" edge="1" parent="tb-aircheck-pool" source="tb-forecast-fallback" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-prediction-merge" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tb-g1-save" value="да" edge="1" parent="1" source="tb-g1" target="tb-save" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="tb-merge-recommend" edge="1" parent="tb-aircheck-pool" source="tb-prediction-merge" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-recommend" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tb-g1-error" value="нет" edge="1" parent="1" source="tb-g1" target="tb-error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="tb-recommend-update" edge="1" parent="tb-aircheck-pool" source="tb-recommend" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-dashboard-update" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-update-critical" edge="1" parent="tb-aircheck-pool" source="tb-dashboard-update" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-critical-gateway" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-critical-no" edge="1" parent="tb-aircheck-pool" source="tb-critical-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="tb-auto-finish-check" value="Нет">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="480" y="860"/>
-              <mxPoint x="645" y="860"/>
+              <mxPoint x="2301" y="662" />
+              <mxPoint x="2108" y="662" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="tb-error-to-end" value="" edge="1" parent="1" source="tb-error" target="tb-error-end" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-save-request" value="" edge="1" parent="1" source="tb-save" target="tb-request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-request-receive" value="" edge="1" parent="1" source="tb-request" target="tb-receive" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-receive-recommend" value="" edge="1" parent="1" source="tb-receive" target="tb-recommend" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-recommend-review" value="" edge="1" parent="1" source="tb-recommend" target="tb-review" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+        <mxCell id="tb-critical-yes" edge="1" parent="tb-aircheck-pool" source="tb-critical-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="tb-command-merge" value="Да">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1470" y="820"/>
-              <mxPoint x="1470" y="550"/>
+              <mxPoint x="2380" y="472" />
+              <mxPoint x="2380" y="600" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="tb-review-g2" value="" edge="1" parent="1" source="tb-review" target="tb-g2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="tb-manual-to-merge" edge="1" parent="tb-aircheck-pool" source="tb-manual-command" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-command-merge" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tb-g2-no" value="нет" edge="1" parent="1" source="tb-g2" target="tb-no-end" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0;entryY=0.5;">
+        <mxCell id="tb-command-merge-queue" edge="1" parent="tb-aircheck-pool" source="tb-command-merge" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;entryX=0.001;entryY=0.512;entryDx=0;entryDy=0;entryPerimeter=0;" target="tb-queue" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-queue-pending-end" edge="1" parent="tb-aircheck-pool" source="tb-queue" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-pending-end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-sync-start-flow" edge="1" parent="tb-aircheck-pool" source="tb-reconcile-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-reconcile" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1780" y="480"/>
-              <mxPoint x="1860" y="480"/>
+              <mxPoint x="2880" y="764.03" />
+              <mxPoint x="2880" y="764.03" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="tb-g2-command" value="да" edge="1" parent="1" source="tb-g2" target="tb-command" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="tb-auto-finish-check-gateway" edge="1" parent="tb-aircheck-pool" source="tb-auto-finish-check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="tb-auto-finish-gateway" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tb-command-queue" value="" edge="1" parent="1" source="tb-command" target="tb-queue" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="tb-auto-finish-gateway-yes" edge="1" parent="tb-aircheck-pool" source="tb-auto-finish-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="tb-auto-finish-off" value="Да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-auto-finish-gateway-no" edge="1" parent="tb-aircheck-pool" source="tb-auto-finish-gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="tb-no-command-end" value="Нет">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-auto-finish-off-merge" edge="1" parent="tb-aircheck-pool" source="tb-auto-finish-off" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=0.073;exitY=0;entryX=0.5;entryY=1;" target="tb-command-merge" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1960" y="650"/>
-              <mxPoint x="1960" y="784"/>
+              <mxPoint x="2481" y="670" />
+              <mxPoint x="2441" y="670" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="tb-queue-sync" value="" edge="1" parent="1" source="tb-queue" target="tb-sync" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="tb-ml-pool" parent="1" style="swimlane;horizontal=1;startSize=36;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;swimlaneFillColor=#f7f7f7;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;align=left;verticalAlign=middle;spacingLeft=12;container=1;collapsible=0;resizable=0;" value="ML-сервис прогнозирования CO₂ (Python)" vertex="1">
+          <mxGeometry height="190" width="3280" x="40" y="1590" as="geometry" />
         </mxCell>
-        <mxCell id="tb-sync-end" value="" edge="1" parent="1" source="tb-sync" target="tb-end" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="tb-ml-start" parent="tb-ml-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=standard;symbol=message;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.7;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="975" y="78" as="geometry" />
         </mxCell>
-
-        <mxCell id="tb-request-ml" value="запрос прогноза" edge="1" parent="1" source="tb-request" target="tb-ml-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="tb-ml-task" parent="tb-ml-pool" style="shape=mxgraph.bpmn.task;whiteSpace=wrap;rectStyle=rounded;size=10;html=1;container=1;expand=0;collapsible=0;taskMarker=service;fillColor=#ffffff;strokeColor=#222222;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#222222;align=center;verticalAlign=middle;" value="Вернуть прогноз CO₂ на заданный горизонт или статус ошибки" vertex="1">
+          <mxGeometry height="86" width="280" x="1050" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-ml-end" parent="tb-ml-pool" style="shape=mxgraph.bpmn.event;html=1;perimeter=ellipsePerimeter;outlineConnect=0;aspect=fixed;outline=end;symbol=message;fillColor=#ffffff;strokeColor=#222222;strokeWidth=3;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="1365" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-ml-start-task" edge="1" parent="tb-ml-pool" source="tb-ml-start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-ml-task" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-ml-task-end" edge="1" parent="tb-ml-pool" source="tb-ml-task" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=1.45;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-ml-end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-msg-measurement" edge="1" parent="1" source="tb-iot-send-measure" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=0.509;exitY=0.999;exitDx=0;exitDy=0;exitPerimeter=0;" target="tb-measure-start" value="телеметрия v2">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="865" y="985"/>
-              <mxPoint x="820" y="985"/>
+              <mxPoint x="589.29" y="474" />
+              <mxPoint x="143.06" y="474" />
+            </Array>
+            <mxPoint x="480" y="230" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tb-msg-prediction-request" edge="1" parent="1" source="tb-request-ml" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-ml-start" value="запрос признаков">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1010" y="1240" />
+              <mxPoint x="1038" y="1240" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="tb-ml-response" value="прогноз / статус модели" edge="1" parent="1" source="tb-ml-task" target="tb-receive" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Arial;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;">
+        <mxCell id="tb-msg-prediction-response" edge="1" parent="1" source="tb-ml-end" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;" target="tb-receive-ml" value="прогноз или статус 503 / ошибка">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1120" y="1000"/>
-              <mxPoint x="1060" y="1000"/>
-              <mxPoint x="1060" y="856"/>
+              <mxPoint x="1428" y="1310" />
+              <mxPoint x="1230" y="1310" />
             </Array>
           </mxGeometry>
         </mxCell>
-
-        <mxCell id="tb-g1-label" value="Данные корректны?" vertex="1" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="430" y="860" width="120" height="30" as="geometry"/>
+        <mxCell id="tb-msg-device-report" edge="1" parent="1" source="tb-iot-report" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;entryX=0.5;entryY=0;exitX=0.49;exitY=0.997;exitDx=0;exitDy=0;exitPerimeter=0;" target="tb-reconcile-start" value="результат и обратная связь">
+          <mxGeometry relative="1" x="-0.0171" as="geometry">
+            <Array as="points">
+              <mxPoint x="2783.7" y="335" />
+              <mxPoint x="3290" y="335" />
+              <mxPoint x="3290" y="1190" />
+              <mxPoint x="2863" y="1190" />
+            </Array>
+            <mxPoint x="2780" y="300" as="sourcePoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="tb-g2-label" value="Воздействие требуется?" vertex="1" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="1680" y="580" width="150" height="30" as="geometry"/>
+        <mxCell id="tb-msg-poll-request" edge="1" parent="1" source="tb-iot-poll" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=0.24;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="tb-poll-request-start" value="запрос действующих команд">
+          <mxGeometry relative="1" x="0.1105" y="-14" as="geometry">
+            <Array as="points">
+              <mxPoint x="2065" y="272" />
+              <mxPoint x="2065" y="474" />
+              <mxPoint x="2883" y="474" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="tb-iot-measure-label" value="Период измерения" vertex="1" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="120" y="273" width="130" height="28" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-iot-command-label" value="Команда из AirCheck" vertex="1" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="1760" y="273" width="130" height="28" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-measure-message-label" value="измерение indoor/outdoor" vertex="1" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="105" y="362" width="190" height="24" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-queue-message-label" value="pending-команда" vertex="1" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="2110" y="298" width="170" height="24" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-report-message-label" value="reported-состояние / applied_command_ids" vertex="1" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="2070" y="374" width="300" height="24" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-backend-start-label" value="Получено измерение" vertex="1" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="105" y="840" width="125" height="28" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-end-label" value="Состояние&#xa;синхронизировано" vertex="1" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="2270" y="860" width="135" height="34" as="geometry"/>
-        </mxCell>
-        <mxCell id="tb-error-end-label" value="Измерение&#xa;отклонено" vertex="1" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontFamily=Arial;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="700" y="910" width="120" height="34" as="geometry"/>
-        </mxCell>
-
-        <mxCell id="tb-note" value="Эффект внедрения&#xa;Валидация, централизованное хранение, прогнозирование, рекомендации и постановка команд выполняются цифровым контуром; оператор сохраняет контроль и manual override, а фактическое состояние IoT-узла возвращается в систему для синхронизации." vertex="1" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=15;fillColor=#f8fafc;strokeColor=#94a3b8;strokeWidth=1;fontFamily=Arial;fontSize=12;fontColor=#334155;align=left;verticalAlign=top;spacing=8;">
-          <mxGeometry x="440" y="1240" width="1640" height="68" as="geometry"/>
+        <mxCell id="tb-msg-poll-response" edge="1" parent="1" source="tb-poll-check-pending" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=8 4;startArrow=oval;startFill=0;endArrow=open;endFill=0;strokeColor=#333333;strokeWidth=1.6;fontFamily=Arial;fontSize=11;fontColor=#222222;labelBackgroundColor=#ffffff;exitX=0.449;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.447;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="tb-iot-poll" value="REST 200: commands = [...] или []">
+          <mxGeometry relative="1" x="0.01" y="-16" as="geometry">
+            <Array as="points">
+              <mxPoint x="3050" y="412" />
+              <mxPoint x="2115" y="412" />
+            </Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
