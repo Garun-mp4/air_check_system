@@ -1,6 +1,6 @@
 'use client'
 
-import { useGLTF } from '@react-three/drei'
+import { Html, useGLTF } from '@react-three/drei'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { AnimationMixer, Box3, MathUtils, Mesh, Vector3 } from 'three'
@@ -190,6 +190,12 @@ export default function CadRoom({
   return (
     <>
       <primitive object={cad.root} onClick={select} dispose={null} />
+      {mode === 'sensors' && [['sensor.scd41.indoor','В комнате'],['sensor.sht45.outdoor','На улице'],['device.esp32','ESP32']].map(([id,title])=>{
+        const position = cad.anchors.get(id)
+        return position && <Html key={id} position={position} center zIndexRange={[1,0]}>
+          <button type="button" className="cad-label" onClick={()=>onSelect(id,position)}>{title}</button>
+        </Html>
+      })}
       {selected ? <Selection box={selected} /> : null}
     </>
   )

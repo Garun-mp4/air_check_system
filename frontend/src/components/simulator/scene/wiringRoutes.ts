@@ -65,8 +65,8 @@ export function wiringGeometryKey(snapshot: WiringSnapshot): string {
 export function cabinetPortPosition(snapshot: WiringSnapshot, portId: string): Point3 {
   const port = CABINET_CABLE_PORTS[portId]
   if (!port) throw new Error(`Missing cabinet cable port: ${portId}`)
-  const module = CONTROL_CABINET_MODULES.find(({ id }) => id === port.moduleId)
-  if (!module) throw new Error(`Missing cabinet module for cable port: ${portId}`)
+  const cabinetModule = CONTROL_CABINET_MODULES.find(({ id }) => id === port.moduleId)
+  if (!cabinetModule) throw new Error(`Missing cabinet module for cable port: ${portId}`)
 
   const { room_dimensions: d, layout } = snapshot.simulation
   const cabinetX = layout.control_cabinet_center[0]
@@ -74,9 +74,9 @@ export function cabinetPortPosition(snapshot: WiringSnapshot, portId: string): P
   const innerFace = d.depth_m / 2 - d.wall_thickness_m / 2
   const cabinetFace = innerFace - 0.200
   return [
-    cabinetX + module.position[0] - port.position[0],
-    cabinetY + module.position[1] + port.position[1],
-    cabinetFace + module.position[2] - port.position[2],
+    cabinetX + cabinetModule.position[0] - port.position[0],
+    cabinetY + cabinetModule.position[1] + port.position[1],
+    cabinetFace + cabinetModule.position[2] - port.position[2],
   ]
 }
 

@@ -96,7 +96,7 @@ export function useSceneFullscreen(target: RefObject<HTMLElement | null>, toggle
     toggleButton.current?.focus({ preventScroll: true })
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !changing.current) {
+      if (event.key === 'Escape' && !changing.current && !element.querySelector('#simulator-device-panel:not([hidden]), [data-open=true]')) {
         event.preventDefault()
         event.stopPropagation()
         void exit()

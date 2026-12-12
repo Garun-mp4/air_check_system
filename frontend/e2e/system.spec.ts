@@ -218,7 +218,7 @@ test('real auth, roles, settings, command lifecycle, diagnostics and WebGL', asy
         })
       ).status(),
     ).toBe(403)
-    await page.getByRole('tab', { name: 'Технические сведения' }).click()
+    await page.getByRole('tab', { name: 'Модель CO₂' }).click()
     const modelPanel = page.getByLabel('Управление ML-моделью')
     await expect(
       modelPanel.getByRole('button', { name: 'Обучить модель' }),
@@ -290,6 +290,7 @@ test('real auth, roles, settings, command lifecycle, diagnostics and WebGL', asy
     )
     expect((await anonymous.get('/api/v1/history?days=30')).status()).toBe(401)
     await page.goto('/#history')
+    await page.getByRole('button', {name:'Архив', exact:true}).click()
     const archive = page.getByLabel('Долгосрочная история')
     await archive.getByRole('button', { name: '30 дней', exact: true }).click()
     await expect(
@@ -348,7 +349,7 @@ test('real auth, roles, settings, command lifecycle, diagnostics and WebGL', asy
     ).toBe(403)
     expect((await anonymous.get('/api/v1/events')).status()).toBe(401)
     await page.goto('/#settings')
-    await page.getByRole('tab', { name: 'Технические сведения' }).click()
+    await page.getByRole('tab', { name: 'Уведомления' }).click()
     const channelPanel = page.getByLabel('Настройки уведомлений')
     await channelPanel.getByLabel('Длительность превышения CO₂, сек').fill('1')
     await channelPanel.getByLabel('Длительность потери связи, сек').fill('1')
@@ -624,7 +625,7 @@ test('real auth, roles, settings, command lifecycle, diagnostics and WebGL', asy
       ),
     ).toBe(true)
     await page.goto('/#settings')
-    await page.getByRole('tab', { name: 'Технические сведения' }).click()
+    await page.getByRole('tab', { name: 'Уведомления' }).click()
     const deliveryPanel = page.getByLabel('Настройки уведомлений')
     const fakeToken = '123456:' + randomUUID().replaceAll('-', '')
     await deliveryPanel.getByLabel('Telegram Chat ID').fill('-10042')

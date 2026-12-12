@@ -16,10 +16,9 @@ import type { CutawayMode, SimulatorSnapshot, VisualizationMode } from './types'
 import type { CadAnchors, Point } from './scene/CadRoom'
 import type { CameraCommand, CameraView } from './scene/CameraRig'
 import { getLoginHref } from '../../lib/auth-navigation'
-import BrandLogo from '../BrandLogo'
+import AppHeader from '../AppHeader'
 import { predictionStatusLabels } from '../DataStatus'
 import { ventilationState } from '../../lib/ventilation'
-import AccountMenu from '../auth/AccountMenu'
 import { useAccessSession } from '../auth/AccessSessionProvider'
 import styles from './SimulatorApp.module.css'
 
@@ -202,6 +201,29 @@ export default function SimulatorApp() {
     setCameraCommand((previous) => ({ id: previous.id + 1, focus: point }))
   }, [])
 
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    const sync = () => setHidden(document.hidden)
+    document.addEventListener('visibilitychange', sync)
+    return () => document.removeEventListener('visibilitychange', sync)
+  }, [])
+  const [showView, setShowView] = useState(false)
+  const [expandedPanel, setExpandedPanel] = useState(false)
+  const linked = useRef(false)
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get('device')
+    const point = id && anchors.get(id)
+    if (id && point && !linked.current) {
+      linked.current = true
+      pick(id, point)
+    }
+  }, [anchors, pick])
+  useEffect(() => {
+    setExpandedPanel(false)
+    setShowView(false)
+    setMobileMetricsExpanded(false)
+    document.getElementById('simulator-device-panel')?.scrollTo?.(0,0)
+  }, [panel])
   const changeView = useCallback((next: CameraView) => {
     setView(next)
     if (next === 'plan') setCutaway('hidden')
@@ -222,17 +244,18 @@ export default function SimulatorApp() {
   }, [panel])
 
   useEffect(() => {
-    if (!panel) return
+    if (!panel && !showView) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault()
         event.stopPropagation()
-        closePanel()
+        if (showView) setShowView(false)
+        else closePanel()
       }
     }
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
-  }, [panel, closePanel])
+  }, [panel, closePanel, showView])
 
   const selectedInfo = selectedId ? DEVICE_INFO[selectedId] : null
   const selectedSensor = useMemo(() => {
@@ -263,29 +286,20 @@ export default function SimulatorApp() {
       <main className={`simulator-page ${styles.viewer}`} aria-hidden={bootStage ? true : undefined} inert={bootStage ? true : undefined}>
         <section id="simulator-workspace" ref={workspaceRef} className={'simulator-workspace' + (fullscreen.expanded ? ' is-expanded' : '')} role={fullscreen.expanded ? 'dialog' : undefined} aria-modal={fullscreen.expanded ? true : undefined} aria-label="Рабочая область 3D-стенда">
           <div className={styles.stage}>
-            <SceneCanvas key={sceneAttempt} snapshot={snapshot} mode={mode} cutaway={cutaway} selectedId={selectedId} cameraCommand={cameraCommand} touchCameraMode={touchCameraMode} touchDevice={coarsePointer} onSelect={pick} onAnchors={setAnchors} onClearSelection={() => {
+            <SceneCanvas hidden={hidden} key={sceneAttempt} snapshot={snapshot} mode={mode} cutaway={cutaway} selectedId={selectedId} cameraCommand={cameraCommand} touchCameraMode={touchCameraMode} touchDevice={coarsePointer} onSelect={pick} onAnchors={setAnchors} onClearSelection={() => {
               setSelectedId(null)
               setSelectedPoint(null)
               if (panel === 'devices') setPanel(null)
             }} onRendererReady={markRendererReady} onFirstFrame={markSceneReady} onSceneRestart={resetSceneStartup} onSceneError={reportSceneError} />
           </div>
 
-          <header className={styles.header}>
-            <a href="/simulator" className="simulator-brand">
-              <BrandLogo className="simulator-brand-logo" width={33} height={25} priority />
-              <span>AirCheck</span>
-            </a>
-            <nav className={styles.siteNav} aria-label="Основная навигация">
-              <a href="/">Панель</a>
-              <a href="/simulator" aria-current="page">3D-стенд</a>
-            </nav>
+          <AppHeader variant="simulator" className={styles.header} navClass={styles.siteNav}>
             <div className={styles.connection}>
               <span className={'sim-status-pill ' + (connected ? 'is-online' : 'is-offline')}><i />{connected ? 'Поток подключён' : 'Нет обновлений'}</span>
               <span className={'sim-status-pill ' + (connected && snapshot.backend.online ? 'is-online' : 'is-warning')}><i />{connected ? snapshot.backend.online ? 'Сервер доступен' : 'Нет связи с сервером данных' : 'Нет свежего статуса сервера'}</span>
               <span className="sim-device-id">Узел <strong>{snapshot.device_id}</strong></span>
             </div>
-            <AccountMenu variant="simulator" />
-          </header>
+          </AppHeader>
 
           <div className={styles.top}>
             <div className={styles.heading}>
@@ -315,10 +329,11 @@ export default function SimulatorApp() {
             </div>
           </div>
 
-          <aside id="simulator-device-panel" hidden={!panel} className={`simulator-sidebar ${styles.inspector}`}
+          <aside id="simulator-device-panel" hidden={!panel} data-tall={expandedPanel} className={`simulator-sidebar ${styles.inspector}`}
             aria-label={panel === 'controls' ? 'Сценарии симуляции' : panel === 'tools' ? 'Инструменты стенда' : 'Информация об устройстве'}>
             {panel ? <>
               <div className={styles.inspectorTop}>
+                <button className={styles.sheetSize} type="button" aria-label={expandedPanel ? 'Свернуть панель' : 'Увеличить панель'} onClick={()=>setExpandedPanel(!expandedPanel)}>{expandedPanel ? '↓' : '↑'}</button>
                 {panel === 'devices' ? <label className="sim-tool-group"><span className="sim-tool-title">Устройство стенда</span>
                   <select className="form-select" aria-label="Устройство стенда" value={selectedId ?? ''} onChange={event => {
                     const id = event.target.value
@@ -340,6 +355,7 @@ export default function SimulatorApp() {
                 <ToolsPanel snapshot={snapshot} isOperator={isOperator} busy={busy || !connected} onAction={callAction} mode={mode} cutaway={cutaway} onMode={setMode} onCutaway={setCutaway} />
               )}
               <div className="simulator-sidebar-bottom">
+                <a className="sensor-link" href="/experiments">Эксперименты и протоколы →</a>
                 {notice ? <p className="sim-feedback" role="status">{notice}</p> : null}
                 <div className="sim-outdoor-strip"><span><i className="sim-outdoor-icon">↗</i><span>Наружный воздух</span></span><strong>{fmt(snapshot.outdoor.temperature_c, 1)} °C <b>·</b> {fmt(snapshot.outdoor.humidity_percent)}% RH</strong><small>PM2.5 {fmt(snapshot.outdoor.pm25_ug_m3, 1)} мкг/м³</small></div>
                 <div className="simulator-footnote"><span>{realMode ? 'ESP32' : 'SIM'} · {connected ? 'поток активен' : 'последний снимок'}</span><span>{new Date(snapshot.timestamp).toLocaleTimeString('ru-RU')}</span></div>
@@ -359,9 +375,12 @@ export default function SimulatorApp() {
                   {option.short ? <><span className={styles.modeLabel}>{option.label}</span><span className={styles.shortLabel}>{option.short}</span></> : option.label}
                 </button>)}
               </div>
-              <div className={styles.camera} role="group" aria-label="Камера и вид комнаты">
+              <div className={styles.camera} data-open={showView} role="group" aria-label="Камера и вид комнаты">
+                <button type="button" className={styles.viewButton} aria-expanded={showView} onClick={()=>setShowView(!showView)}>Вид</button>
+                <div className={styles.cameraOptions}>
                 <label><span className="sr-only">Ракурс</span><select value={view} onChange={event => changeView(event.target.value as CameraView)}><option value="overview">Из комнаты</option><option value="exterior">С фасада</option><option value="plan">Сверху</option></select></label>
                 <label><span className="sr-only">Режим стены</span><select value={cutaway} onChange={event => setCutaway(event.target.value as CutawayMode)}>{(['hidden', 'transparent', 'visible'] as const).map(value => <option key={value} value={value}>{CUTAWAY_LABELS[value]}</option>)}</select></label>
+                </div>
                 {coarsePointer ? <button className="sim-icon-button" type="button" aria-pressed={touchCameraMode} aria-label={touchCameraMode ? 'Выключить управление камерой' : 'Включить управление камерой'} onClick={() => setTouchCameraMode(enabled => !enabled)} title="Управление камерой"><ControlIcon kind="touch" /></button> : null}
                 <button className="sim-icon-button" type="button" onClick={resetCamera} aria-label="Сбросить камеру" title="Сбросить камеру"><ControlIcon kind="reset" /></button>
                 <button className="sim-icon-button" type="button" onClick={() => selectedPoint && setCameraCommand(previous => ({ id: previous.id + 1, focus: selectedPoint }))} disabled={!selectedPoint} aria-label="Сфокусировать камеру на выбранном устройстве" title="Фокус на выбранном устройстве"><ControlIcon kind="focus" /></button>

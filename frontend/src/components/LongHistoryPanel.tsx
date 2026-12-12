@@ -16,7 +16,7 @@ type History = {
   previous_summary: Summary
   rows: HourStats[]
 }
-export default function LongHistoryPanel() {
+export default function LongHistoryPanel({initialSource='simulator'}:{initialSource?:string}) {
   const [metric, setMetric] = useState('co2')
   const metricLabels: Record<string, [string, string]> = {
     co2: ['CO₂', 'ppm'],
@@ -28,7 +28,7 @@ export default function LongHistoryPanel() {
     outdoor_pm25: ['PM2.5 снаружи', 'мкг/м³'],
   }
   const [days, setDays] = useState(7),
-    [source, setSource] = useState('simulator'),
+    [source, setSource] = useState(initialSource),
     [timezone, setTimezone] = useState('UTC'),
     [data, setData] = useState<History | null>(null),
     [error, setError] = useState(''),
@@ -73,13 +73,13 @@ export default function LongHistoryPanel() {
   for (const row of data?.rows ?? []) {
     const day = new Date(row.bucket).toISOString().slice(0, 10)
     const aggregate = daily.get(day) ?? { sum: 0, samples: 0 }
-    aggregate.sum += row.metric_sums.co2
+    aggregate.sum += Number(row.metric_sums[metric])
     aggregate.samples += Number(row.samples)
     daily.set(day, aggregate)
   }
   const max = Math.max(
-    1000,
-    ...[...daily.values()].map((d) => (d.samples ? d.sum / d.samples : 0)),
+    1,
+    ...[...daily.values()].map((d) => (d.samples ? Math.abs(d.sum / d.samples) : 0)),
   )
   return (
     <section
@@ -181,9 +181,9 @@ export default function LongHistoryPanel() {
           {data.summary.samples ? (
             <figure
               className="history-bars"
-              aria-label="Средний CO₂ по дням UTC"
+              aria-label={metricLabels[metric][0] + " по дням UTC"}
             >
-              <figcaption>Средний CO₂ по дням (UTC)</figcaption>
+              <figcaption>{metricLabels[metric][0]} · среднее по дням (UTC)</figcaption>
               {[...daily].map(([day, value]) => (
                 <div key={day} className="history-bar-row">
                   <span>{day}</span>
@@ -192,7 +192,7 @@ export default function LongHistoryPanel() {
                     style={{
                       width:
                         (value.samples
-                          ? (value.sum / value.samples / max) * 100
+                          ? (Math.abs(value.sum / value.samples) / max) * 100
                           : 0) + '%',
                     }}
                   />
@@ -200,7 +200,7 @@ export default function LongHistoryPanel() {
                     {value.samples
                       ? (value.sum / value.samples).toFixed(0)
                       : '—'}{' '}
-                    ppm
+                    {metricLabels[metric][1]}
                   </span>
                 </div>
               ))}

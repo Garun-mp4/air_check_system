@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "node scripts/start-standalone.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit",
+    "lint": "eslint src e2e",
     "test": "vitest run",
     "owner": "node scripts/manage-owner.mjs",
     "test:e2e": "python ../tests/browser/run.py"
@@ -32,8 +32,11 @@
     "@types/pg": "^8.11.10",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.28",
     "jsdom": "^30.1.1",
     "typescript": "^5.7.0",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^4.1.12"
   },
   "overrides": {

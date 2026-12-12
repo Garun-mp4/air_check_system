@@ -2,13 +2,13 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ECharts } from 'echarts/core'
-import { init, use as useECharts } from 'echarts/core'
+import { init, use as registerCharts } from 'echarts/core'
 import { AriaComponent, DataZoomComponent, GridComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
 import { LineChart as EChartsLineSeries } from 'echarts/charts'
 import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsOption } from 'echarts'
 
-useECharts([
+registerCharts([
   CanvasRenderer,
   EChartsLineSeries,
   AriaComponent,
@@ -79,6 +79,7 @@ interface ChartProps {
   data: SeriesPoint[]
   unit: string
   ariaLabel: string
+  markers?: {time:string; label:string}[]
   thresholds?: ChartThreshold[]
   rangeKey?: string
   viewport?: ChartViewport | null
@@ -349,6 +350,7 @@ export function buildTimeSeriesOption(
   thresholds: ChartThreshold[] = [],
   palette: ChartPalette = defaultChartPalette,
   viewport: ChartViewport = createFullViewport(inputData.length),
+  markers: {time:string;label:string}[] = [],
 ): EChartsOption {
   const data = validData(inputData)
   const appliedViewport = clampViewport(viewport, data.length)
@@ -536,10 +538,13 @@ export function buildTimeSeriesOption(
           borderWidth: 1,
         },
       },
-      markLine: thresholdLines.length > 0 ? {
+      markLine: thresholdLines.length + markers.length > 0 ? {
         silent: true,
         symbol: 'none',
-        data: thresholdLines,
+        data: [...thresholdLines, ...markers.map(({time,label}) => ({
+          xAxis: Date.parse(time), name: label, lineStyle: {color:'#596572',width:1},
+          label: {formatter: label, position:'insideEndTop' as const, fontSize:12},
+        }))],
       } : undefined,
     }],
   }
@@ -625,6 +630,7 @@ export function LineChart({
   data: inputData,
   unit,
   ariaLabel,
+  markers,
   thresholds = [],
   rangeKey = 'default',
   viewport: controlledViewport,
@@ -735,7 +741,7 @@ export function LineChart({
     }
     const palette = readChartPalette(surface)
     chart.setOption(
-      buildTimeSeriesOption(data, unit, thresholds, palette, nextViewport),
+      buildTimeSeriesOption(data, unit, thresholds, palette, nextViewport, markers),
       { notMerge: true, silent: true },
     )
     if (!dataZoomBoundRef.current && dataZoomHandler) {
@@ -747,7 +753,7 @@ export function LineChart({
     previousRangeKeyRef.current = rangeKey
     previousDataLengthRef.current = data.length
     commitViewport(nextViewport)
-  }, [dataKey, data, unit, thresholdKey, rangeKey])
+  }, [dataKey, data, unit, thresholdKey, rangeKey, markers])
 
   const dispatchViewport = (nextViewport: ChartViewport) => {
     const next = commitViewport(nextViewport)

@@ -1,12 +1,14 @@
 'use client'
 import { ventilationState } from '../lib/ventilation'
-import ModelPanel from './ModelPanel'
+import { Icon } from './Icon'
+import { formatTime, formatValue, formatTimestamp } from '../lib/format'
+import { AirContextCards, AirComparison } from './AirContext'
+import { SettingsPanel, type SettingsTab } from './SettingsPanel'
+export { AirContextCards, AirComparison, SettingsPanel }
 import LongHistoryPanel from './LongHistoryPanel'
-import NotificationPanel from './NotificationPanel'
 import EventJournal from './EventJournal'
 import { liveMeasurement, mergeObservationHistory } from '../lib/telemetry-view'
 import TelemetryDiagnostics from './TelemetryDiagnostics'
-import type { DataSource } from '../server/types'
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
@@ -36,46 +38,20 @@ import {
 import {
   PM25_ELEVATED_LIMIT,
   PM25_GOOD_LIMIT,
-  PM25_SCALE_MAX,
-  type Pm25Thresholds,
-  getPm25AriaLabel,
-  getPm25Label,
-  getPm25Level,
-  getPm25MarkerPosition,
-  getPm25Tone,
   getCo2Level,
 } from '../lib/air-quality'
 import { getLoginHref } from '../lib/auth-navigation'
-import BrandLogo from './BrandLogo'
+import AppHeader from './AppHeader'
 import { getCo2Thresholds, LineChart, type ChartViewport } from './Charts'
-import AccountMenu from './auth/AccountMenu'
 import CommandHistory from './CommandHistory'
-import OutdoorPolicyPanel from './OutdoorPolicyPanel'
 import DataStatus, { predictionStatusLabels } from './DataStatus'
 import { useAccessSession } from './auth/AccessSessionProvider'
 
-export type RangeKey = '30m' | '1h' | '6h' | '24h'
-type SettingsTab = 'automation' | 'thresholds' | 'technical'
-type IconName =
-  | 'air'
-  | 'exhaust'
-  | 'intake'
-  | 'temperature'
-  | 'humidity'
-  | 'pm25'
-  | 'room'
-  | 'window'
-  | 'database'
-  | 'model'
-  | 'wifi'
-  | 'refresh'
-  | 'settings'
-  | 'expand'
-  | 'menu'
-  | 'close'
-  | 'clock'
-  | 'arrow'
+function formatMetricValueQuick(value: number | null | undefined, unit: string) {
+  return value == null ? '—' : formatValue(value, 1) + ' ' + unit
+}
 
+export type RangeKey = '30m' | '1h' | '6h' | '24h'
 export const dashboardNavItems = [
   { id: 'overview', label: 'Панель', shortLabel: 'Панель', icon: 'room' },
   { id: 'controls', label: 'Управление', shortLabel: 'Управл.', icon: 'air' },
@@ -222,159 +198,6 @@ const recommendationLabels: Record<ClientRecommendation['type'], string> = {
   forecast_warning: 'Прогноз выше нормы',
   ventilate_now: 'Проветрить сейчас',
   ventilating: 'Проветривание',
-}
-
-function formatValue(value: number | null | undefined, fractionDigits = 0): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) {
-    return '—'
-  }
-  return new Intl.NumberFormat('ru-RU', {
-    maximumFractionDigits: fractionDigits,
-    minimumFractionDigits: fractionDigits,
-  }).format(value)
-}
-
-type AirComparisonMetric = {
-  key: 'temperature' | 'humidity' | 'pm25'
-  label: string
-  icon: 'temperature' | 'humidity' | 'pm25'
-  indoor: number | null
-  outdoor: number | null
-  unit: string
-  digits: number
-}
-
-type AirComparisonInsight = {
-  tone: 'success' | 'warning' | 'neutral'
-  title: string
-  detail: string
-}
-
-function formatMetricValue(
-  value: number | null | undefined,
-  fractionDigits: number,
-  unit: string,
-): string {
-  return value === null || value === undefined || !Number.isFinite(value)
-    ? '—'
-    : formatValue(value, fractionDigits) + ' ' + unit
-}
-
-function formatSignedMetric(
-  value: number | null,
-  fractionDigits: number,
-  unit: string,
-): string {
-  if (value === null || !Number.isFinite(value)) {
-    return '—'
-  }
-  if (Math.abs(value) < 0.05) {
-    return '0 ' + unit
-  }
-  return (value > 0 ? '+' : '') + formatValue(value, fractionDigits) + ' ' + unit
-}
-
-function getAirComparisonMetrics(
-  measurement: ClientMeasurement | null,
-): AirComparisonMetric[] {
-  return [
-    {
-      key: 'temperature',
-      label: 'Температура',
-      icon: 'temperature',
-      indoor: measurement?.indoor.temperature ?? null,
-      outdoor: measurement?.outdoor.temperature ?? null,
-      unit: '°C',
-      digits: 1,
-    },
-    {
-      key: 'humidity',
-      label: 'Влажность',
-      icon: 'humidity',
-      indoor: measurement?.indoor.humidity ?? null,
-      outdoor: measurement?.outdoor.humidity ?? null,
-      unit: '%',
-      digits: 0,
-    },
-    {
-      key: 'pm25',
-      label: 'PM2.5',
-      icon: 'pm25',
-      indoor: measurement?.indoor.pm25 ?? null,
-      outdoor: measurement?.outdoor.pm25 ?? null,
-      unit: 'µg/m³',
-      digits: 1,
-    },
-  ]
-}
-
-function getAirComparisonInsight(
-  measurement: ClientMeasurement | null,
-): AirComparisonInsight {
-  const indoorPm25 = measurement?.indoor.pm25
-  const outdoorPm25 = measurement?.outdoor.pm25
-  if (
-    indoorPm25 == null ||
-    outdoorPm25 == null ||
-    !Number.isFinite(indoorPm25) ||
-    !Number.isFinite(outdoorPm25)
-  ) {
-    return {
-      tone: 'neutral',
-      title: 'Сравнение появится после показаний',
-      detail: 'Нужны одновременно значения внутри комнаты и снаружи.',
-    }
-  }
-
-  const pm25Delta = indoorPm25 - outdoorPm25
-  if (pm25Delta <= -2) {
-    return {
-      tone: 'success',
-      title: 'Внутри сейчас чище',
-      detail:
-        'PM2.5 внутри ниже наружного уровня на ' +
-        formatValue(Math.abs(pm25Delta), 1) +
-        ' µg/m³. По этому показателю внешний воздух не ухудшает текущую оценку комнаты.',
-    }
-  }
-  if (pm25Delta >= 2) {
-    return {
-      tone: 'warning',
-      title: 'Внутри PM2.5 выше',
-      detail:
-        'PM2.5 внутри выше наружного уровня на ' +
-        formatValue(pm25Delta, 1) +
-        ' µg/m³. Проверьте источник загрязнения и состояние фильтра притока.',
-    }
-  }
-  return {
-    tone: 'neutral',
-    title: 'Показатели PM2.5 близки',
-    detail:
-      'Разница между комнатой и улицей меньше 2 µg/m³. Решение о проветривании лучше принимать вместе с CO₂ и прогнозом.',
-  }
-}
-
-function formatTimestamp(timestamp: string | null | undefined): string {
-  if (!timestamp) {
-    return 'нет данных'
-  }
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(timestamp))
-}
-
-function formatTime(timestamp: string | null | undefined): string {
-  if (!timestamp) {
-    return '—'
-  }
-  return new Intl.DateTimeFormat('ru-RU', {
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(timestamp))
 }
 
 export interface WindowHistorySummary {
@@ -547,167 +370,6 @@ function formatDelta(value: number | null, minutes: number): string {
     return 'без изменений'
   }
   return (value > 0 ? '+' : '') + formatValue(value, 0) + ' ppm за ' + minutes + ' мин'
-}
-
-function Icon({ name }: { name: IconName }) {
-  const svgProps = {
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.7,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true,
-  }
-
-  if (name === 'temperature') {
-    return (
-      <svg {...svgProps}>
-        <path d="M14 14.5V5a2 2 0 0 0-4 0v9.5a4 4 0 1 0 4 0Z" />
-        <path d="M12 11v6" />
-      </svg>
-    )
-  }
-  if (name === 'humidity') {
-    return (
-      <svg {...svgProps}>
-        <path d="M12 3s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11Z" />
-        <path d="M9.5 15.5a2.8 2.8 0 0 0 2.5 1.5" />
-      </svg>
-    )
-  }
-  if (name === 'pm25') {
-    return (
-      <svg {...svgProps}>
-        <circle cx="7" cy="8" r="2" />
-        <circle cx="16.5" cy="6" r="1.5" />
-        <circle cx="15" cy="16" r="2.5" />
-        <path d="m8.5 9.5 4.5 4M15 8l.2 4.5M9 8h5.5" />
-      </svg>
-    )
-  }
-  if (name === 'window') {
-    return (
-      <svg {...svgProps}>
-        <path d="M4 4h16v16H4zM12 4v16M4 12h16" />
-        <path d="m8 8 2 2M16 16l-2-2" />
-      </svg>
-    )
-  }
-  if (name === 'room') {
-    return (
-      <svg {...svgProps}>
-        <path d="m3.5 10.5 8.5-7 8.5 7v9h-17z" />
-        <path d="M9 19.5v-5h6v5" />
-      </svg>
-    )
-  }
-  if (name === 'database') {
-    return (
-      <svg {...svgProps}>
-        <ellipse cx="12" cy="5.5" rx="7" ry="2.5" />
-        <path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6" />
-      </svg>
-    )
-  }
-  if (name === 'model') {
-    return (
-      <svg {...svgProps}>
-        <path d="m12 3 1.8 5.4L19 10l-5.2 1.7L12 17l-1.8-5.3L5 10l5.2-1.6L12 3Z" />
-        <path d="m19 15 .7 2.1L22 18l-2.3.8L19 21l-.7-2.2L16 18l2.3-.9L19 15Z" />
-      </svg>
-    )
-  }
-  if (name === 'wifi') {
-    return (
-      <svg {...svgProps}>
-        <path d="M4 9.5a12.2 12.2 0 0 1 16 0M7 13a7.8 7.8 0 0 1 10 0M10 16.5a3.5 3.5 0 0 1 4 0" />
-        <circle cx="12" cy="20" r=".7" fill="currentColor" stroke="none" />
-      </svg>
-    )
-  }
-  if (name === 'refresh') {
-    return (
-      <svg {...svgProps}>
-        <path d="M20 11a8 8 0 0 0-14.7-3L4 10" />
-        <path d="M4 5v5h5M4 13a8 8 0 0 0 14.7 3L20 14" />
-        <path d="M20 19v-5h-5" />
-      </svg>
-    )
-  }
-  if (name === 'settings') {
-    return (
-      <svg {...svgProps}>
-        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z" />
-        <circle cx="12" cy="12" r="3" />
-      </svg>
-    )
-  }
-  if (name === 'expand') {
-    return (
-      <svg {...svgProps}>
-        <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5" />
-      </svg>
-    )
-  }
-  if (name === 'menu') {
-    return (
-      <svg {...svgProps}>
-        <path d="M4 7h16M4 12h16M4 17h16" />
-      </svg>
-    )
-  }
-  if (name === 'close') {
-    return (
-      <svg {...svgProps}>
-        <path d="m6 6 12 12M18 6 6 18" />
-      </svg>
-    )
-  }
-  if (name === 'clock') {
-    return (
-      <svg {...svgProps}>
-        <circle cx="12" cy="12" r="8.5" />
-        <path d="M12 7v5l3.5 2" />
-      </svg>
-    )
-  }
-  if (name === 'arrow') {
-    return (
-      <svg {...svgProps}>
-        <path d="M4 12h15M13 6l6 6-6 6" />
-      </svg>
-    )
-  }
-  if (name === 'air') {
-    return (
-      <svg {...svgProps}>
-        <path d="M4 9h10.5a2.5 2.5 0 1 0-2.1-3.8M4 13h14a2.5 2.5 0 1 1-2.1 3.8M4 17h7" />
-      </svg>
-    )
-  }
-  if (name === 'exhaust') {
-    return (
-      <svg {...svgProps}>
-        <path d="M4 8h14M15 5l3 3-3 3M4 16h10" />
-        <path d="M12 13l3 3-3 3" />
-      </svg>
-    )
-  }
-  if (name === 'intake') {
-    return (
-      <svg {...svgProps}>
-        <path d="M20 8H6M9 5 6 8l3 3M20 16H10" />
-        <path d="m12 13-3 3 3 3" />
-      </svg>
-    )
-  }
-  return (
-    <svg {...svgProps}>
-      <path d="M4 12h16M7 8h10M7 16h10" />
-      <path d="M5 6h14M5 18h14" />
-    </svg>
-  )
 }
 
 function ActuatorRow({
@@ -935,940 +597,6 @@ function RangeControl({
   )
 }
 
-type AirContextMetricProps = {
-  icon: 'temperature' | 'humidity' | 'window'
-  label: string
-  value: string
-  unit?: string
-  tone?: 'success' | 'neutral'
-  detail?: string
-  className?: string
-}
-
-function AirContextMetric({
-  icon,
-  label,
-  value,
-  unit,
-  tone = 'neutral',
-  detail,
-  className = '',
-}: AirContextMetricProps) {
-  return (
-    <span className={'air-context-card-metric ' + className}>
-      <span className="air-context-card-metric-label">
-        <span className="air-context-card-metric-icon"><Icon name={icon} /></span>
-        <span>{label}</span>
-      </span>
-      <strong className={'air-context-card-metric-value air-context-card-metric-value-' + tone}>
-        {value}
-        {unit ? <small>{unit}</small> : null}
-      </strong>
-      {detail ? <span className="air-context-card-metric-detail">{detail}</span> : null}
-    </span>
-  )
-}
-
-function AirContextPm25Metric({
-  value,
-  thresholds,
-}: {
-  value: number | null | undefined
-  thresholds: Pm25Thresholds
-}) {
-  const level = getPm25Level(value, thresholds)
-  const tone = getPm25Tone(level)
-  const scaleMax = Math.max(
-    PM25_SCALE_MAX,
-    Math.ceil((thresholds.elevated * 1.4) / 5) * 5,
-  )
-  const markerPosition = getPm25MarkerPosition(value, scaleMax)
-  const goodPosition = Math.min(97, Math.max(3, (thresholds.good / scaleMax) * 100))
-  const elevatedPosition = Math.min(
-    98,
-    Math.max(goodPosition + 1, (thresholds.elevated / scaleMax) * 100),
-  )
-
-  return (
-    <span className="air-context-card-metric air-context-card-metric-pm25">
-      <span className="air-context-card-metric-label">
-        <span className="air-context-card-metric-icon"><Icon name="pm25" /></span>
-        <span>PM2.5</span>
-      </span>
-      <strong className="air-context-card-metric-value">
-        {formatValue(value, 1)}
-        <small>µg/m³</small>
-      </strong>
-      <span className={'air-context-card-pm25-status pm25-quality-status-' + tone}>
-        <span className={'status-dot status-dot-' + tone} />
-        {getPm25Label(level)}
-      </span>
-      <span className="air-context-card-pm25-scale" role="img" aria-label={getPm25AriaLabel(value, thresholds)}>
-        <span className="air-context-card-pm25-track">
-          <span className="pm25-scale-zone pm25-scale-zone-good" style={{ width: goodPosition + '%' }} />
-          <span className="pm25-scale-zone pm25-scale-zone-elevated" style={{ width: elevatedPosition - goodPosition + '%' }} />
-          <span className="pm25-scale-zone pm25-scale-zone-high" style={{ width: 100 - elevatedPosition + '%' }} />
-        </span>
-        {markerPosition !== null ? (
-          <span
-            className="air-context-card-pm25-marker"
-            style={{ left: markerPosition + '%' }}
-            aria-hidden="true"
-          />
-        ) : null}
-      </span>
-      <span className="air-context-card-pm25-labels" aria-hidden="true">
-        <span>0</span>
-        <span style={{ left: goodPosition + '%' }}>{thresholds.good}</span>
-        <span style={{ left: elevatedPosition + '%' }}>{thresholds.elevated}</span>
-        <span>{scaleMax}+</span>
-      </span>
-    </span>
-  )
-}
-
-export function AirContextCards({
-  measurement = null,
-  windowOpen,
-  pm25Thresholds = { good: PM25_GOOD_LIMIT, elevated: PM25_ELEVATED_LIMIT },
-}: {
-  measurement?: ClientMeasurement | null
-  windowOpen?: boolean | null
-  pm25Thresholds?: Pm25Thresholds
-}) {
-  const resolvedWindowOpen = windowOpen ?? measurement?.window_open ?? null
-  const windowLabel = resolvedWindowOpen === null ? '—' : resolvedWindowOpen ? 'Открыто' : 'Закрыто'
-  const contexts = [
-    {
-      zone: 'indoor' as const,
-      label: 'Внутри комнаты',
-      title: 'Воздух в комнате',
-      description: 'Температура, влажность, частицы и окно',
-      image: '/air-context-indoor.png',
-      icon: 'room' as const,
-    },
-    {
-      zone: 'outdoor' as const,
-      label: 'Снаружи',
-      title: 'Внешний воздух',
-      description: 'Показания за окном для сравнения',
-      image: '/air-context-outdoor.png',
-      icon: 'air' as const,
-    },
-  ]
-
-  return (
-    <div className="air-context-cards" role="group" aria-label="Контексты воздуха">
-      {contexts.map((context) => (
-        <article
-          className={'air-context-card air-context-card-' + context.zone}
-          key={context.zone}
-          aria-label={context.title}
-        >
-          <span className="air-context-card-media" aria-hidden="true">
-            <img src={context.image} alt="" width={1672} height={941} loading="lazy" decoding="async" />
-          </span>
-          <span className="air-context-card-content">
-            <span className="air-context-card-heading">
-              <span className="air-context-card-icon"><Icon name={context.icon} /></span>
-              <span className="air-context-card-copy">
-                <span className="air-context-card-label">{context.label}</span>
-                <strong>{context.title}</strong>
-              </span>
-            </span>
-            <span className="air-context-card-description">{context.description}</span>
-            <span className="air-context-card-data" aria-label={context.zone === 'indoor' ? 'Показатели воздуха в комнате' : 'Показатели внешнего воздуха'}>
-              <AirContextMetric
-                icon="temperature"
-                label="Температура"
-                value={formatValue(measurement?.[context.zone].temperature, 1)}
-                unit="°C"
-              />
-              <AirContextMetric
-                icon="humidity"
-                label="Влажность"
-                value={formatValue(measurement?.[context.zone].humidity, 0)}
-                unit="%"
-              />
-              <AirContextPm25Metric
-                value={measurement?.[context.zone].pm25}
-                thresholds={pm25Thresholds}
-              />
-              {context.zone === 'indoor' ? (
-                <AirContextMetric
-                  icon="window"
-                  label="Окно"
-                  value={windowLabel}
-                  tone={resolvedWindowOpen === true ? 'success' : 'neutral'}
-                  detail={measurement ? 'состояние · ' + formatTime(measurement.timestamp) : 'нет данных'}
-                  className="air-context-card-metric-window"
-                />
-              ) : null}
-            </span>
-          </span>
-        </article>
-      ))}
-    </div>
-  )
-}
-
-export function AirComparison({
-  measurement,
-}: {
-  measurement: ClientMeasurement | null
-}) {
-  const metrics = getAirComparisonMetrics(measurement)
-  const insight = getAirComparisonInsight(measurement)
-
-  return (
-    <section className="air-comparison" aria-labelledby="air-comparison-title">
-      <div className="air-comparison-header">
-        <div>
-          <span className="eyebrow">Сравнение</span>
-          <h3 id="air-comparison-title">Что меняется между улицей и комнатой</h3>
-        </div>
-        <span className="air-comparison-note">внутри − снаружи</span>
-      </div>
-
-      <div className="air-comparison-table" role="table" aria-label="Сравнение показателей воздуха">
-        <div className="air-comparison-row air-comparison-row-header" role="row">
-          <span role="columnheader">Показатель</span>
-          <span role="columnheader">Снаружи</span>
-          <span role="columnheader">Внутри</span>
-          <span role="columnheader">Разница</span>
-          <span role="columnheader">Интерпретация</span>
-        </div>
-        {metrics.map((metric) => {
-          const delta =
-            metric.indoor !== null && metric.outdoor !== null
-              ? metric.indoor - metric.outdoor
-              : null
-          const deltaTone =
-            metric.key === 'pm25'
-              ? delta !== null && delta <= -2
-                ? 'success'
-                : delta !== null && delta >= 2
-                  ? 'warning'
-                  : 'neutral'
-              : 'neutral'
-          const interpretation =
-            delta === null
-              ? 'нет пары для сравнения'
-              : metric.key === 'pm25'
-                ? delta <= -2
-                  ? 'внутри чище'
-                  : delta >= 2
-                    ? 'внутри выше'
-                    : 'почти одинаково'
-                : delta > 0.05
-                  ? 'внутри выше'
-                  : delta < -0.05
-                    ? 'внутри ниже'
-                    : 'почти одинаково'
-
-          return (
-            <div className="air-comparison-row" role="row" key={metric.key}>
-              <span className="air-comparison-metric" role="rowheader">
-                <span className="air-comparison-icon"><Icon name={metric.icon} /></span>
-                <strong>{metric.label}</strong>
-              </span>
-              <span role="cell" data-label="Снаружи">
-                {formatMetricValue(metric.outdoor, metric.digits, metric.unit)}
-              </span>
-              <span role="cell" data-label="Внутри">
-                {formatMetricValue(metric.indoor, metric.digits, metric.unit)}
-              </span>
-              <span
-                className={'air-comparison-delta air-comparison-delta-' + deltaTone}
-                role="cell"
-                data-label="Разница"
-              >
-                {formatSignedMetric(delta, metric.digits, metric.unit === '%' ? 'п.п.' : metric.unit)}
-              </span>
-              <span className="air-comparison-interpretation" role="cell" data-label="Интерпретация">
-                {interpretation}
-              </span>
-            </div>
-          )
-        })}
-      </div>
-
-      <p className="air-comparison-footnote">
-        CO₂ не сравнивается: наружный датчик CO₂ пока не подключён, поэтому показатель доступен только для комнаты.
-      </p>
-
-      <div className={'air-comparison-insight air-comparison-insight-' + insight.tone} role="status">
-        <span className="air-comparison-insight-icon"><Icon name="air" /></span>
-        <span className="air-comparison-insight-copy">
-          <span className="eyebrow">Вывод по текущим данным</span>
-          <strong>{insight.title}</strong>
-          <span>{insight.detail}</span>
-        </span>
-      </div>
-    </section>
-  )
-}
-
-function SettingsFact({
-  icon,
-  label,
-  value,
-  note,
-}: {
-  icon: 'air' | 'clock' | 'database' | 'model' | 'wifi' | 'window'
-  label: string
-  value: ReactNode
-  note: string
-}) {
-  return (
-    <div className="settings-fact">
-      <span className="settings-fact-icon"><Icon name={icon} /></span>
-      <div className="settings-fact-copy">
-        <dt>{label}</dt>
-        <dd>{value}</dd>
-        <span>{note}</span>
-      </div>
-    </div>
-  )
-}
-
-type SettingsDraft = {
-  automationEnabled: boolean
-  autoWindowEnabled: boolean
-  manualOverrideMinutes: number
-  autoVentilationMinimumMinutes: number
-  co2NormalThreshold: number
-  co2CriticalThreshold: number
-  pm25GoodLimit: number
-  pm25ElevatedLimit: number
-  alertsEnabled: boolean
-}
-
-const defaultSettingsDraft: SettingsDraft = {
-  automationEnabled: true,
-  autoWindowEnabled: true,
-  manualOverrideMinutes: 30,
-  autoVentilationMinimumMinutes: 5,
-  co2NormalThreshold: 800,
-  co2CriticalThreshold: 1000,
-  pm25GoodLimit: 15,
-  pm25ElevatedLimit: 35,
-  alertsEnabled: true,
-}
-
-function settingsToDraft(settings: ClientNodeSettings | null): SettingsDraft {
-  if (!settings) {
-    return { ...defaultSettingsDraft }
-  }
-  return {
-    automationEnabled: settings.automation_enabled,
-    autoWindowEnabled: settings.auto_window_enabled,
-    manualOverrideMinutes: settings.manual_override_minutes,
-    autoVentilationMinimumMinutes: settings.auto_ventilation_minimum_minutes,
-    co2NormalThreshold: settings.co2_normal_threshold,
-    co2CriticalThreshold: settings.co2_critical_threshold,
-    pm25GoodLimit: settings.pm25_good_limit,
-    pm25ElevatedLimit: settings.pm25_elevated_limit,
-    alertsEnabled: settings.alerts_enabled,
-  }
-}
-
-function settingsDraftToPatch(draft: SettingsDraft): ClientNodeSettingsPatch {
-  return {
-    automation_enabled: draft.automationEnabled,
-    auto_window_enabled: draft.autoWindowEnabled,
-    manual_override_minutes: draft.manualOverrideMinutes,
-    auto_ventilation_minimum_minutes: draft.autoVentilationMinimumMinutes,
-    co2_normal_threshold: draft.co2NormalThreshold,
-    co2_critical_threshold: draft.co2CriticalThreshold,
-    pm25_good_limit: draft.pm25GoodLimit,
-    pm25_elevated_limit: draft.pm25ElevatedLimit,
-    alerts_enabled: draft.alertsEnabled,
-  }
-}
-
-function settingsDraftEquals(left: SettingsDraft, right: SettingsDraft): boolean {
-  return (
-    left.automationEnabled === right.automationEnabled &&
-    left.autoWindowEnabled === right.autoWindowEnabled &&
-    left.manualOverrideMinutes === right.manualOverrideMinutes &&
-    left.autoVentilationMinimumMinutes === right.autoVentilationMinimumMinutes &&
-    left.co2NormalThreshold === right.co2NormalThreshold &&
-    left.co2CriticalThreshold === right.co2CriticalThreshold &&
-    left.pm25GoodLimit === right.pm25GoodLimit &&
-    left.pm25ElevatedLimit === right.pm25ElevatedLimit &&
-    left.alertsEnabled === right.alertsEnabled
-  )
-}
-
-function SettingsSwitch({
-  id,
-  label,
-  description,
-  checked,
-  onChange,
-  disabled = false,
-}: {
-  id: string
-  label: string
-  description: string
-  checked: boolean
-  onChange: (checked: boolean) => void
-  disabled?: boolean
-}) {
-  return (
-    <label className={'settings-option' + (disabled ? ' is-disabled' : '')} htmlFor={id}>
-      <input
-        className="settings-checkbox"
-        id={id}
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.currentTarget.checked)}
-        disabled={disabled}
-      />
-      <span className="settings-checkbox-visual" aria-hidden="true" />
-      <span className="settings-option-copy">
-        <strong>{label}</strong>
-        <span>{description}</span>
-      </span>
-    </label>
-  )
-}
-
-function SettingsNumberField({
-  id,
-  label,
-  description,
-  value,
-  unit,
-  min,
-  max,
-  step,
-  error,
-  onChange,
-  disabled = false,
-}: {
-  id: string
-  label: string
-  description: string
-  value: number
-  unit: string
-  min: number
-  max: number
-  step: number
-  error?: string
-  onChange: (value: number) => void
-  disabled?: boolean
-}) {
-  const descriptionId = id + '-description'
-  const errorId = id + '-error'
-  return (
-    <label className="settings-number-field" htmlFor={id}>
-      <span className="settings-field-label">{label}</span>
-      <span className="settings-field-description" id={descriptionId}>{description}</span>
-      <span className="settings-number-input-wrap">
-        <input
-          className="settings-number-input"
-          id={id}
-          type="number"
-          inputMode="decimal"
-          value={Number.isFinite(value) ? value : ''}
-          min={min}
-          max={max}
-          step={step}
-          onChange={(event) => onChange(event.currentTarget.value === '' ? Number.NaN : event.currentTarget.valueAsNumber)}
-          disabled={disabled}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? descriptionId + ' ' + errorId : descriptionId}
-        />
-        <span className="settings-number-unit">{unit}</span>
-      </span>
-      {error ? <span className="settings-field-error" id={errorId}>{error}</span> : null}
-    </label>
-  )
-}
-
-function SettingsChoiceGroup({
-  value,
-  onChange,
-  disabled = false,
-}: {
-  value: number
-  onChange: (value: number) => void
-  disabled?: boolean
-}) {
-  const choices = [15, 30, 60]
-  return (
-    <div className="settings-choice-group" role="group" aria-label="Длительность ручного режима">
-      {choices.map((choice) => (
-        <button
-          className={'settings-choice' + (value === choice ? ' is-active' : '')}
-          key={choice}
-          type="button"
-          aria-pressed={value === choice}
-          onClick={() => onChange(choice)}
-          disabled={disabled}
-        >
-          {choice} мин
-        </button>
-      ))}
-    </div>
-  )
-}
-
-export function SettingsPanel({
-  presentation = 'drawer',
-  dataSource = 'unknown',
-  controls,
-  deviceId,
-  measurement,
-  prediction,
-  systemStatus,
-  systemTone,
-  tab,
-  onTabChange,
-  onClose,
-  closeButtonRef,
-  settings,
-  settingsError,
-  settingsSaving,
-  settingsNotice,
-  canEdit,
-  canTrain = false,
-  onSave,
-}: {
-  presentation?: 'drawer' | 'page'
-  dataSource?: DataSource
-  controls: ClientControlStatus | null
-  deviceId: string
-  measurement: ClientMeasurement | null
-  prediction: ClientPrediction | null
-  systemStatus: string
-  systemTone: string
-  tab: SettingsTab
-  onTabChange: (nextTab: SettingsTab) => void
-  onClose: () => void
-  closeButtonRef: React.RefObject<HTMLButtonElement | null>
-  settings: ClientNodeSettings | null
-  settingsError: string | null
-  settingsSaving: boolean
-  settingsNotice: string | null
-  canEdit: boolean
-  canTrain?: boolean
-  onSave: (patch: ClientNodeSettingsPatch) => Promise<void>
-}) {
-  const isPage = presentation === 'page'
-  const [draft, setDraft] = useState<SettingsDraft>(() => settingsToDraft(settings))
-  const [dirty, setDirty] = useState(false)
-
-  useEffect(() => {
-    setDraft(settingsToDraft(settings))
-    setDirty(false)
-  }, [settings?.updated_at])
-
-  const setDraftValue = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]) => {
-    setDraft((current) => ({ ...current, [key]: value }))
-    setDirty(true)
-  }
-
-  const validationErrors = useMemo(() => {
-    const errors: Record<string, string> = {}
-    if (!Number.isInteger(draft.manualOverrideMinutes) || draft.manualOverrideMinutes < 1 || draft.manualOverrideMinutes > 240) {
-      errors.manualOverrideMinutes = 'От 1 до 240 минут.'
-    }
-    if (!Number.isInteger(draft.autoVentilationMinimumMinutes) || draft.autoVentilationMinimumMinutes < 1 || draft.autoVentilationMinimumMinutes > 120) {
-      errors.autoVentilationMinimumMinutes = 'От 1 до 120 минут.'
-    }
-    if (!Number.isFinite(draft.co2NormalThreshold) || draft.co2NormalThreshold < 250 || draft.co2NormalThreshold > 10000) {
-      errors.co2NormalThreshold = 'От 250 до 10 000 ppm.'
-    }
-    if (!Number.isFinite(draft.co2CriticalThreshold) || draft.co2CriticalThreshold < 250 || draft.co2CriticalThreshold > 10000) {
-      errors.co2CriticalThreshold = 'От 250 до 10 000 ppm.'
-    }
-    if (Number.isFinite(draft.co2NormalThreshold) && Number.isFinite(draft.co2CriticalThreshold) && draft.co2CriticalThreshold <= draft.co2NormalThreshold) {
-      errors.co2CriticalThreshold = 'Должен быть выше комфортного порога CO₂.'
-    }
-    if (!Number.isFinite(draft.pm25GoodLimit) || draft.pm25GoodLimit < 0 || draft.pm25GoodLimit > 1000) {
-      errors.pm25GoodLimit = 'От 0 до 1 000 µg/m³.'
-    }
-    if (!Number.isFinite(draft.pm25ElevatedLimit) || draft.pm25ElevatedLimit < 0 || draft.pm25ElevatedLimit > 1000) {
-      errors.pm25ElevatedLimit = 'От 0 до 1 000 µg/m³.'
-    }
-    if (Number.isFinite(draft.pm25GoodLimit) && Number.isFinite(draft.pm25ElevatedLimit) && draft.pm25ElevatedLimit <= draft.pm25GoodLimit) {
-      errors.pm25ElevatedLimit = 'Должен быть выше нормального порога PM2.5.'
-    }
-    return errors
-  }, [draft])
-
-  const handleReset = () => {
-    setDraft(settingsToDraft(settings))
-    setDirty(false)
-  }
-
-  const handleRestoreRecommended = () => {
-    const recommended = { ...defaultSettingsDraft }
-    setDraft(recommended)
-    setDirty(!settingsDraftEquals(recommended, settingsToDraft(settings)))
-  }
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (Object.keys(validationErrors).length > 0 || settingsSaving) {
-      return
-    }
-    await onSave(settingsDraftToPatch(draft))
-  }
-
-  const automationLabel = controls
-    ? controls.automation.enabled ? 'Включена' : 'Выключена'
-    : 'нет данных'
-  const automationStatusTone = settings
-    ? draft.automationEnabled ? 'success' : 'warning'
-    : 'neutral'
-  const windowModeLabel = controls
-    ? controls.window.mode === 'manual' ? 'Ручной режим' : 'Автоматический режим'
-    : 'нет данных'
-  const overrideLabel = controls?.window.override_until
-    ? 'До ' + formatTimestamp(controls.window.override_until)
-    : 'Нет активного ограничения'
-
-  return (
-    <div
-      className={isPage ? 'settings-page-shell' : 'settings-backdrop'}
-      onMouseDown={isPage ? undefined : (event) => {
-        if (event.target === event.currentTarget) {
-          onClose()
-        }
-      }}
-    >
-      <section
-        className={'settings-drawer' + (isPage ? ' settings-page-content' : '')}
-        id="settings-dialog"
-        role={isPage ? 'region' : 'dialog'}
-        aria-modal={isPage ? undefined : true}
-        aria-labelledby="settings-title"
-      >
-        <div className="settings-drawer-header">
-          <div>
-            <span className="eyebrow">Настройки узла</span>
-            <h2 id="settings-title">Настройки</h2>
-            <p>Постоянные правила поведения локального узла {deviceId}.</p>
-          </div>
-          <button
-            className="settings-close"
-            type="button"
-            ref={closeButtonRef}
-            onClick={onClose}
-            aria-label="Закрыть настройки"
-            title="Закрыть настройки"
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-
-        <div className="settings-tabs" role="tablist" aria-label="Разделы настроек">
-          <button
-            className={'settings-tab ' + (tab === 'automation' ? 'is-active' : '')}
-            id="settings-tab-automation"
-            type="button"
-            role="tab"
-            aria-selected={tab === 'automation'}
-            aria-controls="settings-panel-automation"
-            onClick={() => onTabChange('automation')}
-          >
-            Автоматика
-          </button>
-          <button
-            className={'settings-tab ' + (tab === 'thresholds' ? 'is-active' : '')}
-            id="settings-tab-thresholds"
-            type="button"
-            role="tab"
-            aria-selected={tab === 'thresholds'}
-            aria-controls="settings-panel-thresholds"
-            onClick={() => onTabChange('thresholds')}
-          >
-            Пороги и сигналы
-          </button>
-          <button
-            className={'settings-tab ' + (tab === 'technical' ? 'is-active' : '')}
-            id="settings-tab-technical"
-            type="button"
-            role="tab"
-            aria-selected={tab === 'technical'}
-            aria-controls="settings-panel-technical"
-            onClick={() => onTabChange('technical')}
-          >
-            Технические сведения
-          </button>
-        </div>
-
-        {tab === 'technical' && settingsError ? (
-          <div className="settings-feedback settings-feedback-error" role="alert">{settingsError}</div>
-        ) : null}
-
-        {tab === 'technical' ? (
-          <div
-            className="settings-panel"
-            id="settings-panel-technical"
-            role="tabpanel"
-            aria-labelledby="settings-tab-technical"
-            tabIndex={0}
-          >
-            <div className="settings-panel-heading">
-              <div>
-                <h3>Технические сведения</h3>
-                <p>Диагностика и обучение модели владельцем установки.</p>
-              </div>
-              <span className={'settings-status settings-status-' + systemTone}>
-                <span className={'status-dot status-dot-' + systemTone} />
-                {systemStatus}
-              </span>
-            </div>
-            <dl className="settings-facts">
-              <SettingsFact
-                icon="wifi"
-                label="Источник данных"
-                value={dataSource === 'real' ? 'Одна ESP32' : dataSource === 'simulator' ? 'Симуляция · виртуальная ESP32' : 'Не определён'}
-                note="Реальное оборудование и симуляция работают в отдельных режимах установки."
-              />
-              <SettingsFact
-                icon="database"
-                label="Хранилище"
-                value={<span translate="no">PostgreSQL</span>}
-                note="Измерения и команды сохраняются локально."
-              />
-              <SettingsFact
-                icon="model"
-                label="Прогноз CO₂"
-                value={<span translate="no">{prediction ? prediction.model_name + ' / v' + prediction.model_version : 'недоступна'}</span>}
-                note={prediction ? 'Модель отвечает на последнюю точку.' : 'Модель ещё не вернула результат.'}
-              />
-              <SettingsFact
-                icon="air"
-                label="Контракт показаний"
-                value={<span translate="no">POST /api/v1/measurements</span>}
-                note="Тот же формат предназначен для локального узла и simulator."
-              />
-              <SettingsFact
-                icon="clock"
-                label="Последняя точка"
-                value={formatTimestamp(measurement?.timestamp)}
-                note="Время измерения от локального узла."
-              />
-              <SettingsFact
-                icon="clock"
-                label="Срок хранения"
-                value={(settings?.retention_hours ?? 24) + ' часа'}
-                note="Старые измерения, прогнозы и рекомендации удаляются автоматически."
-              />
-            </dl>
-            <ModelPanel canTrain={canTrain} />
-            <NotificationPanel canManage={canTrain} />
-          </div>
-        ) : (
-          <div
-            className="settings-panel"
-            id={'settings-panel-' + tab}
-            role="tabpanel"
-            aria-labelledby={'settings-tab-' + tab}
-            tabIndex={0}
-          >
-            <div className="settings-panel-heading">
-              <div>
-                <h3>{tab === 'automation' ? 'Автоматика' : 'Пороги и сигналы'}</h3>
-                <p>{tab === 'automation'
-                  ? 'Постоянные правила, по которым узел принимает решения о проветривании.'
-                  : 'Границы, которые используются в рекомендациях, шкалах и предупреждениях.'}</p>
-              </div>
-              <span className={'settings-status settings-status-' + automationStatusTone}>
-                <span className={'status-dot status-dot-' + automationStatusTone} />
-                {settings ? (draft.automationEnabled ? 'Включена' : 'Выключена') : 'Загрузка'}
-              </span>
-            </div>
-
-            {settingsError ? <div className="settings-feedback settings-feedback-error" role="alert">{settingsError}</div> : null}
-            {settingsNotice && !dirty ? <div className="settings-feedback" role="status" aria-live="polite">{settingsNotice}</div> : null}
-
-            <form className="settings-form" onSubmit={(event) => void handleSubmit(event)}>
-              <fieldset className="settings-edit-fieldset" disabled={!canEdit}>
-              {tab === 'automation' ? (
-                <>
-                  <div className="settings-form-section">
-                    <span className="eyebrow">Поведение узла</span>
-                    <SettingsSwitch
-                      id="settings-automation-enabled"
-                      label="Автоматическое управление"
-                      description="Система сама реагирует на текущий и прогнозируемый CO₂."
-                      checked={draft.automationEnabled}
-                      onChange={(checked) => setDraftValue('automationEnabled', checked)}
-                      disabled={!settings || settingsSaving}
-                    />
-                    <SettingsSwitch
-                      id="settings-auto-window-enabled"
-                      label="Автоматически открывать окно"
-                      description="При критическом CO₂; вытяжка и приток при этом получают общую команду."
-                      checked={draft.autoWindowEnabled}
-                      onChange={(checked) => setDraftValue('autoWindowEnabled', checked)}
-                      disabled={!settings || settingsSaving}
-                    />
-                  </div>
-
-                  <div className="settings-form-section">
-                    <span className="eyebrow">Временные правила</span>
-                    <div className="settings-form-row">
-                      <div>
-                        <strong className="settings-form-label">Ручной режим окна</strong>
-                        <span className="settings-field-description">После ручной команды автоматика вернётся сама.</span>
-                      </div>
-                      <SettingsChoiceGroup
-                        value={draft.manualOverrideMinutes}
-                        onChange={(value) => setDraftValue('manualOverrideMinutes', value)}
-                        disabled={!settings || settingsSaving}
-                      />
-                    </div>
-                    <SettingsNumberField
-                      id="settings-auto-ventilation-minimum"
-                      label="Минимальное проветривание"
-                      description="Минимальное время штатного проветривания. Ограничения наружного воздуха действуют сразу."
-                      value={draft.autoVentilationMinimumMinutes}
-                      unit="мин"
-                      min={1}
-                      max={120}
-                      step={1}
-                      error={validationErrors.autoVentilationMinimumMinutes}
-                      onChange={(value) => setDraftValue('autoVentilationMinimumMinutes', value)}
-                      disabled={!settings || settingsSaving}
-                    />
-                  </div>
-
-                  <div className="settings-rule-preview">
-                    <span className="eyebrow">Логика решения</span>
-                    <strong>CO₂ ≥ {formatValue(draft.co2CriticalThreshold)} ppm</strong>
-                    <span className="settings-rule-arrow">→</span>
-                    <span>{draft.autoWindowEnabled ? 'открыть окно при допустимом наружном воздухе' : 'не открывать окно автоматически'}</span>
-                    <span className="settings-rule-arrow">→</span>
-                    <span>включить вытяжку и приток, если наружные условия допускают</span>
-                    <small>После снижения ниже {formatValue(draft.co2NormalThreshold)} ppm контур остановится не раньше чем через {formatValue(draft.autoVentilationMinimumMinutes)} мин.</small>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="settings-form-section">
-                    <span className="eyebrow">CO₂</span>
-                    <div className="settings-field-grid">
-                      <SettingsNumberField
-                        id="settings-co2-normal"
-                        label="Комфортный уровень"
-                        description="Ниже этого значения воздух считается комфортным."
-                        value={draft.co2NormalThreshold}
-                        unit="ppm"
-                        min={250}
-                        max={10000}
-                        step={1}
-                        error={validationErrors.co2NormalThreshold}
-                        onChange={(value) => setDraftValue('co2NormalThreshold', value)}
-                        disabled={!settings || settingsSaving}
-                      />
-                      <SettingsNumberField
-                        id="settings-co2-critical"
-                        label="Критический уровень"
-                        description="На этом уровне автоматика запускает проветривание."
-                        value={draft.co2CriticalThreshold}
-                        unit="ppm"
-                        min={250}
-                        max={10000}
-                        step={1}
-                        error={validationErrors.co2CriticalThreshold}
-                        onChange={(value) => setDraftValue('co2CriticalThreshold', value)}
-                        disabled={!settings || settingsSaving}
-                      />
-                    </div>
-                  </div>
-                  <div className="settings-form-section">
-                    <span className="eyebrow">PM2.5</span>
-                    <div className="settings-field-grid">
-                      <SettingsNumberField
-                        id="settings-pm25-good"
-                        label="Нормальный уровень"
-                        description="До этого значения шкала показывает зелёную зону."
-                        value={draft.pm25GoodLimit}
-                        unit="µg/m³"
-                        min={0}
-                        max={1000}
-                        step={0.1}
-                        error={validationErrors.pm25GoodLimit}
-                        onChange={(value) => setDraftValue('pm25GoodLimit', value)}
-                        disabled={!settings || settingsSaving}
-                      />
-                      <SettingsNumberField
-                        id="settings-pm25-elevated"
-                        label="Повышенный уровень"
-                        description="После этого значения начинается красная зона."
-                        value={draft.pm25ElevatedLimit}
-                        unit="µg/m³"
-                        min={0}
-                        max={1000}
-                        step={0.1}
-                        error={validationErrors.pm25ElevatedLimit}
-                        onChange={(value) => setDraftValue('pm25ElevatedLimit', value)}
-                        disabled={!settings || settingsSaving}
-                      />
-                    </div>
-                  </div>
-                  <div className="settings-form-section">
-                    <span className="eyebrow">Сигналы</span>
-                    <SettingsSwitch
-                      id="settings-alerts-enabled"
-                      label="Показывать предупреждения"
-                      description="Отмечать превышение порогов в панели и в рекомендациях."
-                      checked={draft.alertsEnabled}
-                      onChange={(checked) => setDraftValue('alertsEnabled', checked)}
-                      disabled={!settings || settingsSaving}
-                    />
-                    <button
-                      className="button-secondary settings-recommended-button"
-                      type="button"
-                      onClick={handleRestoreRecommended}
-                      disabled={!settings || settingsSaving}
-                    >
-                      Восстановить рекомендуемые значения
-                    </button>
-                  </div>
-                </>
-              )}
-
-              <div className="settings-form-footer">
-                <span className="settings-form-state" aria-live="polite">
-                  {settingsSaving ? 'Сохраняем…' : dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}
-                </span>
-                <div className="settings-form-actions">
-                  <button className="button-secondary" type="button" onClick={handleReset} disabled={!dirty || settingsSaving}>
-                    Отменить
-                  </button>
-                  <button className="button-primary" type="submit" disabled={!settings || !dirty || settingsSaving || Object.keys(validationErrors).length > 0}>
-                    {settingsSaving ? 'Сохранение…' : 'Сохранить'}
-                  </button>
-                </div>
-              </div>
-              </fieldset>
-              {!canEdit ? <p className="settings-readonly-note">Просмотр настроек доступен всем. Изменять параметры может только оператор. <a href={getLoginHref('/#settings')}>Войти →</a></p> : null}
-            </form>
-
-            {tab === 'automation' ? <OutdoorPolicyPanel settings={settings} canEdit={canEdit} saving={settingsSaving} onSave={onSave} /> : null}
-            {tab === 'automation' ? (
-              <div className="settings-current-state">
-                <span className="eyebrow">Сейчас на узле</span>
-                <span>{windowModeLabel} · {overrideLabel}</span>
-                <span>{controls ? 'неподтверждённых команд: ' + controls.pending_commands : 'состояние узла пока не получено'}</span>
-              </div>
-            ) : null}
-          </div>
-        )}
-      </section>
-    </div>
-  )
-}
-
 export default function AirDashboard() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null)
   const [history, setHistory] = useState<ClientMeasurement[]>([])
@@ -1877,6 +605,7 @@ export default function AirDashboard() {
   const [error, setError] = useState<string | null>(null)
   const [lastUpdated, setLastUpdated] = useState<string | null>(null)
   const [activeSection, setActiveSection] = useState<DashboardSectionId>('overview')
+  const [historyView, setHistoryView] = useState<'live'|'archive'|'events'|'experiments'>('live')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('automation')
   const [nodeSettings, setNodeSettings] = useState<ClientNodeSettings | null>(null)
@@ -2229,25 +958,7 @@ export default function AirDashboard() {
     window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }))
   }, [openSettings])
 
-  useEffect(() => {
-    settingsOpenRef.current = settingsOpen
-    if (!settingsOpen) {
-      return
-    }
-
-    const focusFrame = window.requestAnimationFrame(() => settingsCloseButtonRef.current?.focus())
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        closeSettings()
-      }
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      window.cancelAnimationFrame(focusFrame)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [closeSettings, settingsOpen])
+  useEffect(() => { settingsOpenRef.current = settingsOpen }, [settingsOpen])
 
   const measurement = error ? null : liveMeasurement(dashboard?.telemetry, dashboard?.measurement ?? null)
   const prediction: ClientPrediction | null = error ? null : dashboard?.prediction ?? null
@@ -2285,6 +996,13 @@ export default function AirDashboard() {
     return Math.min(97, Math.max(3, ((currentCo2 - co2ScaleMin) / co2ScaleRange) * 100))
   }, [co2ScaleMin, co2ScaleRange, currentCo2])
 
+  const markers = useMemo(() => (controls?.recent_commands ?? []).flatMap(command => {
+    const time = command.applied_at
+    if (!time || command.status !== 'applied' || !history.length || Date.parse(time) < Date.parse(history[0].timestamp)
+      || Date.parse(time) > Date.parse(history[history.length - 1].timestamp)) return []
+    return [{time, label: controlActionLabel(command.target, command.target === 'window' ?
+      command.desired_state ? 'open' : 'close' : command.desired_state ? 'on' : 'off')}]
+  }).slice(0, 5), [history, controls?.recent_commands])
   const co2Series = history.map((item) => ({
     timestamp: item.timestamp,
     value: item.indoor.co2,
@@ -2340,19 +1058,7 @@ export default function AirDashboard() {
   return (
     <div className="app-shell dashboard-shell">
       <a className="skip-link" href="#main-content">К содержимому</a>
-      <header className="app-topbar">
-        <div className="container app-topbar-inner">
-          <a
-            className="brand dashboard-brand"
-            href="#overview"
-            onClick={(event) => handleSectionNavigation('overview', event)}
-          >
-            <span className="brand-logo-frame">
-              <BrandLogo className="brand-logo" width={44} height={32} priority />
-            </span>
-            <span className="brand-name">AirCheck</span>
-          </a>
-
+      <AppHeader variant="dashboard" view={activeNavigationItem} onOverview={event => handleSectionNavigation('overview', event)}>
           <div className="room-context" aria-label="Активная комната">
             <span className="room-context-label">Комната</span>
             <strong translate="no">{deviceId}</strong>
@@ -2369,9 +1075,7 @@ export default function AirDashboard() {
             activeSection={activeNavigationItem}
             onNavigate={handleSectionNavigation}
           />
-          <AccountMenu variant="dashboard" dashboardView={activeNavigationItem} />
-        </div>
-      </header>
+      </AppHeader>
 
       <main id="main-content" aria-labelledby="dashboard-view-title">
         <h1 className="dashboard-page-title" id="dashboard-view-title">{activeViewTitle}</h1>
@@ -2402,7 +1106,7 @@ export default function AirDashboard() {
         {loading && !dashboard ? (
           <div className="container">
             <div className="panel-state panel-state-loading" role="status" aria-live="polite">
-              <span><strong>Синхронизация с {deviceId}</strong><br />Получаем свежие показания и состояние модели.</span>
+              <span><strong>Синхронизация · {deviceId}</strong><br />Получаем свежие показания и состояние модели.</span>
               <span className="loading-bar" />
             </div>
           </div>
@@ -2428,7 +1132,7 @@ export default function AirDashboard() {
           <article className="dashboard-card current-air-card">
             <div className="current-air-header">
               <div>
-                <span className="eyebrow">Сейчас</span>
+                <span className="eyebrow">{dashboard?.diagnostics?.source === 'simulator' ? 'Симуляция' : dashboard?.diagnostics?.source === 'real' ? 'ESP32' : 'Сейчас'} · {deviceId}</span>
                 <h2>Воздух в комнате</h2>
               </div>
               <div className="current-air-tools">
@@ -2456,7 +1160,7 @@ export default function AirDashboard() {
               </div>
             </div>
 
-            <DataStatus diagnostics={dashboard?.diagnostics} />
+
             <div className="current-air-body">
               <div className="current-reading">
                 <span className="reading-label">CO₂</span>
@@ -2474,11 +1178,11 @@ export default function AirDashboard() {
                     {dashboard?.diagnostics ? predictionStatusLabels[dashboard.diagnostics.prediction] : prediction ? 'готов' : 'нет данных'}
                   </span>
                 </div>
-                <div className="forecast-reading-values">
+                {prediction ? <div className="forecast-reading-values">
                   <span><small>сейчас</small><strong>{formatValue(currentCo2)} <em>ppm</em></strong></span>
                   <Icon name="arrow" />
                   <span><small>ожидается</small><strong>{formatValue(prediction?.predicted_co2 ?? prediction?.predicted_co2_15min)} <em>ppm</em></strong></span>
-                </div>
+                </div> : <p className="forecast-explain">{dashboard?.diagnostics?.prediction === 'model_untrained' ? 'Откройте настройки модели для проверки данных.' : 'Оценка основана на текущем измерении.'}</p>}
               </div>
             </div>
 
@@ -2509,6 +1213,23 @@ export default function AirDashboard() {
                 {recommendation?.duration_minutes ? ' · ' + recommendation.duration_minutes + ' мин' : ''}
               </span>
             </div>
+            <div className="quick-metrics">
+              {([['Температура',formatMetricValueQuick(measurement?.indoor.temperature,'°C')],['Влажность',formatMetricValueQuick(measurement?.indoor.humidity,'%')],['PM2.5',formatMetricValueQuick(measurement?.indoor.pm25,'мкг/м³')],['Вентиляция',fans.label]]).map(([label,value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}
+            </div>
+            {history.length > 1 && <div className="trend" aria-label="Последние измерения CO₂">
+              <a href="#history">Динамика CO₂ →</a>
+              <svg viewBox="0 0 480 48" preserveAspectRatio="none" aria-hidden="true">
+                {(() => {
+                  const values = history.slice(-60).map(point => point.indoor.co2)
+                  const valid = values.filter(v => v !== null)
+                  const min = Math.min(...valid)
+                  const spread = Math.max(10, Math.max(...valid) - min)
+                  return <path fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke"
+                    d={values.map((v,i)=>v===null ? '' : (values[i-1] == null ? 'M' : 'L') + i*480/(values.length-1) + ' ' + (44-40*(v-min)/spread)).join(' ')} />
+                })()}
+              </svg>
+            </div>}
+            <DataStatus diagnostics={dashboard?.diagnostics} />
             <TelemetryDiagnostics telemetry={dashboard?.telemetry} />
           </article>
 
@@ -2692,6 +1413,7 @@ export default function AirDashboard() {
             <span className="section-context"><span className={'status-dot status-dot-' + deviceConnectionTone} /> <span translate="no">{deviceId}</span> · {deviceConnectionLabel}</span>
           </div>
 
+          <a className="sensor-link" href="/simulator?device=sensor.scd41.indoor">Найти датчик CO₂ в 3D →</a>
           <AirContextCards
             measurement={measurement}
             windowOpen={currentWindowOpen}
@@ -2703,12 +1425,21 @@ export default function AirDashboard() {
 
         {activeSection === 'history' ? (
         <section className="container dashboard-section dashboard-history dashboard-view dashboard-view-history" id="history" key="history">
-          <LongHistoryPanel />
+          <nav className="view-tabs" aria-label="Разделы истории">
+            {(['live','archive','events','experiments'] as const).map(key => <button key={key} type="button" aria-pressed={historyView === key}
+              onClick={() => setHistoryView(key)}>{{live:'Графики',archive:'Архив',events:'События',experiments:'Эксперименты'}[key]}</button>)}
+          </nav>
+          {historyView === 'events' ? <>
+            <CommandHistory controls={controls} canOperate={canOperate} onUpdated={setControls} />
+            <EventJournal canView={Boolean(access?.userId)} />
+          </> : historyView === 'archive' ? access?.userId ? <LongHistoryPanel key={dashboard?.diagnostics?.source} initialSource={dashboard?.diagnostics?.source} /> : <a className="button-primary" href={getLoginHref('/#history')}>Войти для просмотра архива</a>
+            : historyView === 'experiments' ? <a href="/experiments" className="button-primary">Открыть эксперименты</a> : <>
+
           <div className="section-toolbar history-toolbar">
             <div>
               <span className="eyebrow">История</span>
               <h2>Как менялся воздух</h2>
-              <p>Показания из PostgreSQL за выбранный период. Перетаскивайте график, используйте Ctrl + колесо или два пальца для масштаба.</p>
+              <p>Показания за выбранный период. Перетаскивайте график, используйте Ctrl + колесо или два пальца для масштаба.</p>
             </div>
             <RangeControl range={range} onChange={setRange} />
           </div>
@@ -2729,6 +1460,7 @@ export default function AirDashboard() {
             >
               {({ viewport, onViewportChange }) => (
                 <LineChart
+                  markers={markers}
                   data={co2Series}
                   unit="ppm"
                   ariaLabel="График изменения концентрации CO2"
@@ -2758,6 +1490,7 @@ export default function AirDashboard() {
               )}
             </ChartCard>
           </div>
+          </>}
         </section>
         ) : null}
           </>

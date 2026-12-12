@@ -16,7 +16,7 @@ export type CameraView = 'overview' | 'exterior' | 'plan'
 export type CameraCommand = { id: number; focus: Point | null; view?: CameraView }
 
 function roomView(view: CameraView, aspect: number) {
-  const scale = Math.max(1.02, Math.min(2.6, 1.02 / aspect))
+  const scale = Math.max(0.98, Math.min(3, 1.16 / aspect))
   const target = new Vector3(0, view === 'plan' ? 0 : 1.34, .18)
   const offset = view === 'plan' ? new Vector3(0, 11.6, -1.65)
     : view === 'exterior' ? new Vector3(-3.7, 3.4, 9.2)

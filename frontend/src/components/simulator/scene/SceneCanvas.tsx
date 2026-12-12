@@ -19,6 +19,7 @@ export default function SceneCanvas({
   cameraCommand,
   touchCameraMode = false,
   touchDevice = false,
+  hidden = false,
   onSelect,
   onAnchors = noop,
   onClearSelection,
@@ -34,6 +35,7 @@ export default function SceneCanvas({
   cameraCommand: CameraCommand
   touchCameraMode?: boolean
   touchDevice?: boolean
+  hidden?: boolean
   onSelect: (id: string, point: Point) => void
   onAnchors?: (anchors: CadAnchors) => void
   onClearSelection: () => void
@@ -51,8 +53,8 @@ export default function SceneCanvas({
       <SceneStartupBoundary onRetry={onSceneRestart} onError={onSceneError}>
         <Canvas
           className="simulator-renderer-root"
-          frameloop="demand"
-          dpr={[1, 1.5]}
+          frameloop={hidden ? 'never' : 'demand'}
+          dpr={[1, touchDevice ? 1.2 : 1.5]}
           camera={{ position: [7, 3.1, -9], fov: snapshot.simulation.camera.field_of_view_degrees, near: snapshot.simulation.camera.near_plane_m, far: snapshot.simulation.camera.far_plane_m }}
           gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1 }}
           onCreated={onRendererReady}
@@ -61,7 +63,7 @@ export default function SceneCanvas({
           onPointerMissed={(event) => { if (event.button === 0) onClearSelection() }}
         >
           <color attach="background" args={['#e7eeed']} />
-          <ambientLight intensity={0.48} />
+          <ambientLight intensity={0.4} />
           <hemisphereLight args={['#f5fbff', '#abb3aa', 1.5]} />
           <directionalLight position={[-5, 9, -6]} intensity={2.25} color="#fff7ed" />
           <directionalLight position={[6, 4, 8]} intensity={1.15} color="#edf5ff" />

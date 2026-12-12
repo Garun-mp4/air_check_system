@@ -61,14 +61,14 @@ function expectPointNear(actual: [number, number, number] | undefined, expected:
 
 function cabinetPin(portId: string): [number, number, number] {
   const port = CABINET_CABLE_PORTS[portId]
-  const module = CONTROL_CABINET_MODULES.find(({ id }) => id === port.moduleId)!
+  const cabinetModule = CONTROL_CABINET_MODULES.find(({ id }) => id === port.moduleId)!
   const { room_dimensions: dimensions, layout } = snapshot.simulation
   const innerFace = dimensions.depth_m / 2 - dimensions.wall_thickness_m / 2
   const cabinetFace = innerFace - 0.2
   return [
-    layout.control_cabinet_center[0] + module.position[0] - port.position[0],
-    layout.control_cabinet_center[2] + module.position[1] + port.position[1],
-    cabinetFace + module.position[2] - port.position[2],
+    layout.control_cabinet_center[0] + cabinetModule.position[0] - port.position[0],
+    layout.control_cabinet_center[2] + cabinetModule.position[1] + port.position[1],
+    cabinetFace + cabinetModule.position[2] - port.position[2],
   ]
 }
 
