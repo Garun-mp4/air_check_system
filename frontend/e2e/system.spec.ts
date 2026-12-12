@@ -4,6 +4,41 @@ import { Pool } from 'pg'
 import { randomUUID } from 'node:crypto'
 import { exerciseSceneFullscreen } from './fullscreen'
 
+test('stand entry, responsive readings and restored tab after an update', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const entry = page.waitForResponse(response =>
+    response.request().isNavigationRequest() && new URL(response.url()).pathname === '/simulator',
+  )
+  await page.locator('[data-navigation-item="simulator"]:visible').first().click()
+  expect((await entry).headers()['cache-control']).toContain('no-store')
+  const metrics = page.getByRole('group', { name: 'Показатели воздуха' })
+  await expect(metrics).toBeVisible()
+  const values = metrics.locator('strong')
+  await expect(values).toHaveCount(5)
+  const tops = await values.evaluateAll(items => items.map(item => item.getBoundingClientRect().top))
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1)
+  await page.setViewportSize({ width: 320, height: 740 })
+  await metrics.getByRole('button', { name: 'Показатели' }).click()
+  await expect(values.last()).toBeVisible()
+  expect(await metrics.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+
+  // Simulate a deployment while a tab was suspended. Only the first snapshot reports a different build.
+  const snapshot = await page.request.get('/api/simulator/state')
+  expect(snapshot.headers()['x-aircheck-build']).toBeTruthy()
+  await page.route('**/api/simulator/state', route => route.fulfill({
+    response: snapshot,
+    headers: { ...snapshot.headers(), 'x-aircheck-build': 'other-build' },
+  }), { times: 1 })
+  const renewed = page.waitForResponse(response =>
+    response.request().isNavigationRequest() && new URL(response.url()).pathname === '/simulator',
+  )
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+  expect((await renewed).ok()).toBe(true)
+  await expect(metrics).toBeVisible()
+  await expect(metrics.getByRole('button', { name: 'Показатели' })).toHaveAttribute('aria-expanded', 'false')
+})
+
 test('real auth, roles, settings, command lifecycle, diagnostics and WebGL', async ({
   page,
   playwright,

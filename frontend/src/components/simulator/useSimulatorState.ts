@@ -49,6 +49,21 @@ export function createSnapshotGuard() {
   }
 }
 
+function shouldRefreshStand(serverBuild: string | null): boolean {
+  const localBuild = process.env.AIRCHECK_BUILD_ID
+  if (!serverBuild || !localBuild || serverBuild === localBuild) return false
+  // Bound reloads if a proxy serves mismatched releases or a browser blocks storage.
+  try {
+    const key = 'aircheck.stand.lastReload'
+    const now = Date.now()
+    if (now - Number(sessionStorage.getItem(key)) < 60_000) return false
+    sessionStorage.setItem(key, String(now))
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function useSimulatorState() {
   const [snapshot, setSnapshot] = useState<SimulatorSnapshot | null>(null)
   const [diagnostics, setDiagnostics] = useState<Awaited<ReturnType<typeof getLatestDashboard>>['diagnostics']>()
@@ -91,6 +106,13 @@ export function useSimulatorState() {
       const id = ++request
       try {
         const response = await fetch('/api/simulator/state', { cache: 'no-store', signal: AbortSignal.timeout(7000) })
+        if (!active || id !== request) return
+        // A live stream may already have supplied newer data, but its JS can still be outdated.
+        const build = response.headers.get('X-AirCheck-Build')
+        if (response.ok && shouldRefreshStand(build)) {
+          window.location.reload()
+          return
+        }
         const result = await response.json() as { data?: unknown }
         if (!active || id !== request || before !== received) return
         if (!response.ok || !result.data) throw new Error('Не удалось получить состояние системы')
@@ -113,6 +135,10 @@ export function useSimulatorState() {
         if (latest) { latest = { ...latest, settings: thresholds }; setSnapshot(latest) }
       } catch { /* Keep the last confirmed settings while the API reconnects. */ }
     }
+    const onVisible = () => { if (!document.hidden) void loadSnapshot() }
+    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) onVisible() }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('pageshow', onPageShow)
     void loadSnapshot()
     const refreshDiagnostics = async () => {
       const seq = ++diagnosticsRequest
@@ -138,6 +164,8 @@ export function useSimulatorState() {
     stream.addEventListener('stream_error', () => { if (active) { setConnected(false); setError('Состояние временно недоступно; ждём восстановления связи') } })
     return () => {
       active = false
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('pageshow', onPageShow)
       if (retryTimer) clearTimeout(retryTimer)
       clearInterval(settingsTimer)
       clearInterval(qualityTimer)

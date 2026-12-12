@@ -319,17 +319,42 @@ export default function SimulatorApp() {
                 </button>
               ))}
             </nav>
-          </div>
-
-          <div className={styles.metrics}>
-            {(!connected || !snapshot.backend.online) && <span className="stream-alert" role="status">{connected ? 'Сервер недоступен' : 'Нет обновлений'} · {new Date(snapshot.timestamp).toLocaleTimeString('ru-RU')}</span>}
-            <div className="sim-hud-card sim-hud-co2"><span>CO₂ · Внутри</span><strong>{fmt(snapshot.indoor.co2_ppm)} <small>ppm</small></strong><i className={co2ToneClass(snapshot)} /></div>
-            <button className={styles.metricsToggle} type="button" aria-expanded={mobileMetricsExpanded} aria-controls="simulator-air-metrics" onClick={() => setMobileMetricsExpanded(expanded => !expanded)}>{mobileMetricsExpanded ? 'Скрыть показатели' : 'Показатели'}</button>
-            <div className={styles.metricsExtra} id="simulator-air-metrics" data-expanded={mobileMetricsExpanded}>
-              <div className="sim-hud-card"><span>PM2.5</span><strong>{fmt(snapshot.indoor.pm25_ug_m3, 1)} <small>мкг/м³</small></strong></div>
-              <div className="sim-hud-card"><span>Температура</span><strong>{fmt(snapshot.indoor.temperature_c, 1)} <small>°C</small></strong></div>
-              <div className="sim-hud-card"><span>Влажность</span><strong>{fmt(snapshot.indoor.humidity_percent)} <small>%</small></strong></div>
-              <div className="sim-hud-card"><span>Прогноз CO₂{forecast ? ' · +' + (forecast.horizon_minutes ?? 15) + ' мин' : ''}</span><strong>{forecast ? fmt(forecast.predicted_co2 ?? forecast.predicted_co2_15min) + ' ppm' : availability}</strong></div>
+            <div className={styles.readings}>
+              {(!connected || !snapshot.backend.online) && (
+                <span className="stream-alert" role="status">
+                  {connected ? 'Сервер недоступен' : 'Нет обновлений'} · {new Date(snapshot.timestamp).toLocaleTimeString('ru-RU')}
+                </span>
+              )}
+              <div className={styles.metrics} role="group" aria-label="Показатели воздуха">
+                <div className={styles.metric}>
+                  <span>CO₂ · Внутри <i className={co2ToneClass(snapshot)} /></span>
+                  <strong>{fmt(snapshot.indoor.co2_ppm)} <small>ppm</small></strong>
+                </div>
+                <button className={styles.metricsToggle} type="button" aria-expanded={mobileMetricsExpanded}
+                  aria-controls="simulator-air-metrics" onClick={() => setMobileMetricsExpanded(expanded => !expanded)}>
+                  {mobileMetricsExpanded ? 'Скрыть показатели' : 'Показатели'}
+                </button>
+                <div className={styles.metricsExtra} id="simulator-air-metrics" data-expanded={mobileMetricsExpanded}>
+                  <div className={styles.metric}>
+                    <span>PM2.5</span>
+                    <strong>{fmt(snapshot.indoor.pm25_ug_m3, 1)} <small>мкг/м³</small></strong>
+                  </div>
+                  <div className={styles.metric}>
+                    <span>Температура</span>
+                    <strong>{fmt(snapshot.indoor.temperature_c, 1)} <small>°C</small></strong>
+                  </div>
+                  <div className={styles.metric}>
+                    <span>Влажность</span>
+                    <strong>{fmt(snapshot.indoor.humidity_percent)} <small>%</small></strong>
+                  </div>
+                  <div className={styles.metric}>
+                    <span>Прогноз CO₂{forecast ? ' · +' + (forecast.horizon_minutes ?? 15) + ' мин' : ''}</span>
+                    {forecast
+                      ? <strong>{fmt(forecast.predicted_co2 ?? forecast.predicted_co2_15min)} <small>ppm</small></strong>
+                      : <strong className={styles.availability}>{availability}</strong>}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
