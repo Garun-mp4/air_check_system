@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { SceneText as Text } from './SceneText'
 import type { SimulatorSnapshot } from '../types'
 import { CylinderBetween, Housing } from './models/parts'
@@ -85,7 +85,9 @@ function WallRaceways({ snapshot }: { snapshot: SimulatorSnapshot }) {
 
 export default function Wiring({ snapshot, visible }: { snapshot: SimulatorSnapshot; visible: boolean }) {
   const geometryKey = wiringGeometryKey(snapshot)
-  const routes = useMemo(() => createWiringRoutes(snapshot), [geometryKey])
+  const previous = useRef<{key:string; routes:ReturnType<typeof createWiringRoutes>} | null>(null)
+  if (previous.current?.key !== geometryKey) previous.current = {key: geometryKey, routes:createWiringRoutes(snapshot)}
+  const routes = previous.current.routes
   const mainsEntryX = snapshot.simulation.layout.control_cabinet_center[0]
     + snapshot.simulation.mount_dimensions.control_cabinet_width_m / 2
     + MAINS_ENTRY_CLEARANCE_M

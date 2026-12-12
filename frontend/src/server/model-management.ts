@@ -35,24 +35,39 @@ export async function modelRequest(path: string, payload?: unknown) {
   }
 }
 export async function operationalQuality() {
-  // One actual point per forecast, same declared source, nearest target within ±60s.
-  // Predictions whose target is still in the future do not contribute.
-  const result = await getAuthPool().query(
-    `SELECT p.data_source AS source, p.model_version,
-    count(*)::int AS matches, avg(abs(p.predicted_co2-a.indoor_co2)) AS mae,
-    sqrt(avg(power(p.predicted_co2-a.indoor_co2,2))) AS rmse
-    FROM predictions p JOIN LATERAL (
-      SELECT m.indoor_co2 FROM measurements m WHERE m.data_source=p.data_source AND m.timestamp<=clock_timestamp()
-      AND m.timestamp BETWEEN p.target_time-interval '60 seconds' AND p.target_time+interval '60 seconds'
-      ORDER BY abs(extract(epoch FROM m.timestamp-p.target_time)), m.id LIMIT 1
-    ) a ON true WHERE p.source_timestamp IS NOT NULL AND p.created_at<=p.target_time AND p.target_time<=clock_timestamp()
-    AND p.target_time>=clock_timestamp()-($1::double precision*interval '1 hour')
-    GROUP BY p.data_source,p.model_version ORDER BY p.data_source,p.model_version`,
-    [getConfig().dataRetentionHours],
+  const pool = getAuthPool()
+  const hours = getConfig().dataRetentionHours
+  const result = await pool.query(
+    `WITH samples AS (
+    SELECT *, CASE WHEN actual_at<=now() THEN actual END AS observed
+    FROM forecast_results WHERE target_time BETWEEN now()-$1*interval '1 hour' AND now()
   )
+  SELECT source,model_version,horizon,count(*)::int AS total,count(observed)::int AS matches,
+    avg(abs(forecast-observed)) AS mae, sqrt(avg((forecast-observed)^2)) AS rmse,
+    count(observed-baseline)::int AS pairs,
+    avg(abs(baseline-observed)) AS baseline_mae, sqrt(avg((baseline-observed)^2)) AS baseline_rmse,
+    sqrt(avg((forecast-observed)^2) FILTER(WHERE baseline IS NOT NULL)) AS paired_rmse,
+    avg(abs(forecast-observed)) FILTER(WHERE baseline IS NOT NULL) AS paired_mae,
+    count(*) FILTER(WHERE observed>=critical AND forecast>=critical)::int AS hits,
+    count(*) FILTER(WHERE observed>=critical AND forecast<critical)::int AS misses,
+    count(*) FILTER(WHERE observed IS NOT NULL AND critical IS NOT NULL)::int AS classified
+  FROM samples GROUP BY source,model_version,horizon ORDER BY max(target_time) DESC`,
+    [hours],
+  )
+  const timeline = await pool.query(
+    `SELECT source,model_version,horizon,target_time,forecast,actual
+    FROM forecast_results WHERE actual_at<=now() AND target_time BETWEEN now()-$1*interval '1 hour' AND now()
+    ORDER BY target_time DESC LIMIT 300`,
+    [hours],
+  )
+  const archive =
+    await pool.query(`SELECT day::text,source,model_version,horizon,matches,
+    absolute_error/nullif(matches,0) AS mae FROM forecast_daily ORDER BY day DESC LIMIT 30`)
   return {
     tolerance_seconds: 60,
-    retention_hours: getConfig().dataRetentionHours,
+    retention_hours: hours,
     groups: result.rows,
+    timeline: timeline.rows.reverse(),
+    archive: archive.rows,
   }
 }

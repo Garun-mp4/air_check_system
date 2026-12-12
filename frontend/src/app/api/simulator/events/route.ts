@@ -1,5 +1,3 @@
-import { NextResponse } from 'next/server'
-
 import { ApiError, errorResponse, getRealSystemSnapshot } from '../../../../server/api'
 import { fetchSimulator } from '../../../../server/simulator'
 import { runtimeMode } from '../../../../server/runtime-mode'

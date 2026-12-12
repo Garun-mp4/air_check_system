@@ -1,4 +1,5 @@
 'use client'
+import NextImage from 'next/image'
 import React from 'react'
 import { Icon } from './Icon'
 import type { ClientMeasurement } from '../lib/client-api'
@@ -256,7 +257,7 @@ export function AirContextCards({
           aria-label={context.title}
         >
           <span className="air-context-card-media" aria-hidden="true">
-            <img src={context.image} alt="" width={1672} height={941} loading="lazy" decoding="async" />
+            <NextImage unoptimized src={context.image} alt="" width={1672} height={941} loading="lazy" decoding="async" />
           </span>
           <span className="air-context-card-content">
             <span className="air-context-card-heading">

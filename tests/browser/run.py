@@ -55,6 +55,7 @@ def main():
     if audit_mode not in ('real','simulation'): raise ValueError('Invalid browser mode')
     env['AIRCHECK_MODE']=audit_mode
     env['E2E_SYSTEM_MODE']=audit_mode
+    env['SIMULATOR_INTERVAL_SECONDS']='5'  # same cadence as the web-simulator in Compose
     if audit_metadata or audit_mode=='real':
         env['DEVICE_HEARTBEAT_TIMEOUT_MS']='4000'
     def start(args, cwd, filename):

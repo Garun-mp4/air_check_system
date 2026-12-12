@@ -83,3 +83,22 @@ def test_headless_actions_use_existing_scenario_and_developer_layers() -> None:
     finally:
         coordinator.close()
     assert not coordinator.running
+
+
+def test_recording_uses_selected_volume_and_only_its_own_stop() -> None:
+    coordinator = make_coordinator()
+    coordinator.start()
+    try:
+        job = {"id": "run-1", "seconds": 60, "volume": 80.64, "speed": 1,
+               "co2": 990, "scenario": "normal_room", "partial": True}
+        result = coordinator.dispatch("experiment_start", job).result(timeout=2)
+        assert result["id"] == "run-1"
+        assert coordinator.dispatch("experiment_stop", {"id": "old"}).result(timeout=2)["active"]
+        _, snapshot = coordinator.snapshot()
+        assert snapshot["simulation"]["room_volume_m3"] == 80.64
+        assert snapshot["ventilation"]["exhaust"]["enabled"]
+        assert not snapshot["ventilation"]["intake"]["enabled"]
+        assert not coordinator.dispatch("experiment_stop", job).result(timeout=2)["active"]
+        assert coordinator.snapshot()[1]["simulation"]["room_volume_m3"] == 48
+    finally:
+        coordinator.close()

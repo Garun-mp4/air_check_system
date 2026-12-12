@@ -227,6 +227,7 @@ export default function AvatarCropDialog({
           onPointerCancel={endDrag}
           onKeyDown={handleStageKeyDown}
         >
+          <picture>
           <img
             ref={imageRef}
             src={source.url}
@@ -241,6 +242,7 @@ export default function AvatarCropDialog({
               top: frame.offsetY,
             }}
           />
+          </picture>
           <span className="avatar-crop-frame" aria-hidden="true" />
         </div>
         <label className="avatar-zoom-control">

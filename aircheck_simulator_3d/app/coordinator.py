@@ -69,6 +69,9 @@ class SimulationCoordinator:
         self._last_demo_status = self.demo.status
         self._actions: queue.Queue[tuple[str, dict[str, Any], Future[dict[str, Any]]]] = queue.Queue()
         self._state_lock = threading.RLock()
+        self._experiment_end = 0.0
+        self._recover_at = 0.0
+        self._experiment_id = ''
         self._revision = 0
         self._run_id = uuid.uuid4().hex
         self._stopping = threading.Event()
@@ -184,6 +187,8 @@ class SimulationCoordinator:
                     },
                     "supported_speeds": [0.0, *self.simulation.supported_speeds],
                     **scene_reference(self.config),
+                    "room_volume_m3": state.room_volume_m3,
+                    "experiment_id": self._experiment_id,
                 },
                 "indoor": self._air_mapping(state.indoor),
                 "outdoor": self._air_mapping(state.outdoor),
@@ -239,6 +244,11 @@ class SimulationCoordinator:
         if not math.isfinite(real_delta_seconds) or real_delta_seconds < 0:
             real_delta_seconds = 0.0
         with self._state_lock:
+            if self._experiment_end and time.monotonic() >= self._experiment_end:
+                self._end_experiment()
+            if self._recover_at and time.monotonic() >= self._recover_at:
+                self.network.set_demo_offline(False)
+                self._recover_at = 0.0
             self._run_actions()
             self._drain_network_events()
             self.simulation.advance(real_delta_seconds)
@@ -282,7 +292,44 @@ class SimulationCoordinator:
             else:
                 future.set_result(result)
 
+    def _end_experiment(self) -> None:
+        self._experiment_end = self._recover_at = 0.0
+        self._experiment_id = ''
+        self.simulation.state.room_volume_m3 = self.config.room.volume_m3
+        self.scenarios.apply("normal_room")
+
     def _execute_action(self, action: str, payload: dict[str, Any]) -> dict[str, Any]:
+        if action == "experiment_stop":
+            if self._experiment_id and self._experiment_id == payload.get("id"):
+                self._end_experiment()
+            return {"active": bool(self._experiment_id)}
+        if self._experiment_id:
+            raise ValueError("Сначала завершите текущий эксперимент")
+        if action == "experiment_start":
+            duration, volume, speed = payload.get("seconds"), payload.get("volume"), payload.get("speed")
+            co2, identifier = payload.get("co2"), payload.get("id")
+            if (not isinstance(identifier, str) or not identifier or type(duration) is not int or not 30 <= duration <= 7200
+                    or volume not in (48, 80.64) or speed not in self.simulation.supported_speeds
+                    or type(co2) is not int or not 400 <= co2 <= 5000):
+                raise ValueError("Недопустимые условия эксперимента")
+            preset = self.scenarios.apply(payload.get("scenario"))
+            self.demo.stop()
+            self.simulation.state.room_volume_m3 = volume
+            self.simulation.state.indoor.co2_ppm = co2
+            self.simulation.set_speed(speed)
+            self._experiment_id = identifier
+            self._experiment_end = time.monotonic() + duration
+            if preset.backend_offline:
+                self._recover_at = time.monotonic() + duration / 2
+            if payload.get("partial") is True:
+                self.devices.set_exhaust_enabled(True)
+            self._next_telemetry_at = time.monotonic()
+            state = self.simulation.state
+            conditions = {**asdict(preset), "simulation_speed": state.simulation_speed,
+                          "sensor_noise_percent": state.sensor_noise_percent,
+                          "indoor": self._air_mapping(state.indoor), "outdoor": self._air_mapping(state.outdoor)}
+            return {"id": identifier, "run_id": self._run_id, "conditions": conditions}
+
         if action == "scenario":
             scenario_id = payload.get("scenario_id")
             if not isinstance(scenario_id, str):

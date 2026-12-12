@@ -63,6 +63,7 @@ export function useSimulatorState() {
     let request = 0
     let retryTimer: ReturnType<typeof setTimeout> | undefined
     let latest: SimulatorSnapshot | null = null
+    let diagnosticsRequest = 0
     let thresholds: SimulatorSnapshot['settings']
     let lastPosition: number | undefined
     const receive = (value: unknown) => {
@@ -89,7 +90,7 @@ export function useSimulatorState() {
       const before = received
       const id = ++request
       try {
-        const response = await fetch('/api/simulator/state', { cache: 'no-store' })
+        const response = await fetch('/api/simulator/state', { cache: 'no-store', signal: AbortSignal.timeout(7000) })
         const result = await response.json() as { data?: unknown }
         if (!active || id !== request || before !== received) return
         if (!response.ok || !result.data) throw new Error('Не удалось получить состояние системы')
@@ -114,8 +115,9 @@ export function useSimulatorState() {
     }
     void loadSnapshot()
     const refreshDiagnostics = async () => {
-      const result = await getLatestDashboard().catch(() => undefined)
-      if (active) setDiagnostics(result?.diagnostics)
+      const seq = ++diagnosticsRequest
+      const result = await getLatestDashboard(AbortSignal.timeout(7000)).catch(() => undefined)
+      if (active && seq === diagnosticsRequest) setDiagnostics(result?.diagnostics)
     }
     void refreshDiagnostics()
     const qualityTimer = setInterval(() => void refreshDiagnostics(), 15000)

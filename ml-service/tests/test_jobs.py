@@ -108,3 +108,21 @@ def test_management_routes_require_separate_token(monkeypatch):
             with pytest.raises(HTTPError) as error: urlopen(request,timeout=2)
             assert error.value.code==401
     finally: server.shutdown();server.server_close();thread.join()
+
+
+def test_review_does_not_publish_without_matching_approval(tmp_path):
+    manager = ModelJobs(tmp_path/'model.joblib')
+    task = manager.submit([{**r, 'data_source':'simulator'} for r in make_measurements(160)], 'simulator', review=True)
+    for _ in range(300):
+        if manager.status()['job']['status'] == 'review':
+            try: lease = manager._lease()
+            except BusyError: pass
+            else:
+                lease.close()
+                break
+        time.sleep(.05)
+    assert not manager.path.exists()
+    with pytest.raises(ValueError): manager.activate('stale')
+    manager.activate(task['id'])
+    assert Predictor(manager.path).info()['model_version'] == task['id']
+    with pytest.raises(ValueError): manager.activate(task['id'])

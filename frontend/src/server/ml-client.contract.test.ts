@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   InvalidMlResponseError,
   MlClient,
-  MlServiceError,
 } from './ml-client'
 import type { MlPredictionPayload } from './features'
 

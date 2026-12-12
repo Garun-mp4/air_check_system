@@ -222,12 +222,6 @@ function addPoint(left: Point3, right: Point3): Point3 {
   return [left[0] + right[0], left[1] + right[1], left[2] + right[2]]
 }
 
-function rotateAboutBottom(point: Point3, angle: number): Point3 {
-  const cosine = Math.cos(angle)
-  const sine = Math.sin(angle)
-  return [point[0], point[1] * cosine - point[2] * sine, point[1] * sine + point[2] * cosine]
-}
-
 export const EXTERIOR_FAN_MOUNT_CLEARANCE_M = 0.006
 export const INTAKE_FILTER_HOUSING_DEPTH_M = 0.104
 export const EXHAUST_HOOD_HOUSING_DEPTH_M = 0.075

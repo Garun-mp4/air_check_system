@@ -18,7 +18,19 @@ test('one real controller: partial sensors, confirmed window, archive isolation 
   await page.getByRole('button', { name: 'Войти', exact: true }).click()
   await expect.poll(async () => (await (await page.request.get('/api/auth/access')).json()).data?.role).toBe('owner')
   expect((await page.request.patch('/api/v1/settings', { headers, data: { device_id: 'room-01', automation_enabled: false } })).status()).toBe(200)
+  const lab = '/api/v1/experiments'
+  const observation = {action:'start',name:'ESP32',goal:'Проверка записи без команд',seconds:120}
+  expect((await page.request.post(lab,{headers,data:{...observation,scenario:'normal_room'}})).status()).toBe(400)
+  const recording = await page.request.post(lab,{headers,data:observation})
+  expect(recording.status()).toBe(201)
+  const {id:runId} = await recording.json()
   await expect.poll(async () => (await snapshot()).indoor.co2_ppm).toBe(900)
+  await expect.poll(async () => (await (await page.request.get(lab+'?id='+runId)).json()).events.map((e:{kind:string})=>e.kind)).toContain('telemetry')
+  expect((await page.request.post(lab,{headers,data:{action:'stop',id:runId}})).status()).toBe(200)
+  const protocol = await (await page.request.get(lab+'?id='+runId)).json()
+  expect(protocol.run.source).toBe('real')
+  expect(protocol.run.config).not.toHaveProperty('scenario')
+  expect(protocol.run.active).toBe(false)
   for (const [width, height] of [[390, 844], [320, 740]]) {
     await page.setViewportSize({ width, height })
     await page.goto('/')

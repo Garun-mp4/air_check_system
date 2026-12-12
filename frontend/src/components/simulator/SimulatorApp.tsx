@@ -207,6 +207,7 @@ export default function SimulatorApp() {
     document.addEventListener('visibilitychange', sync)
     return () => document.removeEventListener('visibilitychange', sync)
   }, [])
+  const viewOpener = useRef<HTMLButtonElement>(null)
   const [showView, setShowView] = useState(false)
   const [expandedPanel, setExpandedPanel] = useState(false)
   const linked = useRef(false)
@@ -239,8 +240,9 @@ export default function SimulatorApp() {
   }, [changeView])
 
   const closePanel = useCallback(() => {
-    if (panel) panelButtons.current[panel]?.focus({ preventScroll: true })
+    const opener = panel && panelButtons.current[panel]
     setPanel(null)
+    if (opener) requestAnimationFrame(() => { if (opener.isConnected) opener.focus({preventScroll:true}) })
   }, [panel])
 
   useEffect(() => {
@@ -249,7 +251,7 @@ export default function SimulatorApp() {
       if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault()
         event.stopPropagation()
-        if (showView) setShowView(false)
+        if (showView) { setShowView(false); viewOpener.current?.focus() }
         else closePanel()
       }
     }
@@ -277,8 +279,10 @@ export default function SimulatorApp() {
   }
 
   const airflow = snapshot.airflow
-  const forecast = connected && (!diagnostics || diagnostics.prediction === 'ready') ? snapshot.backend.forecast : null
-  const availability = !connected ? 'Нет связи' : diagnostics && diagnostics.prediction !== 'ready' ? predictionStatusLabels[diagnostics.prediction] : 'Нет прогноза'
+  const candidate = snapshot.backend.forecast
+  const outdated = !!candidate?.target_time && Date.parse(candidate.target_time) <= Date.now()
+  const forecast = connected && snapshot.backend.online && !outdated && diagnostics?.prediction === 'ready' ? candidate : null
+  const availability = !connected || !snapshot.backend.online ? 'Нет связи' : outdated ? predictionStatusLabels.stale : diagnostics && diagnostics.prediction !== 'ready' ? predictionStatusLabels[diagnostics.prediction] : 'Нет прогноза'
   const windowMoving = snapshot.window.motor_state === 'opening' || snapshot.window.motor_state === 'closing'
 
   return (
@@ -355,6 +359,11 @@ export default function SimulatorApp() {
                 <ToolsPanel snapshot={snapshot} isOperator={isOperator} busy={busy || !connected} onAction={callAction} mode={mode} cutaway={cutaway} onMode={setMode} onCutaway={setCutaway} />
               )}
               <div className="simulator-sidebar-bottom">
+                {!realMode && <p className="sim-muted">Расчёт {fmt(snapshot.simulation.room_volume_m3,2)} м³ · CAD R02 80,64 м³{snapshot.simulation.experiment_id ? ' · идёт запись' : ''}</p>}
+                <details className="sim-muted"><summary>Паспорт стенда</summary>
+                  <p>Один контроллер ESP32. Объём по геометрии R02 — 80,64 м³. Физический объём требует замера.</p>
+                  {!realMode && <p>Начальный расчёт — 48 м³. Для сравнения выберите объём и скорость в экспериментах. Расход и кратность воздухообмена вычисляет модель.</p>}
+                </details>
                 <a className="sensor-link" href="/experiments">Эксперименты и протоколы →</a>
                 {notice ? <p className="sim-feedback" role="status">{notice}</p> : null}
                 <div className="sim-outdoor-strip"><span><i className="sim-outdoor-icon">↗</i><span>Наружный воздух</span></span><strong>{fmt(snapshot.outdoor.temperature_c, 1)} °C <b>·</b> {fmt(snapshot.outdoor.humidity_percent)}% RH</strong><small>PM2.5 {fmt(snapshot.outdoor.pm25_ug_m3, 1)} мкг/м³</small></div>
@@ -367,7 +376,7 @@ export default function SimulatorApp() {
             {fullscreen.error ? <p className={styles.fullscreenNotice} role="alert">{fullscreen.error}</p> : null}
             <div className={styles.state}>
               <div className="sim-stage-state" aria-label={ventilationState(snapshot.ventilation.exhaust.enabled, snapshot.ventilation.intake.enabled).label}><span className={!connected || ['fault','unknown'].includes(snapshot.window.motor_state) ? 'sim-live-indicator is-unknown' : windowMoving ? 'sim-live-indicator is-moving' : 'sim-live-indicator'} /><strong>Окно</strong> {snapshot.window.motor_state === 'opening' ? 'открывается' : snapshot.window.motor_state === 'closing' ? 'закрывается' : snapshot.window.motor_state === 'fault' ? 'ошибка' : snapshot.window.motor_state === 'unknown' || snapshot.window.actual_position_percent === null ? 'нет подтверждения' : `${fmt(snapshot.window.actual_position_percent)}%`}<span className="sim-state-divider" /><strong>Приток</strong> {fanStateLabel(snapshot.ventilation.intake)}<span className="sim-state-divider" /><strong>Вытяжка</strong> {fanStateLabel(snapshot.ventilation.exhaust)}</div>
-              <div className={styles.flowCaption}>{realMode ? 'Расход и энергия не измеряются' : <>Оценка модели · <strong>{fmt(airflow.total_effective_m3_h)} м³/ч</strong> · {fmt(airflow.air_changes_per_hour, 2)} ACH</>}</div>
+              <div className={styles.flowCaption}>{realMode ? 'Расход и энергия не измеряются' : <>Оценка · {fmt(snapshot.simulation.room_volume_m3,2)} м³ · <strong>{fmt(airflow.total_effective_m3_h)} м³/ч</strong> · {fmt(airflow.air_changes_per_hour, 2)} ACH</>}</div>
             </div>
             <div className={styles.toolbar}>
               <div className={styles.modes} role="group" aria-label="Режим отображения сцены">
@@ -376,7 +385,7 @@ export default function SimulatorApp() {
                 </button>)}
               </div>
               <div className={styles.camera} data-open={showView} role="group" aria-label="Камера и вид комнаты">
-                <button type="button" className={styles.viewButton} aria-expanded={showView} onClick={()=>setShowView(!showView)}>Вид</button>
+                <button type="button" ref={viewOpener} className={styles.viewButton} aria-expanded={showView} onClick={()=>setShowView(!showView)}>Вид</button>
                 <div className={styles.cameraOptions}>
                 <label><span className="sr-only">Ракурс</span><select value={view} onChange={event => changeView(event.target.value as CameraView)}><option value="overview">Из комнаты</option><option value="exterior">С фасада</option><option value="plan">Сверху</option></select></label>
                 <label><span className="sr-only">Режим стены</span><select value={cutaway} onChange={event => setCutaway(event.target.value as CutawayMode)}>{(['hidden', 'transparent', 'visible'] as const).map(value => <option key={value} value={value}>{CUTAWAY_LABELS[value]}</option>)}</select></label>
@@ -398,6 +407,21 @@ export default function SimulatorApp() {
 
 function PanelHeading({ eyebrow, title, description, children }: { eyebrow: string; title: string; description?: string; children?: ReactNode }) {
   return <div className="sim-panel-heading"><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{description ? <p>{description}</p> : null}{children}</div>
+}
+
+function DeviceChanges({state,at}:{state?:string;at:string}) {
+  const [changes,setChanges] = useState<{state:string;at:string}[]>([])
+  const previous = useRef<string|undefined>(undefined)
+  useEffect(()=>{
+    if(!state || previous.current===state)return
+    previous.current=state
+    setChanges(rows=>[{state,at},...rows].slice(0,8))
+  },[state,at])
+  if(!changes.length)return null
+  return <details className="sim-muted">
+    <summary>Изменения с момента выбора</summary>
+    {changes.map((row,i)=><p key={i}>{new Date(row.at).toLocaleTimeString('ru-RU')} · {row.state}</p>)}
+  </details>
 }
 
 function DevicePanel({
@@ -440,6 +464,11 @@ function DevicePanel({
             {readingEntries.length ? readingEntries.map(([key, value]) => <div className="sim-reading-row" key={key}><span>{key === 'co2' ? 'CO₂' : key === 'pm25' ? 'PM2.5' : key === 'temperature' ? 'Температура' : key === 'humidity' ? 'Влажность' : key}</span><strong>{fmt(value, key === 'pm25' || key === 'temperature' ? 1 : 0)} <small>{key === 'co2' ? 'ppm' : key === 'pm25' ? 'мкг/м³' : key === 'temperature' ? '°C' : key === 'humidity' ? '%' : ''}</small></strong></div>) : <p className="sim-muted">Датчик недоступен или ещё не передал показания.</p>}
           </div>
         ) : null}
+        {selectedId && <DeviceChanges key={selectedId} at={snapshot.timestamp}
+          state={sensor ? sensor.online ? 'Датчик на связи' : sensor.reason || 'Датчик недоступен' :
+          selectedId.startsWith('window.') ? snapshot.window.motor_state+' · '+fmt(snapshot.window.actual_position_percent)+'%' :
+          selectedId.startsWith('fan.') ? fanStateLabel(selectedId==='fan.intake'?snapshot.ventilation.intake:snapshot.ventilation.exhaust) :
+          selectedId==='device.esp32' ? stateRows[0]?.[1] : undefined}/>}
         {info && stateRows.length ? <div className="sim-reading-group"><div className="sim-reading-group-title"><span>Состояние узла</span><span className="sim-live-label">СОСТОЯНИЕ</span></div>{stateRows.map(([label, value]) => <div className="sim-reading-row" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div> : null}
       </div>
       <div className="sim-sidebar-control-block">

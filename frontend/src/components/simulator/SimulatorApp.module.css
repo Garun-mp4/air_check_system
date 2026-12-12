@@ -163,7 +163,7 @@
 .metrics :global(.sim-hud-card) > span { display: block; font-size: 10px; white-space: nowrap; }
 .metrics :global(.sim-hud-card) strong { white-space: nowrap; font-size: 15px; }
 .metrics :global(.sim-hud-card) strong small { font-size: 10px; }
-.metrics :global(.sim-hud-co2) { min-width: 100px; }
+.metrics :global(.sim-hud-co2) { min-width: 118px; }
 .metrics :global(.sim-hud-co2) i:not([class]), .metrics :global(.sim-hud-co2) i[class=""] { background: var(--viewer-border); }
 .metricsToggle {
   display: none;
@@ -308,6 +308,7 @@
 
 .sheetSize,.viewButton {display:none}
 .cameraOptions {display:flex;gap:4px;min-width:0}
+.metrics :global(.sim-hud-co2) > span { padding-right: 14px }
 .metrics :global(.sim-hud-card) > span,.metrics :global(.sim-hud-card) strong small,.hint {font-size:12px}
 .metrics :global(.sim-hud-card) strong {white-space:normal;font-weight:600}
 .metrics :global(.sim-hud-card):last-child {max-width:175px}

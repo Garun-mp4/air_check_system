@@ -38,6 +38,13 @@ export async function POST(request: Request) {
     assertSameOrigin(request)
     await requireOwner(request)
     const body = await request.json().catch(() => null)
+    if (body?.action === 'activate' && typeof body.id === 'string') {
+      const current = await modelRequest('status')
+      if (current.job?.id !== body.id || current.job?.source !== getConfig().dataSource ||
+          current.job?.horizon_minutes !== getConfig().mlForecastHorizonMinutes)
+        throw new ApiError('invalid_candidate','Кандидат не соответствует источнику или горизонту установки',409)
+      return NextResponse.json({data: await modelRequest('activate',{id:body.id})})
+    }
     if (body?.action === 'rollback')
       return NextResponse.json({ data: await modelRequest('rollback', {}) })
     if (

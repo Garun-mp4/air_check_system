@@ -20,11 +20,13 @@ export default function OutdoorPolicyPanel({
   settings,
   canEdit,
   saving,
+  onDirty,
   onSave,
 }: {
   settings: ClientNodeSettings | null
   canEdit: boolean
   saving: boolean
+  onDirty?: (value:boolean)=>void
   onSave: (patch: ClientNodeSettingsPatch) => Promise<void>
 }) {
   const [draft, setDraft] = useState<OutdoorPolicy>({
@@ -32,11 +34,18 @@ export default function OutdoorPolicyPanel({
     ...settings?.outdoor_policy,
   })
   const [dirty, setDirty] = useState(false)
+  useEffect(()=>{
+    onDirty?.(dirty)
+    return ()=>onDirty?.(false)
+  },[dirty,onDirty])
   const id = useId()
+  const lastVersion = React.useRef(settings?.updated_at)
   useEffect(() => {
+    if (settings?.updated_at === lastVersion.current) return
+    lastVersion.current = settings?.updated_at
     setDraft({ ...defaultOutdoorPolicy, ...settings?.outdoor_policy })
     setDirty(false)
-  }, [settings?.updated_at])
+  }, [settings])
   let error: string | null = null
   try {
     validateOutdoorPolicy(draft)

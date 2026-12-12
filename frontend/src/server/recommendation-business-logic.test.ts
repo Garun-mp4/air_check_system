@@ -103,6 +103,20 @@ function predictionAt(co2: number): Prediction {
 }
 
 describe('recommendation business logic', () => {
+  it('does not claim a forecast when only the current measurement is available', () => {
+    const advice = evaluateRecommendation(measurementAt(650), null, thresholds)
+    expect(advice.type).toBe('normal')
+    expect(advice.reason).toContain('Прогноз недоступен')
+    expect(advice.reason).not.toContain('прогнозируемый уровень')
+  })
+  it.each([15,20])('uses the actual %i-minute horizon for advance warnings', minutes => {
+    const reading = measurementAt(650)
+    const prediction = {...predictionAt(910),targetTime:new Date(reading.timestamp.getTime()+minutes*60000)}
+    const advice = evaluateRecommendation(reading,prediction,thresholds)
+    expect(advice.type).toBe('forecast_warning')
+    expect(advice.reason).toContain(minutes+' минут')
+  })
+
   it.each([
     {
       name: 'just above the normal CO2 limit',

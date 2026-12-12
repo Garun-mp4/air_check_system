@@ -93,7 +93,8 @@ export function useSceneFullscreen(target: RefObject<HTMLElement | null>, toggle
       if (branch.parentElement === document.body) break
     }
     document.body.style.overflow = 'hidden'
-    toggleButton.current?.focus({ preventScroll: true })
+    const trigger = toggleButton.current
+    trigger?.focus({ preventScroll: true })
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !changing.current && !element.querySelector('#simulator-device-panel:not([hidden]), [data-open=true]')) {
@@ -122,7 +123,7 @@ export function useSceneFullscreen(target: RefObject<HTMLElement | null>, toggle
       if (mounted.current) requestAnimationFrame(() => {
         if (!mounted.current) return
         window.scrollTo(scroll.x, scroll.y)
-        toggleButton.current?.focus({ preventScroll: true })
+        trigger?.focus({ preventScroll: true })
       })
     }
   }, [expanded, exit, target, toggleButton])

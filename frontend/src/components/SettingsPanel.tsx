@@ -262,13 +262,17 @@ export function SettingsPanel({
   const [draft, setDraft] = useState<SettingsDraft>(() => settingsToDraft(settings))
   const [dirty, setDirty] = useState(false)
 
+  const [outsideDirty,setOutsideDirty] = useState(false)
+  const lastVersion = React.useRef(settings?.updated_at)
   useEffect(() => {
+    if (settings?.updated_at === lastVersion.current) return
+    lastVersion.current = settings?.updated_at
     setDraft(settingsToDraft(settings))
     setDirty(false)
-  }, [settings?.updated_at])
+  }, [settings])
 
   useEffect(() => {
-    if (!dirty) return
+    if (!dirty && !outsideDirty) return
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true }
     const guard = (event: MouseEvent) => {
       if (!(event.target instanceof Element) || !event.target.closest('a[href^="#"]')) return
@@ -283,7 +287,7 @@ export function SettingsPanel({
       window.removeEventListener('beforeunload', warn)
       document.removeEventListener('click', guard, true)
     }
-  }, [dirty])
+  }, [dirty, outsideDirty])
 
   const setDraftValue = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }))
@@ -338,9 +342,6 @@ export function SettingsPanel({
     await onSave(settingsDraftToPatch(draft))
   }
 
-  const automationLabel = controls
-    ? controls.automation.enabled ? 'Включена' : 'Выключена'
-    : 'нет данных'
   const automationStatusTone = settings
     ? draft.automationEnabled ? 'success' : 'warning'
     : 'neutral'
@@ -362,7 +363,7 @@ export function SettingsPanel({
     >
       <section
         className={'settings-drawer' + (isPage ? ' settings-page-content' : '')}
-        id="settings-dialog" data-dirty={dirty}
+        id="settings-dialog" data-dirty={dirty || outsideDirty}
         role={isPage ? 'region' : 'dialog'}
         aria-modal={isPage ? undefined : true}
         aria-labelledby="settings-title"
@@ -385,7 +386,13 @@ export function SettingsPanel({
           </button>}
         </div>
 
-        <div className="settings-tabs" role="tablist" aria-label="Разделы настроек">
+        <div className="settings-tabs" onClickCapture={event=>{
+          if (!outsideDirty || !(event.target instanceof Element) || !event.target.closest('button[aria-selected=false]')) return
+          if (!window.confirm('Покинуть вкладку и потерять изменения правил наружного воздуха?')) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+        }} role="tablist" aria-label="Разделы настроек">
           <button
             className={'settings-tab ' + (tab === 'automation' ? 'is-active' : '')}
             id="settings-tab-automation"
@@ -682,7 +689,7 @@ export function SettingsPanel({
               {!canEdit ? <p className="settings-readonly-note">Просмотр настроек доступен всем. Изменять параметры может только оператор. <a href={getLoginHref('/#settings')}>Войти →</a></p> : null}
             </form>
 
-            {tab === 'automation' ? <OutdoorPolicyPanel settings={settings} canEdit={canEdit} saving={settingsSaving} onSave={onSave} /> : null}
+            {tab === 'automation' ? <OutdoorPolicyPanel onDirty={setOutsideDirty} settings={settings} canEdit={canEdit} saving={settingsSaving} onSave={onSave} /> : null}
             {tab === 'automation' ? (
               <div className="settings-current-state">
                 <span className="eyebrow">Сейчас на узле</span>

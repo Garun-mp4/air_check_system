@@ -8,7 +8,7 @@ export { AirContextCards, AirComparison, SettingsPanel }
 import LongHistoryPanel from './LongHistoryPanel'
 import EventJournal from './EventJournal'
 import { liveMeasurement, mergeObservationHistory } from '../lib/telemetry-view'
-import TelemetryDiagnostics from './TelemetryDiagnostics'
+import TelemetryDiagnostics, { SensorHealth } from './TelemetryDiagnostics'
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
@@ -493,6 +493,7 @@ function ChartCard({
     }
 
     document.addEventListener('keydown', handleKeyDown)
+    const opener = expandButtonRef.current
     const focusFrame = requestAnimationFrame(() => closeButtonRef.current?.focus({ preventScroll: true }))
 
     return () => {
@@ -503,7 +504,7 @@ function ChartCard({
       const focusTarget = previouslyFocusedRef.current
       previouslyFocusedRef.current = null
       requestAnimationFrame(() => {
-        const nextFocusTarget = expandButtonRef.current ?? focusTarget
+        const nextFocusTarget = opener ?? focusTarget
         if (nextFocusTarget?.isConnected) {
           nextFocusTarget.focus({ preventScroll: true })
         }
@@ -912,6 +913,11 @@ export default function AirDashboard() {
         return
       }
 
+      if (settingsOpenRef.current && document.querySelector('#settings-dialog[data-dirty=true]') &&
+          !window.confirm('Покинуть настройки и потерять несохранённые изменения?')) {
+        window.history.pushState(null, '', '#settings')
+        return
+      }
       settingsOpenRef.current = false
       setSettingsOpen(false)
       lastDashboardHashRef.current = '#' + nextViewId
@@ -1167,7 +1173,7 @@ export default function AirDashboard() {
                 <strong className="current-reading-value">{formatValue(currentCo2)}<small>ppm</small></strong>
                 <div className="reading-meta">
                   <span>{formatDelta(change5, 5)}</span>
-                  <span>измерено {formatTime(measurement?.timestamp)}</span>
+                  <span>{currentCo2 === null ? 'последний пакет' : 'измерено'} {formatTime(measurement?.timestamp)}</span>
                 </div>
               </div>
 
@@ -1182,7 +1188,7 @@ export default function AirDashboard() {
                   <span><small>сейчас</small><strong>{formatValue(currentCo2)} <em>ppm</em></strong></span>
                   <Icon name="arrow" />
                   <span><small>ожидается</small><strong>{formatValue(prediction?.predicted_co2 ?? prediction?.predicted_co2_15min)} <em>ppm</em></strong></span>
-                </div> : <p className="forecast-explain">{dashboard?.diagnostics?.prediction === 'model_untrained' ? 'Откройте настройки модели для проверки данных.' : 'Оценка основана на текущем измерении.'}</p>}
+                </div> : <p className="forecast-explain">{dashboard?.diagnostics?.prediction === 'model_untrained' ? 'Откройте настройки модели для проверки данных.' : currentCo2 === null ? 'Нужны свежие показания датчика CO₂.' : 'Оценка основана на текущем измерении.'}</p>}
               </div>
             </div>
 
@@ -1192,7 +1198,7 @@ export default function AirDashboard() {
                 <span className="meter-attention" style={{ width: co2CriticalPosition - co2NormalPosition + '%' }} />
                 <span className="meter-risk" style={{ width: 100 - co2CriticalPosition + '%' }} />
               </div>
-              <span className="co2-meter-marker" style={{ left: markerPosition + '%' }} />
+              {currentCo2 !== null && <span className="co2-meter-marker" style={{ left: markerPosition + '%' }} />}
               <div className="co2-meter-labels">
                 <span style={{ left: '0%' }}>{formatValue(co2ScaleMin)}</span>
                 <span style={{ left: co2NormalPosition + '%' }}>{formatValue(activeCo2Thresholds.normal)}</span>
@@ -1413,7 +1419,7 @@ export default function AirDashboard() {
             <span className="section-context"><span className={'status-dot status-dot-' + deviceConnectionTone} /> <span translate="no">{deviceId}</span> · {deviceConnectionLabel}</span>
           </div>
 
-          <a className="sensor-link" href="/simulator?device=sensor.scd41.indoor">Найти датчик CO₂ в 3D →</a>
+          <SensorHealth telemetry={error ? null : dashboard?.telemetry} />
           <AirContextCards
             measurement={measurement}
             windowOpen={currentWindowOpen}

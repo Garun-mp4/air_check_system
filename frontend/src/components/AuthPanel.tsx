@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -54,7 +55,7 @@ export default function AuthPanel() {
       <UtilityHeader />
       <main className="auth-page">
         <section className="auth-card" aria-labelledby="auth-title">
-          <a className="auth-back" href="/">← К панели AirCheck</a>
+          <Link className="auth-back" href="/">← К панели AirCheck</Link>
           <span className="eyebrow">AirCheck · локальная установка</span>
           <h1 id="auth-title">{mode === 'signin' ? 'Вход в панель' : 'Создать аккаунт'}</h1>
           <p className="auth-intro">

@@ -53,6 +53,7 @@ export interface SystemSnapshot {
     elapsed_seconds: number | null
     speed: number | null
     fixed_step_seconds: number | null
+    experiment_id?: string
     room_volume_m3: number
     occupancy: number | null
     scenario: string

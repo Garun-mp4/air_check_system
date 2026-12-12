@@ -25,6 +25,7 @@ import type {
 } from './types'
 
 export interface Repository {
+  experimentPolicy?(deviceId: string): Promise<string | undefined>
   activateMode(deviceId: string, source: 'real' | 'simulator'): Promise<void>
   createMeasurement(input: MeasurementInput): Promise<Measurement>
   getLatestMeasurement(source?: DataSource): Promise<Measurement | null>
@@ -828,6 +829,12 @@ const measurementColumns = [
 ].join(', ')
 
 export class PostgresRepository implements Repository {
+  async experimentPolicy(deviceId: string): Promise<string | undefined> {
+    const result = await this.pool.query<{policy:string}>(`SELECT config->>'policy' AS policy FROM experiment_runs
+      WHERE device_id=$1 AND source='simulator' AND stopped_at IS NULL AND deadline>clock_timestamp()`,[deviceId])
+    return result.rows[0]?.policy
+  }
+
   private readonly pool: Pool
 
   constructor(databaseUrl: string) {
@@ -985,6 +992,7 @@ export class PostgresRepository implements Repository {
       await client.query('BEGIN')
       const nodes = await client.query<{ device_id: string }>('SELECT device_id FROM actuator_states ORDER BY device_id FOR UPDATE')
       for (const node of nodes.rows) await this.settleCommands(node.device_id, client)
+      await client.query('SELECT archive_forecast_results($1)', [cutoff])
       const measurements = await client.query<{ count: number }>('SELECT archive_air_history($1) AS count', [cutoff])
       const predictions = await client.query(
         'DELETE FROM predictions WHERE created_at < $1',

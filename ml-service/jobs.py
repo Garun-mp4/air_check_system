@@ -18,7 +18,10 @@ class ModelJobs:
     def __init__(self, model_path, min_rows=30):
         self.path = Path(model_path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.candidate = self.path.with_name('pending-model.joblib')
+        self.history = self.path.with_name('training-history.json')
         self.previous = self.path.with_name('previous.joblib')
+        self.previous_info = Predictor(self.previous)
         self.state_path = self.path.with_name('training-job.json')
         self.min_rows = min_rows
         # Recover abandoned tasks, but do not interfere with another live process.
@@ -41,13 +44,30 @@ class ModelJobs:
         temporary.write_text(json.dumps(state,ensure_ascii=False)); temporary.chmod(0o600)
         with temporary.open('r+b') as file: os.fsync(file.fileno())
         os.replace(temporary,self.state_path)
+        if state['status'] in ('succeeded','failed','review'):
+            entries = self._history()
+            row = {key: state.get(key) for key in ('id','source','status','finished_at','model_version','horizon_minutes')}
+            report = state.get('report') or {}
+            row['algorithm'] = report.get('selected_model')
+            row['rmse'] = report.get('models', {}).get(row['algorithm'], {}).get('rmse')
+            row['baseline_rmse'] = report.get('baseline', {}).get('rmse')
+            entries = [row] + [e for e in entries if e['id'] != state['id']]
+            temp = self.history.with_suffix('.tmp')
+            temp.write_text(json.dumps(entries[:100]), encoding='utf-8')
+            os.replace(temp, self.history)
+
+    def _history(self):
+        try: return json.loads(self.history.read_text(encoding='utf-8'))
+        except FileNotFoundError: return []
 
     def status(self):
         try: state = json.loads(self.state_path.read_text())
         except FileNotFoundError: state = None
-        return {'job':state,'rollback_available':self.previous.exists()}
+        previous = self.previous_info.info() if self.previous.exists() else {}
+        return {'job':state, 'history': self._history(), 'rollback_available':previous.get('status')=='ready',
+                'previous_version':previous.get('model_version')}
 
-    def submit(self, records, source, model_version=None, horizon_minutes=15):
+    def submit(self, records, source, model_version=None, horizon_minutes=15, *, review=False):
         if source not in ('real','simulator','unknown'): raise ValueError('Неверный источник данных')
         if not isinstance(records,list) or len(records)>20000: raise ValueError('Нужен массив до 20000 измерений')
         if horizon_minutes not in (15, 20): raise ValueError('Горизонт должен быть 15 или 20 минут')
@@ -55,7 +75,7 @@ class ModelJobs:
         selected = [r for r in records if isinstance(r,dict) and r.get('data_source','unknown')==source]
         lease = self._lease()
         identifier = uuid.uuid4().hex
-        state = {'id':identifier,'model_version':model_version or identifier,'status':'queued','source':source,'horizon_minutes':horizon_minutes,'measurement_count':len(selected),'created_at':now(),'error':None}
+        state = {'review':review,'id':identifier,'model_version':model_version or identifier,'status':'queued','source':source,'horizon_minutes':horizon_minutes,'measurement_count':len(selected),'created_at':now(),'error':None}
         try:
             self._save(state)
             thread = threading.Thread(target=self._train,args=(selected,state,lease),daemon=True)
@@ -83,23 +103,43 @@ class ModelJobs:
                 artifact['training_report'] = {**report,'source':state['source'],'measurement_count':len(records),'readiness':readiness}
                 joblib.dump(artifact,candidate)
                 with candidate.open('r+b') as file: os.fsync(file.fileno())
-                if self.path.exists():
-                    backup = self.previous.with_suffix('.tmp')
-                    shutil.copyfile(self.path,backup)
-                    with backup.open('r+b') as file: os.fsync(file.fileno())
-                    os.replace(backup,self.previous)
                 export_dir = self.path.parent / ('edge-' + state['id'])
                 export_dir.mkdir(exist_ok=True)
                 for name in ('edge-model.json', 'edge_model.hpp', 'edge-golden.json'):
                     shutil.copyfile(Path(folder)/name, export_dir/name)
-                os.replace(candidate,self.path)
-                self._save({**state,'status':'succeeded','finished_at':now(),'report':artifact['training_report']})
+                os.replace(candidate, self.candidate)
+                state = {**state,'status':'review','finished_at':now(),'report':artifact['training_report']}
+                if state['review']:
+                    self._save(state)
+                else:
+                    self._promote(state)
         except Exception as exc:
             # Input/model errors are safe to surface; no request credentials are accepted here.
             message = str(exc)
             if 'insufficient' in message:
                 message = 'Недостаточно истории для обучения: '+message
             self._save({**state,'status':'failed','finished_at':now(),'error':message[:500]})
+        finally: lease.close()
+
+    def _promote(self, state):
+        if self.path.exists():
+            backup = self.previous.with_suffix('.tmp')
+            shutil.copyfile(self.path,backup)
+            with backup.open('r+b') as file: os.fsync(file.fileno())
+            os.replace(backup,self.previous)
+        os.replace(self.candidate,self.path)
+        self._save({**state,'status':'succeeded','activated_at':now()})
+
+    def activate(self, identifier):
+        lease = self._lease()
+        try:
+            state = self.status()['job']
+            if not state or state['status'] != 'review' or state['id'] != identifier or not self.candidate.exists():
+                raise ValueError('Кандидат больше не доступен. Обновите список.')
+            if Predictor(self.candidate).info().get('model_version') != state['model_version']:
+                raise ValueError('Версия кандидата не совпадает с заданием')
+            self._promote(state)
+            return self.status()
         finally: lease.close()
 
     def rollback(self):

@@ -265,6 +265,11 @@ export class ControlService {
     outdoorSafety?: OutdoorSafety,
   ): Promise<ControlCommand[]> {
     const settings = await this.settings(this.config.deviceId)
+    if (this.config.dataSource === 'simulator') {
+      const policy = await this.repository.experimentPolicy?.(this.config.deviceId)
+      if (policy === 'observe') return []
+      if (policy === 'threshold') prediction = null
+    }
     if (!settings.automationEnabled) {
       return []
     }

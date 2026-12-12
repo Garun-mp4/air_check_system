@@ -29,4 +29,3 @@ export function formatTime(timestamp: string | null | undefined): string {
     minute: '2-digit',
   }).format(new Date(timestamp))
 }
-

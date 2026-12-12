@@ -46,14 +46,16 @@ export function CylinderBetween({
   segments?: number
   metalness?: number
 }) {
+  const [x,y,z] = from
+  const [tx,ty,tz] = to
   const { position, rotation, length } = useMemo(() => {
-    const start = new Vector3(...from)
-    const end = new Vector3(...to)
+    const start = new Vector3(x,y,z)
+    const end = new Vector3(tx,ty,tz)
     const direction = end.clone().sub(start)
     const length = direction.length()
     const rotation = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), direction.normalize())
     return { position: start.add(end).multiplyScalar(0.5), rotation, length }
-  }, [from[0], from[1], from[2], to[0], to[1], to[2]])
+  }, [x,y,z,tx,ty,tz])
 
   if (length < 0.001) return null
   return (

@@ -29,7 +29,11 @@ test('real auth, roles, settings, command lifecycle, diagnostics and WebGL', asy
         })
       ).status(),
     ).toBe(401)
-    await page.goto('/login')
+    await page.goto('/#controls')
+    await expect(page.locator('#controls')).toBeVisible()
+    const signIn = page.locator('header .account-menu-login')
+    await expect(signIn).toHaveAttribute('href', '/login?returnTo=%2F%23controls')
+    await signIn.click()
     await page.getByLabel('Электронная почта').fill(owner.email)
     await page.getByLabel('Пароль', { exact: true }).fill('invalid-password')
     await page.getByRole('button', { name: 'Войти', exact: true }).click()
@@ -43,7 +47,23 @@ test('real auth, roles, settings, command lifecycle, diagnostics and WebGL', asy
             ?.role,
       )
       .toBe('owner')
-    console.info('E2E: browser login succeeded')
+    await expect(page).toHaveURL(/\/#controls$/)
+    await expect(page.locator('#controls')).toBeVisible()
+    console.info('E2E: browser login and return to controls succeeded')
+    const lab = '/api/v1/experiments'
+    expect((await anonymous.get(lab)).status()).toBe(401)
+    const begin = () => page.request.post(lab, {headers:{Origin:base},data:{
+      action:'start',name:'Проверка',goal:'Запись',seconds:120,volume:80.64,speed:1,co2:640,
+      scenario:'normal_room',policy:'observe'
+    }})
+    const started = await begin()
+    expect(started.status()).toBe(201)
+    const runId = (await started.json()).id
+    expect((await begin()).status()).toBe(409)
+    await expect.poll(async () => (await (await page.request.get(lab+'?id='+runId)).json()).events.map((e:{kind:string})=>e.kind)).toContain('telemetry')
+    expect((await page.request.post(lab,{headers:{Origin:base},data:{action:'stop',id:runId}})).status()).toBe(200)
+    const reportCsv = await page.request.get(lab+'?id='+runId+'&format=csv')
+    expect(await reportCsv.text()).toContain('Пакет')
     await page.reload()
     await expect
       .poll(
@@ -225,6 +245,9 @@ test('real auth, roles, settings, command lifecycle, diagnostics and WebGL', asy
     ).toBeEnabled()
     await modelPanel.getByLabel('Данные для обучения').selectOption('simulator')
     await modelPanel.getByRole('button', { name: 'Обучить модель' }).click()
+    await expect(modelPanel.getByRole('button',{name:'Активировать кандидата'})).toBeVisible()
+    expect((await (await page.request.get('/api/v1/model')).json()).data.model.model_version).toBe('1.0')
+    await modelPanel.getByRole('button',{name:'Активировать кандидата'}).click()
     await expect
       .poll(
         async () =>
@@ -563,7 +586,16 @@ test('real auth, roles, settings, command lifecycle, diagnostics and WebGL', asy
     await expect(page.locator('.sim-device-chip')).toBeVisible()
     process.kill(Number(process.env.E2E_SIMULATOR_PID), 'SIGTERM')
     process.kill(Number(process.env.E2E_ML_PID), 'SIGTERM')
-    await page.waitForTimeout(1500)
+    await page.setViewportSize({ width: 320, height: 740 })
+    await page.keyboard.press('Escape')
+    const disconnected = page.locator('.stream-alert')
+    await expect(disconnected).toBeVisible()
+    await expect(disconnected).toContainText('Нет обновлений')
+    await expect(page.locator('.sim-stage-state')).toContainText('нет подтверждения')
+    const alertBounds = await disconnected.boundingBox()
+    expect(alertBounds!.x).toBeGreaterThanOrEqual(0)
+    expect(alertBounds!.x + alertBounds!.width).toBeLessThanOrEqual(320)
+    await page.setViewportSize({ width: 1440, height: 900 })
     await db.query(`DELETE FROM device_telemetry_heads WHERE device_id='room-01' AND data_source='simulator'`)
     const failed = await anonymous.post('/api/v1/measurements', {
       headers: { Authorization: 'Bearer ' + process.env.DEVICE_API_TOKEN },

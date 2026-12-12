@@ -626,12 +626,13 @@ function ChartViewportToolbar({
   )
 }
 
+const noThresholds: ChartThreshold[] = []
 export function LineChart({
   data: inputData,
   unit,
   ariaLabel,
   markers,
-  thresholds = [],
+  thresholds = noThresholds,
   rangeKey = 'default',
   viewport: controlledViewport,
   onViewportChange,
@@ -654,10 +655,7 @@ export function LineChart({
   const dataKey = useMemo(() => data.length === 0
     ? 'empty'
     : data.map((point) => point.timestamp + ':' + point.value).join('|'), [data])
-  const thresholdKey = useMemo(
-    () => thresholds.map((threshold) => threshold.value + ':' + threshold.label + ':' + threshold.color).join('|'),
-    [thresholds],
-  )
+  const hasControlledViewport = controlledViewport != null
   const hasData = data.length > 0
   dataRef.current = data
   onViewportChangeRef.current = onViewportChange
@@ -720,9 +718,9 @@ export function LineChart({
     const previousViewport = clampViewport(viewportRef.current, previousDataLength)
     const shouldResetViewport =
       previousRangeKeyRef.current !== rangeKey ||
-      (!hasAppliedDataRef.current && (controlledViewport === null || controlledViewport === undefined))
+      (!hasAppliedDataRef.current && !hasControlledViewport)
     const hasInitialControlledViewport =
-      !hasAppliedDataRef.current && controlledViewport !== null && controlledViewport !== undefined
+      !hasAppliedDataRef.current && hasControlledViewport
     const dataGrew = data.length > previousDataLength
     const wasFullRange = previousDataLength <= 1
       || Math.round(previousViewport.end - previousViewport.start) >= previousDataLength - 1
@@ -753,7 +751,7 @@ export function LineChart({
     previousRangeKeyRef.current = rangeKey
     previousDataLengthRef.current = data.length
     commitViewport(nextViewport)
-  }, [dataKey, data, unit, thresholdKey, rangeKey, markers])
+  }, [dataKey, data, unit, thresholds, hasControlledViewport, rangeKey, markers])
 
   const dispatchViewport = (nextViewport: ChartViewport) => {
     const next = commitViewport(nextViewport)

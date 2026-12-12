@@ -1,78 +1,511 @@
 :root {
-  --color-muted:#586270;
-  --color-success-text:#047857;
-  --color-warning-text:#92400e;
+  --color-muted: #586270;
+  --color-success-text: #047857;
+  --color-warning-text: #92400e;
 }
-.ac-header .brand-name {font-size:18px;font-weight:650;letter-spacing:-.04em}
-.ac-header a,.view-tabs button,.channel-button,.cad-label {transition:background-color .15s ease-out,color .15s ease-out}
-.ac-header a:focus-visible, .view-tabs button:focus-visible,.lab button:focus-visible,.cad-label:focus-visible {
-  outline:2px solid var(--color-brand-accent); outline-offset:2px;
+.ac-header .brand-name {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
 }
-.ac-header .brand-logo {object-fit:contain; width:38px; height:30px}
-.dashboard-shell .current-air-card .badge-success,.settings-status-success,.control-state-badge-on,.ac-header .status-dot-success + span {color:var(--color-success-text)}
-.dashboard-shell .current-air-card .badge-warning,.settings-status-warning {color:var(--color-warning-text)}
-.dashboard-shell .current-air-card .badge-error,.settings-status-error {color:var(--color-error-strong)}
-.current-air-card :is(.current-air-updated,.forecast-status,.forecast-reading-values small,.reading-meta,.action-strip-label,.action-strip-duration) {
-  font-size:var(--caption-size);letter-spacing:normal;line-height:1.45;font-family:var(--font-body);
+.ac-header a,
+.view-tabs button,
+.channel-button,
+.cad-label {
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out;
 }
-.current-air-card .current-air-updated {font-size:13px}
-.current-air-card .forecast-reading-head {flex-wrap:wrap;gap:6px}
-.forecast-explain,.access-note {font-size:14px;color:var(--color-muted);line-height:1.55;margin:.6em 0 0}
-.dashboard-shell .current-air-card .current-air-body {margin-top:20px;align-items:center}
-.current-air-card .data-status {gap:8px 18px;font-size:13px;flex-wrap:wrap}
-.quick-metrics {display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:20px 0;border-block:1px solid var(--color-hairline)}
-.quick-metrics span,.lab-facts dt {display:block;color:var(--color-muted);font-size:13px}
-.quick-metrics strong,.lab-facts dd {display:block;font-weight:600;margin:6px 0 0;color:var(--color-ink);font-size:16px}
-.trend {display:flex;align-items:center;gap:22px;color:var(--color-success-text)}
-.trend svg {height:48px;flex:1;min-width:0}
-.sensor-link,.trend a,.access-note a,.lab a {color:var(--color-ink);text-decoration:underline;text-underline-offset:4px;font-size:14px}
-.dashboard-shell .actuator-action .channel-button {min-height:44px;padding:6px 12px;font-size:14px}
-.dashboard-shell .ventilation-master-control {flex-wrap:wrap;gap:10px}
-.view-tabs,.lab-tabs {
-  display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--color-surface-card);
-  border-radius:var(--rounded-lg);width:fit-content;margin-bottom:20px;
+.ac-header a:focus-visible,
+.view-tabs button:focus-visible,
+.lab button:focus-visible,
+.cad-label:focus-visible {
+  outline: 2px solid var(--color-brand-accent);
+  outline-offset: 2px;
 }
-.view-tabs button,.lab-tabs button {
-  min-height:44px;border:1px solid transparent;background:transparent;font:inherit;font-weight:550;
-  font-size:14px;padding:8px 16px;cursor:pointer;color:var(--color-muted);border-radius:var(--rounded-md);
+.ac-header .brand-logo {
+  object-fit: contain;
+  width: 38px;
+  height: 30px;
 }
-.view-tabs button[aria-pressed=true],.lab-tabs button[aria-pressed=true] {
-  background:white;color:var(--color-ink);border-color:var(--color-hairline);box-shadow:var(--shadow-soft)
+.dashboard-shell .current-air-card .badge-success,
+.settings-status-success,
+.control-state-badge-on,
+.ac-header .status-dot-success + span {
+  color: var(--color-success-text);
 }
-.settings-page-content .settings-tabs {display:flex;flex-wrap:wrap;gap:4px}
-.settings-page-content .settings-tab {flex:1 1 auto;padding:10px;font-size:14px;min-height:44px}
-.lab-facts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:16px;padding-block:12px}
-.lab-facts>div {border-top:1px solid var(--color-hairline);padding-block:12px}
-.dashboard-shell .dashboard-history .long-history,.settings-page-content .extension-panel {
-  background:white;padding:clamp(16px,2.4vw,32px);border:1px solid var(--color-hairline);border-radius:var(--rounded-lg);
+.dashboard-shell .current-air-card .badge-warning,
+.settings-status-warning {
+  color: var(--color-warning-text);
 }
-.long-history select,.lab :is(select,input),.extension-panel select {
-  display:block;width:100%;margin-top:6px;font:inherit;font-size:15px;min-height:44px;padding:8px;
-  color:var(--color-ink);border:1px solid var(--color-hairline);background:white;border-radius:var(--rounded-md)
+.dashboard-shell .current-air-card .badge-error,
+.settings-status-error {
+  color: var(--color-error-strong);
 }
-.long-history p,.extension-panel p {font-size:14px;line-height:1.6;color:var(--color-body)}
-.stream-alert,.cad-label {padding:8px 12px;background:white;border-radius:var(--rounded-md);box-shadow:var(--shadow-soft);font:600 13px var(--font-body)}
-.stream-alert {color:var(--color-error-strong);border:1px solid currentColor}
-.cad-label {border:1px solid var(--color-hairline);cursor:pointer;white-space:nowrap;min-height:44px}
-.sim-stage-state .sim-live-indicator.is-unknown {background:var(--color-muted)}
-@media(hover:hover) {
-  .view-tabs button:hover,.lab-tabs button:hover,.cad-label:hover {background:var(--color-surface-soft);color:var(--color-ink)}
+.current-air-card
+  :is(
+    .current-air-updated,
+    .forecast-status,
+    .forecast-reading-values small,
+    .reading-meta,
+    .action-strip-label,
+    .action-strip-duration
+  ) {
+  font-size: var(--caption-size);
+  letter-spacing: normal;
+  line-height: 1.45;
+  font-family: var(--font-body);
 }
-@media(max-width:800px){
- .quick-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
- .dashboard-shell .current-air-card {gap:16px;padding:16px}
- .dashboard-shell .current-air-card .current-air-body {margin-top:0;gap:14px}
- .dashboard-shell .current-air-card .current-air-header {gap:10px}
- .dashboard-shell .current-air-card .current-air-status-row {gap:6px}
- .view-tabs {width:100%;display:grid;grid-template-columns:1fr 1fr}
- .view-tabs button {padding:5px;font-size:13px}
- .settings-page-content .settings-tabs {display:grid;grid-template-columns:1fr 1fr}
- .settings-page-content .settings-tab {font-size:13px;white-space:normal;padding:6px}
- .dashboard-shell .actuator-row {flex-wrap:wrap;grid-template-columns:auto minmax(0,1fr)}
- .dashboard-shell .actuator-row .actuator-action {grid-column:1/-1;width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
- .dashboard-shell .ventilation-master-control {display:flex;align-items:stretch;flex-direction:column}
- .dashboard-shell .ventilation-master-copy {order:-1}
+.current-air-card .current-air-updated {
+  font-size: 13px;
 }
-@media(prefers-reduced-motion:reduce){
- .ac-header a,.view-tabs button,.channel-button,.cad-label {transition:none}
+.current-air-card .forecast-reading-head {
+  flex-wrap: wrap;
+  gap: 6px;
 }
+.forecast-explain,
+.access-note {
+  font-size: 14px;
+  color: var(--color-muted);
+  line-height: 1.55;
+  margin: 0.6em 0 0;
+}
+.dashboard-shell .current-air-card .current-air-body {
+  margin-top: 20px;
+  align-items: center;
+}
+.current-air-card .data-status {
+  gap: 8px 18px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.quick-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 20px 0;
+  border-block: 1px solid var(--color-hairline);
+}
+.quick-metrics span,
+.lab-facts dt {
+  display: block;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.quick-metrics strong,
+.lab-facts dd {
+  display: block;
+  font-weight: 600;
+  margin: 6px 0 0;
+  color: var(--color-ink);
+  font-size: 16px;
+}
+.trend {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  color: var(--color-success-text);
+}
+.trend svg {
+  height: 48px;
+  flex: 1;
+  min-width: 0;
+}
+.sensor-link,
+.trend a,
+.access-note a,
+.lab a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 14px;
+}
+.dashboard-shell .actuator-action .channel-button {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.dashboard-shell .ventilation-master-control {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.view-tabs,
+.lab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--color-surface-card);
+  border-radius: var(--rounded-lg);
+  width: fit-content;
+  margin-bottom: 20px;
+}
+.view-tabs button,
+.lab-tabs button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  background: transparent;
+  font: inherit;
+  font-weight: 550;
+  font-size: 14px;
+  padding: 8px 16px;
+  cursor: pointer;
+  color: var(--color-muted);
+  border-radius: var(--rounded-md);
+}
+.view-tabs button[aria-pressed='true'],
+.lab-tabs button[aria-pressed='true'] {
+  background: white;
+  color: var(--color-ink);
+  border-color: var(--color-hairline);
+  box-shadow: var(--shadow-soft);
+}
+.settings-page-content .settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.settings-page-content .settings-tab {
+  flex: 1 1 auto;
+  padding: 10px;
+  font-size: 14px;
+  min-height: 44px;
+}
+.lab-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 16px;
+  padding-block: 12px;
+}
+.lab-facts > div {
+  border-top: 1px solid var(--color-hairline);
+  padding-block: 12px;
+}
+.dashboard-shell .dashboard-history .long-history,
+.settings-page-content .extension-panel {
+  background: white;
+  padding: clamp(16px, 2.4vw, 32px);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-lg);
+}
+.long-history select,
+.lab :is(select, input),
+.extension-panel select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font: inherit;
+  font-size: 15px;
+  min-height: 44px;
+  padding: 8px;
+  color: var(--color-ink);
+  border: 1px solid var(--color-hairline);
+  background: white;
+  border-radius: var(--rounded-md);
+}
+.long-history p,
+.extension-panel p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-body);
+}
+.stream-alert,
+.cad-label {
+  padding: 8px 12px;
+  background: white;
+  border-radius: var(--rounded-md);
+  box-shadow: var(--shadow-soft);
+  font: 600 13px var(--font-body);
+}
+.stream-alert {
+  color: var(--color-error-strong);
+  border: 1px solid currentColor;
+}
+.cad-label {
+  border: 1px solid var(--color-hairline);
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.sim-stage-state .sim-live-indicator.is-unknown {
+  background: var(--color-muted);
+}
+@media (hover: hover) {
+  .view-tabs button:hover,
+  .lab-tabs button:hover,
+  .cad-label:hover {
+    background: var(--color-surface-soft);
+    color: var(--color-ink);
+  }
+}
+@media (max-width: 800px) {
+  .quick-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-shell .current-air-card {
+    gap: 16px;
+    padding: 16px;
+  }
+  .dashboard-shell .current-air-card .current-air-body {
+    margin-top: 0;
+    gap: 14px;
+  }
+  .dashboard-shell .current-air-card .current-air-header {
+    gap: 10px;
+  }
+  .dashboard-shell .current-air-card .current-air-status-row {
+    gap: 6px;
+  }
+  .view-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .view-tabs button {
+    padding: 5px;
+    font-size: 13px;
+  }
+  .settings-page-content .settings-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .settings-page-content .settings-tab {
+    font-size: 13px;
+    white-space: normal;
+    padding: 6px;
+  }
+  .dashboard-shell .actuator-row {
+    flex-wrap: wrap;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .dashboard-shell .actuator-row .actuator-action {
+    grid-column: 1/-1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .dashboard-shell .ventilation-master-control {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .dashboard-shell .ventilation-master-copy {
+    order: -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-header a,
+  .view-tabs button,
+  .channel-button,
+  .cad-label {
+    transition: none;
+  }
+}
+
+.lab {
+  max-width: 1180px;
+  padding: 32px 24px 96px;
+  margin: auto;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.lab h1 {
+  font: 600 clamp(28px, 4vw, 40px)/1.15 var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 28px 0 12px;
+}
+.lab h2 {
+  font: 600 22px/1.3 var(--font-display);
+  letter-spacing: -0.02em;
+  margin: 30px 0 14px;
+}
+.lab h3 {
+  margin: 24px 0 12px;
+}
+.lab p,
+.lab li {
+  color: var(--color-body);
+  font-size: 14px;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.lab form,
+.lab-report,
+.lab-running,
+.quality-group {
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-lg);
+  padding: clamp(16px, 2.4vw, 32px);
+  margin: 24px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lab form h2,
+.lab-running h2 {
+  margin-top: 0;
+}
+.lab label,
+.lab summary,
+.quality-group summary {
+  font-size: 14px;
+  font-weight: 550;
+  display: block;
+}
+.lab textarea {
+  width: 100%;
+  min-height: 80px;
+  margin-top: 8px;
+  display: block;
+  font: 400 15px/1.5 var(--font-body);
+  border: 1px solid var(--color-hairline);
+  padding: 12px;
+  border-radius: var(--rounded-md);
+  resize: vertical;
+}
+.lab-fields,
+.reports {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 18px;
+  margin-block: 18px;
+}
+.lab .run-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-hairline);
+  cursor: pointer;
+}
+.lab .run-choice input {
+  width: 20px;
+  min-height: 20px;
+  margin: 0;
+  accent-color: var(--color-ink);
+}
+.run-choice span {
+  margin-left: auto;
+  color: var(--color-muted);
+}
+.lab .button-primary,
+.lab .button-secondary {
+  margin: 16px 10px 0 0;
+  min-height: 44px;
+}
+.lab [role='alert'] {
+  color: var(--color-error-strong);
+}
+.lab pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  max-height: 460px;
+  overflow: auto;
+}
+.timeline li {
+  display: grid;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-hairline);
+}
+.timeline time {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.lab-chart {
+  min-height: 260px;
+}
+@media print {
+  .no-print,
+  .ac-header,
+  .lab-chart button {
+    display: none !important;
+  }
+  .lab {
+    padding: 0;
+  }
+  .lab-report,
+  .timeline {
+    max-height: none;
+    overflow: visible;
+  }
+  .reports {
+    display: block;
+  }
+  .timeline li,
+  .lab-facts,
+  .lab-chart {
+    break-inside: avoid;
+  }
+}
+
+.dashboard-shell .current-air-state-success,
+.settings-page-content .settings-status-success {
+  color: var(--color-success-text);
+}
+.dashboard-shell .current-air-state-warning {
+  color: var(--color-warning-text);
+}
+.dashboard-shell .current-air-state-error {
+  color: var(--color-error-strong);
+}
+.ac-header .account-menu summary,
+.ac-header .account-menu-login {
+  min-width: 44px;
+  min-height: 44px;
+}
+.sensor-health {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
+  gap: 18px;
+  margin-block: 24px;
+}
+.sensor-health > div {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  border-top: 1px solid var(--color-hairline);
+  padding-top: 14px;
+}
+.sensor-health > div span:last-child {
+  color: var(--color-muted);
+}
+@media (max-width: 767px) {
+  .dashboard-shell .app-topbar-inner {
+    justify-content: space-between;
+  }
+  .dashboard-shell .account-menu-dashboard {
+    margin-left: auto;
+  }
+  .dashboard-shell .current-air-tools {
+    gap: 8px;
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dashboard-shell .current-air-tools .current-air-refresh {
+    width: auto;
+    min-height: 44px;
+  }
+  .dashboard-shell .current-air-card .current-air-body {
+    margin-top: 12px;
+  }
+  .dashboard-shell .current-air-card .reading-label {
+    font-size: 14px;
+  }
+}
+
+.lab-summary {table-layout:fixed;width:100%;border-collapse:collapse;font-size:clamp(13px,1vw,15px)}
+.lab-summary th,.lab-summary td {overflow-wrap:anywhere;padding:10px 4px;border-bottom:1px solid var(--color-hairline);text-align:left}
+.lab-summary th:first-child {width:40%}
+.lab-summary td {font-variant-numeric:tabular-nums}

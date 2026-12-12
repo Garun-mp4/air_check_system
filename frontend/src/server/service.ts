@@ -84,9 +84,12 @@ export class AirQualityService {
     const settings = await this.nodeSettings()
     const controls = await this.repository.getControlState(this.config.deviceId)
     const reportFresh = controls.lastReportedAt && Date.now()-controls.lastReportedAt.getTime()<=this.config.deviceHeartbeatTimeoutMs && Date.now()-controls.lastReportedAt.getTime()>=-5000 && input.timestamp.getTime()-controls.lastReportedAt.getTime()>=-5000 && input.timestamp.getTime()-controls.lastReportedAt.getTime()<=this.config.deviceHeartbeatTimeoutMs
+    const exhaustKnown = controls.knownTargets?.includes('exhaust') ?? true
+    const intakeKnown = controls.knownTargets?.includes('intake') ?? true
+    const fanRunning = (exhaustKnown && controls.reported.exhaustOn) || (intakeKnown && controls.reported.intakeOn)
     const measurement = await this.repository.createMeasurement({...input,
       co2Limit:settings.co2CriticalThreshold,pm25Limit:settings.pm25ElevatedLimit,
-      ventilationOn:reportFresh ? controls.reported.intakeOn||controls.reported.exhaustOn : null,
+      ventilationOn: reportFresh && (fanRunning || (exhaustKnown && intakeKnown)) ? fanRunning : null,
     })
     if (measurement.historicalOnly) {
       const reason = 'Архивное измерение сохранено для истории и обучения; текущий прогноз не рассчитывается'

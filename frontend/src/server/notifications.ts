@@ -7,7 +7,6 @@ import { liveMeasurement } from '../lib/telemetry-view'
 import type { TelemetryFrame } from '../lib/telemetry'
 import { activeCommandEpochSql } from './repository'
 import {
-  emptyCondition,
   stepCondition,
   type ConditionState,
 } from './notification-policy'

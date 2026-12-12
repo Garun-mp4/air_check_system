@@ -16,7 +16,7 @@ export type CameraView = 'overview' | 'exterior' | 'plan'
 export type CameraCommand = { id: number; focus: Point | null; view?: CameraView }
 
 function roomView(view: CameraView, aspect: number) {
-  const scale = Math.max(0.98, Math.min(3, 1.16 / aspect))
+  const scale = Math.max(0.87, Math.min(3, 1.16 / aspect))
   const target = new Vector3(0, view === 'plan' ? 0 : 1.34, .18)
   const offset = view === 'plan' ? new Vector3(0, 11.6, -1.65)
     : view === 'exterior' ? new Vector3(-3.7, 3.4, 9.2)
@@ -78,7 +78,8 @@ export default function CameraRig({
   }, [])
 
   useEffect(() => {
-    const { position, target } = roomView('overview', aspect)
+    const { position, target } = roomView('overview', size.width / Math.max(1, size.height))
+    if (ready.current) return
     camera.position.copy(position)
     if (camera instanceof PerspectiveCamera) camera.fov = cameraSettings.field_of_view_degrees
     camera.near = cameraSettings.near_plane_m
@@ -88,7 +89,7 @@ export default function CameraRig({
     controls.current?.update()
     transition.current.cancel()
     ready.current = true
-  }, [camera, cameraSettings.far_plane_m, cameraSettings.field_of_view_degrees, cameraSettings.near_plane_m])
+  }, [size.width, size.height, camera, cameraSettings.far_plane_m, cameraSettings.field_of_view_degrees, cameraSettings.near_plane_m])
 
   useEffect(() => {
     if (!ready.current || !controls.current) return

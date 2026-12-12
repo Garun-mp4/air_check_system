@@ -98,7 +98,7 @@ def create_web_service(coordinator: SimulationCoordinator | None = None) -> Fast
         if not isinstance(body, dict) or not isinstance(body.get("action"), str):
             raise HTTPException(status_code=400, detail="action is required")
         action_name = body["action"]
-        if action_name not in {"scenario", "demo_start", "demo_stop", "pause", "speed", "debug_set"}:
+        if action_name not in {"experiment_start", "experiment_stop", "scenario", "demo_start", "demo_stop", "pause", "speed", "debug_set"}:
             raise HTTPException(status_code=400, detail="Unsupported simulator action")
         payload = body.get("payload", {})
         if not isinstance(payload, dict):
