@@ -4,6 +4,43 @@ import { Pool } from 'pg'
 import { randomUUID } from 'node:crypto'
 import { exerciseSceneFullscreen } from './fullscreen'
 
+test('retire legacy AirCheck cache before repeated header navigation', async ({ page }) => {
+  const worker = await page.request.get('/sw.js')
+  expect(worker.ok()).toBe(true)
+  expect(worker.headers()['cache-control']).toContain('no-store')
+  await page.goto('/')
+  const bundle = '/_next/static/chunks/app/simulator/page-f7c2af17affc30a3.js'
+  await page.evaluate(async path => {
+    const cache = await caches.open('legacy-test')
+    const html = (title: string) => new Response(
+      `<title>${title}</title><script src="${path}"></script>`,
+      { headers: { 'Content-Type': 'text/html', Vary: 'Accept-Encoding' } },
+    )
+    await cache.put('/', html('AirCheck'))
+    await cache.put('/simulator', html('AirCheck'))
+    await cache.put('/simulator?device=example', html('AirCheck'))
+    await cache.put(path, new Response('old stand'))
+    await cache.put('/?other', html('Unrelated app'))
+    await cache.put('/unrelated', new Response('keep'))
+    // Only this isolated browser context registers the retirement script.
+    await navigator.serviceWorker.register('/sw.js')
+  }, bundle)
+  await expect.poll(() => page.evaluate(async () => ({
+    registered: Boolean(await navigator.serviceWorker.getRegistration('/')),
+    remaining: (await (await caches.open('legacy-test')).keys()).map(r => new URL(r.url).pathname + new URL(r.url).search),
+  }))).toEqual({ registered: false, remaining: ['/?other', '/unrelated'] })
+
+  for (let visit = 0; visit < 2; visit++) {
+    await page.getByRole('navigation', { name: 'Навигация панели управления' })
+      .getByRole('link', { name: '3D-стенд', exact: true }).click()
+    await expect(page.getByRole('group', { name: 'Показатели воздуха' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Панель AirCheck' })).toHaveCount(0)
+    await page.getByRole('link', { name: 'Панель', exact: true }).click()
+  }
+  await expect(page.locator('[data-navigation-item="simulator"]:visible')).toBeVisible()
+  expect(await page.evaluate(() => navigator.serviceWorker.controller === null)).toBe(true)
+})
+
 test('stand entry, responsive readings and restored tab after an update', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
