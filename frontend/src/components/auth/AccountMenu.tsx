@@ -13,7 +13,7 @@ function currentReturnPath(): string {
   return `${window.location.pathname}${window.location.search}${window.location.hash}`
 }
 
-export default function AccountMenu({ variant = 'dashboard' }: { variant?: 'dashboard' | 'simulator' | 'utility' }) {
+export default function AccountMenu({ variant = 'dashboard', dashboardView }: { dashboardView?: string; variant?: 'dashboard' | 'simulator' | 'utility' }) {
   const { access, status, refresh, signOut } = useAccessSession()
   const pathname = usePathname()
   const router = useRouter()
@@ -57,7 +57,7 @@ export default function AccountMenu({ variant = 'dashboard' }: { variant?: 'dash
     if (pathname === '/login') {
       return <a className={`account-menu-login account-menu-${variant}`} href="/account">Личный кабинет</a>
     }
-    return <a className={`account-menu-login account-menu-${variant}`} href={getLoginHref(returnTo)}>Войти</a>
+    return <a className={`account-menu-login account-menu-${variant}`} href={getLoginHref(dashboardView ? '/#' + dashboardView : returnTo)}>Войти</a>
   }
 
   const displayName = access.name?.trim() || access.email || 'Пользователь AirCheck'

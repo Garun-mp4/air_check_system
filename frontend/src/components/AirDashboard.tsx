@@ -1,4 +1,5 @@
 'use client'
+import { ventilationState } from '../lib/ventilation'
 import ModelPanel from './ModelPanel'
 import LongHistoryPanel from './LongHistoryPanel'
 import NotificationPanel from './NotificationPanel'
@@ -716,6 +717,7 @@ function ActuatorRow({
   description,
   active,
   desiredActive,
+  onToggle,
   pending,
 }: {
   target: 'exhaust' | 'intake'
@@ -723,6 +725,7 @@ function ActuatorRow({
   label: string
   description: string
   active: boolean | null
+  onToggle?: () => void
   desiredActive: boolean
   pending: boolean
 }) {
@@ -744,6 +747,7 @@ function ActuatorRow({
         >
           {active === null ? 'Нет подтверждения' : controlStateLabel(target, active)}
         </span>
+        {onToggle && active !== null && <button className="button-secondary channel-button" type="button" disabled={pending} onClick={onToggle} aria-label={controlActionLabel(target, active ? 'off' : 'on')}>{active ? 'Выключить' : 'Включить'}</button>}
         {pending ? <small className="actuator-pending-label">ожидание подтверждения</small> : null}
       </div>
     </div>
@@ -2303,8 +2307,13 @@ export default function AirDashboard() {
   const windowDesiredOpen = controls?.desired.window_open ?? currentWindowOpen === true
   const controlsTone = controlTone(controls)
   const controlsPending = controls?.pending_commands ?? 0
-  const ventilationActive =
-    controls?.reported.exhaust_on === true && controls?.reported.intake_on === true
+  function confirmed(target: 'intake' | 'exhaust') {
+    if (controlError || controls?.connection.status !== 'online' ||
+        (controls.feedback_known && !controls.feedback_known.includes(target))) return null
+    return target === 'intake' ? controls.reported.intake_on : controls.reported.exhaust_on
+  }
+  const fans = ventilationState(confirmed('exhaust'), confirmed('intake'))
+  const ventilationActive = fans.active
   const ventilationPending =
     controls === null ||
     controls.reported.exhaust_on !== controls.desired.exhaust_on ||
@@ -2320,14 +2329,7 @@ export default function AirDashboard() {
         : ventilationActive
           ? 'Остановить проветривание'
           : 'Запустить проветривание'
-  const ventilationStateLabel =
-    controlError || controls === null || controls.connection.status !== 'online' || controls.feedback_known && (!controls.feedback_known.includes('intake') || !controls.feedback_known.includes('exhaust'))
-      ? 'Состояние неизвестно'
-      : ventilationPending
-        ? 'Ожидается подтверждение'
-        : ventilationActive
-          ? 'Контур работает'
-          : 'Контур остановлен'
+  const ventilationStateLabel = fans.label
   const deviceId = controls?.device_id ?? 'локальный узел'
   const deviceConnectionStatus = controls?.connection.status ?? (measurement ? 'online' : 'offline')
   const deviceConnectionLabel = getConnectionStatusLabel(deviceConnectionStatus)
@@ -2367,7 +2369,7 @@ export default function AirDashboard() {
             activeSection={activeNavigationItem}
             onNavigate={handleSectionNavigation}
           />
-          <AccountMenu variant="dashboard" />
+          <AccountMenu variant="dashboard" dashboardView={activeNavigationItem} />
         </div>
       </header>
 
@@ -2519,7 +2521,7 @@ export default function AirDashboard() {
             <div>
               <span className="eyebrow">Команды</span>
               <h2>Управление проветриванием</h2>
-              <p>Вытяжка и приток запускаются одной командой. Окно работает по автоматическому или ручному сценарию.</p>
+              <p>Управляйте каналами по отдельности или вместе. Окно поддерживает ручной и автоматический режимы.</p>
             </div>
             <span className={'section-context control-context control-context-' + controlsTone}>
               <span className={'status-dot status-dot-' + controlsTone} />
@@ -2537,14 +2539,15 @@ export default function AirDashboard() {
                 </div>
                 <span className="control-card-kicker">два канала</span>
               </div>
-              <p className="control-card-description">Одна команда включает оба канала одновременно: вытяжка удаляет воздух, приток подаёт его через фильтр.</p>
+              <p className="control-card-description">Вытяжка удаляет воздух, приток подаёт его через фильтр.</p>
               <div className="actuator-list">
                 <ActuatorRow
                   target="exhaust"
                   icon="exhaust"
                   label="Вытяжка"
                   description="удаление воздуха из комнаты"
-                  active={controlError || controls?.connection.status !== 'online' || controls?.feedback_known && !controls.feedback_known.includes('exhaust') ? null : controls?.reported.exhaust_on ?? null}
+                  active={confirmed('exhaust')}
+                  onToggle={canOperate && !activeCommand ? () => void executeControl('exhaust', confirmed('exhaust') ? 'off' : 'on') : undefined}
                   desiredActive={controls?.desired.exhaust_on ?? false}
                   pending={controls === null ||
                     controls?.reported.exhaust_on !== controls?.desired.exhaust_on ||
@@ -2556,7 +2559,8 @@ export default function AirDashboard() {
                   icon="intake"
                   label="Приток"
                   description="подача воздуха через фильтр"
-                  active={controlError || controls?.connection.status !== 'online' || controls?.feedback_known && !controls.feedback_known.includes('intake') ? null : controls?.reported.intake_on ?? null}
+                  active={confirmed('intake')}
+                  onToggle={canOperate && !activeCommand ? () => void executeControl('intake', confirmed('intake') ? 'off' : 'on') : undefined}
                   desiredActive={controls?.desired.intake_on ?? false}
                   pending={controls === null ||
                     controls?.reported.intake_on !== controls?.desired.intake_on ||
@@ -2564,21 +2568,23 @@ export default function AirDashboard() {
                     activeCommand === 'intake:off'}
                 />
               </div>
+              {!canOperate && <p className="access-note">Для управления нужны права оператора. {!access?.userId && <a href={getLoginHref('/#controls')}>Войти</a>}</p>}
               <div className="ventilation-master-control">
+                {canOperate && (fans.mixed || !fans.known) && <button type="button" className="button-secondary" disabled={!!activeCommand || !controls} onClick={() => void executeVentilation('off')}>Остановить оба</button>}
                 <div className="ventilation-master-copy">
                   <span className="eyebrow">Общий контур</span>
                   <strong>{ventilationStateLabel}</strong>
-                  <span>Вытяжка и приток получают одну общую команду.</span>
+                  <span>{ventilationPending ? 'Ожидается подтверждение' : 'Команда для обоих каналов'}</span>
                 </div>
                 <button
                   className={'ventilation-master-button ' + (ventilationActive ? 'button-secondary' : 'button-primary')}
                   type="button"
                   onClick={() => void executeVentilation(ventilationAction)}
-                  disabled={ventilationPending || !canOperate}
+                  disabled={ventilationPending || !canOperate || !fans.known || !!activeCommand}
                   aria-pressed={ventilationActive}
                 >
                   <Icon name="air" />
-                  <span>{ventilationButtonLabel}</span>
+                  <span>{fans.mixed ? 'Включить оба' : ventilationButtonLabel}</span>
                 </button>
               </div>
               <div className="control-card-foot">

@@ -28,6 +28,9 @@ export function evaluateRecommendation(
 ): RecommendationDraft {
   const currentCo2 = measurement.indoor.co2
   const predictedCo2 = predictionValue(prediction)
+  const horizon = prediction && typeof prediction === 'object'
+    ? Math.round((prediction.targetTime.getTime() - (prediction.sourceTimestamp ?? measurement.timestamp).getTime()) / 60000)
+    : 15
   const pm25Good = thresholds.pm25Good ?? 15
   const pm25Elevated = thresholds.pm25Elevated ?? 35
   const alertsEnabled = thresholds.alertsEnabled ?? true
@@ -72,7 +75,7 @@ export function evaluateRecommendation(
         message: 'Оставьте окно открытым ещё на несколько минут',
         durationMinutes: 5,
         reason:
-          'Прогноз на 15 минут остаётся выше критического уровня, но проветривание уже идёт.',
+          `Прогноз на ${horizon} минут остаётся выше критического уровня, но проветривание уже идёт.`,
       }
     }
     return {
@@ -80,7 +83,7 @@ export function evaluateRecommendation(
       message: 'Скоро потребуется проветривание',
       durationMinutes: 5,
       reason:
-        'Модель прогнозирует превышение критического порога CO₂ через 15 минут.',
+        `Модель прогнозирует превышение критического порога CO₂ через ${horizon} минут.`,
     }
   }
 
@@ -111,7 +114,7 @@ export function evaluateRecommendation(
       message: 'Показатель CO₂ может выйти из комфортной зоны',
       durationMinutes: 5,
       reason:
-        'Прогноз на 15 минут выше комфортного порога, хотя текущий уровень ещё в норме.',
+        `Прогноз на ${horizon} минут выше комфортного порога, хотя текущий уровень ещё в норме.`,
     }
   }
 
@@ -143,6 +146,6 @@ export function evaluateRecommendation(
     type: 'normal',
     message: 'Показатели в норме, проветривание не требуется',
     durationMinutes: null,
-    reason: 'Текущий и прогнозируемый уровень CO₂ находятся в комфортной зоне.',
+    reason: predictedCo2 === null ? 'Сейчас CO₂ в комфортной зоне. Прогноз недоступен.' : 'Текущий и прогнозируемый уровень CO₂ находятся в комфортной зоне.',
   }
 }

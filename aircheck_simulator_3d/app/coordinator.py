@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import uuid
 import math
 import queue
 import threading
@@ -69,6 +70,7 @@ class SimulationCoordinator:
         self._actions: queue.Queue[tuple[str, dict[str, Any], Future[dict[str, Any]]]] = queue.Queue()
         self._state_lock = threading.RLock()
         self._revision = 0
+        self._run_id = uuid.uuid4().hex
         self._stopping = threading.Event()
         self._thread: threading.Thread | None = None
         self._closed = False
@@ -157,6 +159,7 @@ class SimulationCoordinator:
             result = {
                 "schema_version": 1,
                 "revision": self._revision,
+                "run_id": self._run_id,
                 "device_id": state.controller.device_id,
                 "timestamp": state.simulated_at.isoformat().replace("+00:00", "Z"),
                 "simulation": {

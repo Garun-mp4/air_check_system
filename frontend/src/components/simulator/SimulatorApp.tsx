@@ -17,6 +17,8 @@ import type { CadAnchors, Point } from './scene/CadRoom'
 import type { CameraCommand, CameraView } from './scene/CameraRig'
 import { getLoginHref } from '../../lib/auth-navigation'
 import BrandLogo from '../BrandLogo'
+import { predictionStatusLabels } from '../DataStatus'
+import { ventilationState } from '../../lib/ventilation'
 import AccountMenu from '../auth/AccountMenu'
 import { useAccessSession } from '../auth/AccessSessionProvider'
 import styles from './SimulatorApp.module.css'
@@ -107,7 +109,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export default function SimulatorApp() {
-  const { snapshot: reportedSnapshot, connected, error } = useSimulatorState()
+  const { snapshot: reportedSnapshot, connected, error, diagnostics } = useSimulatorState()
   const snapshot = useMemo<SimulatorSnapshot | null>(() => {
     if (!reportedSnapshot || connected) return reportedSnapshot
     return { ...reportedSnapshot,
@@ -180,7 +182,7 @@ export default function SimulatorApp() {
   }, [realMode])
 
   const sendDeviceCommand = useCallback(async (target: 'window' | 'intake' | 'exhaust', action: 'open' | 'close' | 'on' | 'off') => {
-    if (!isOperator) return
+    if (!isOperator || !connected) return
     setBusy(true)
     setNotice(null)
     try {
@@ -191,7 +193,7 @@ export default function SimulatorApp() {
     } finally {
       setBusy(false)
     }
-  }, [isOperator, snapshot?.device_id])
+  }, [isOperator, connected, snapshot?.device_id])
 
   const pick = useCallback((id: string, point: Point) => {
     setSelectedId(id)
@@ -219,6 +221,19 @@ export default function SimulatorApp() {
     setPanel(null)
   }, [panel])
 
+  useEffect(() => {
+    if (!panel) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        event.preventDefault()
+        event.stopPropagation()
+        closePanel()
+      }
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [panel, closePanel])
+
   const selectedInfo = selectedId ? DEVICE_INFO[selectedId] : null
   const selectedSensor = useMemo(() => {
     if (!selectedId) return undefined
@@ -239,6 +254,8 @@ export default function SimulatorApp() {
   }
 
   const airflow = snapshot.airflow
+  const forecast = connected && (!diagnostics || diagnostics.prediction === 'ready') ? snapshot.backend.forecast : null
+  const availability = !connected ? 'Нет связи' : diagnostics && diagnostics.prediction !== 'ready' ? predictionStatusLabels[diagnostics.prediction] : 'Нет прогноза'
   const windowMoving = snapshot.window.motor_state === 'opening' || snapshot.window.motor_state === 'closing'
 
   return (
@@ -287,13 +304,14 @@ export default function SimulatorApp() {
           </div>
 
           <div className={styles.metrics}>
+            {(!connected || !snapshot.backend.online) && <span className="stream-alert" role="status">{connected ? 'Сервер недоступен' : 'Нет обновлений'} · {new Date(snapshot.timestamp).toLocaleTimeString('ru-RU')}</span>}
             <div className="sim-hud-card sim-hud-co2"><span>CO₂ · Внутри</span><strong>{fmt(snapshot.indoor.co2_ppm)} <small>ppm</small></strong><i className={co2ToneClass(snapshot)} /></div>
             <button className={styles.metricsToggle} type="button" aria-expanded={mobileMetricsExpanded} aria-controls="simulator-air-metrics" onClick={() => setMobileMetricsExpanded(expanded => !expanded)}>{mobileMetricsExpanded ? 'Скрыть показатели' : 'Показатели'}</button>
             <div className={styles.metricsExtra} id="simulator-air-metrics" data-expanded={mobileMetricsExpanded}>
               <div className="sim-hud-card"><span>PM2.5</span><strong>{fmt(snapshot.indoor.pm25_ug_m3, 1)} <small>мкг/м³</small></strong></div>
               <div className="sim-hud-card"><span>Температура</span><strong>{fmt(snapshot.indoor.temperature_c, 1)} <small>°C</small></strong></div>
               <div className="sim-hud-card"><span>Влажность</span><strong>{fmt(snapshot.indoor.humidity_percent)} <small>%</small></strong></div>
-              <div className="sim-hud-card"><span>Прогноз CO₂{snapshot.backend.forecast ? ` · +${snapshot.backend.forecast.horizon_minutes ?? 15} мин` : ''}</span><strong>{snapshot.backend.forecast ? `${fmt(snapshot.backend.forecast.predicted_co2 ?? snapshot.backend.forecast.predicted_co2_15min)} ppm` : 'Ожидание ML'}</strong></div>
+              <div className="sim-hud-card"><span>Прогноз CO₂{forecast ? ' · +' + (forecast.horizon_minutes ?? 15) + ' мин' : ''}</span><strong>{forecast ? fmt(forecast.predicted_co2 ?? forecast.predicted_co2_15min) + ' ppm' : availability}</strong></div>
             </div>
           </div>
 
@@ -315,11 +333,11 @@ export default function SimulatorApp() {
                 <button className="sim-icon-button" type="button" onClick={closePanel} aria-label={panel === 'devices' ? 'Закрыть сведения об устройстве' : 'Закрыть панель'} title="Закрыть панель"><ControlIcon kind="close" /></button>
               </div>
               {panel === 'devices' ? (
-                <DevicePanel snapshot={snapshot} selectedId={selectedId} info={selectedInfo} sensor={selectedSensor} isOperator={isOperator} busy={busy} onCommand={sendDeviceCommand} />
+                <DevicePanel snapshot={snapshot} selectedId={selectedId} info={selectedInfo} sensor={selectedSensor} isOperator={isOperator} busy={busy || !connected} onCommand={sendDeviceCommand} />
               ) : panel === 'controls' ? (
-                <ScenarioPanel snapshot={snapshot} isOperator={isOperator} busy={busy} onAction={callAction} />
+                <ScenarioPanel snapshot={snapshot} isOperator={isOperator} busy={busy || !connected} onAction={callAction} />
               ) : (
-                <ToolsPanel snapshot={snapshot} isOperator={isOperator} busy={busy} onAction={callAction} mode={mode} cutaway={cutaway} onMode={setMode} onCutaway={setCutaway} />
+                <ToolsPanel snapshot={snapshot} isOperator={isOperator} busy={busy || !connected} onAction={callAction} mode={mode} cutaway={cutaway} onMode={setMode} onCutaway={setCutaway} />
               )}
               <div className="simulator-sidebar-bottom">
                 {notice ? <p className="sim-feedback" role="status">{notice}</p> : null}
@@ -332,7 +350,7 @@ export default function SimulatorApp() {
           <div className={styles.bottom}>
             {fullscreen.error ? <p className={styles.fullscreenNotice} role="alert">{fullscreen.error}</p> : null}
             <div className={styles.state}>
-              <div className="sim-stage-state"><span className={windowMoving ? 'sim-live-indicator is-moving' : 'sim-live-indicator'} /><strong>Окно</strong> {snapshot.window.motor_state === 'opening' ? 'открывается' : snapshot.window.motor_state === 'closing' ? 'закрывается' : snapshot.window.motor_state === 'fault' ? 'ошибка' : snapshot.window.motor_state === 'unknown' || snapshot.window.actual_position_percent === null ? 'нет подтверждения' : `${fmt(snapshot.window.actual_position_percent)}%`}<span className="sim-state-divider" /><strong>Приток</strong> {fanStateLabel(snapshot.ventilation.intake)}<span className="sim-state-divider" /><strong>Вытяжка</strong> {fanStateLabel(snapshot.ventilation.exhaust)}</div>
+              <div className="sim-stage-state" aria-label={ventilationState(snapshot.ventilation.exhaust.enabled, snapshot.ventilation.intake.enabled).label}><span className={!connected || ['fault','unknown'].includes(snapshot.window.motor_state) ? 'sim-live-indicator is-unknown' : windowMoving ? 'sim-live-indicator is-moving' : 'sim-live-indicator'} /><strong>Окно</strong> {snapshot.window.motor_state === 'opening' ? 'открывается' : snapshot.window.motor_state === 'closing' ? 'закрывается' : snapshot.window.motor_state === 'fault' ? 'ошибка' : snapshot.window.motor_state === 'unknown' || snapshot.window.actual_position_percent === null ? 'нет подтверждения' : `${fmt(snapshot.window.actual_position_percent)}%`}<span className="sim-state-divider" /><strong>Приток</strong> {fanStateLabel(snapshot.ventilation.intake)}<span className="sim-state-divider" /><strong>Вытяжка</strong> {fanStateLabel(snapshot.ventilation.exhaust)}</div>
               <div className={styles.flowCaption}>{realMode ? 'Расход и энергия не измеряются' : <>Оценка модели · <strong>{fmt(airflow.total_effective_m3_h)} м³/ч</strong> · {fmt(airflow.air_changes_per_hour, 2)} ACH</>}</div>
             </div>
             <div className={styles.toolbar}>
@@ -407,7 +425,7 @@ function DevicePanel({
       </div>
       <div className="sim-sidebar-control-block">
         <div className="sim-control-block-heading"><span>Команды устройствам</span><small>через очередь AirCheck</small></div>
-        {!isOperator ? <div className="sim-readonly-note">Для отправки команд войдите с правами оператора. <a href={getLoginHref('/simulator')}>Войти →</a></div> : selectedId === 'window.assembly' || selectedId === 'window.actuator' ? <div className="sim-command-buttons"><button type="button" className="sim-button sim-button-primary" disabled={busy || windowMoving(snapshot)} onClick={() => void onCommand('window', 'open')}>Открыть окно</button><button type="button" className="sim-button" disabled={busy || windowClosed(snapshot)} onClick={() => void onCommand('window', 'close')}>Закрыть</button></div> : selectedId === 'fan.intake' || selectedId === 'fan.exhaust' ? <div className="sim-command-buttons"><button type="button" className="sim-button sim-button-primary" disabled={busy} onClick={() => void onCommand(selectedId === 'fan.intake' ? 'intake' : 'exhaust', selectedId === 'fan.intake' ? snapshot.ventilation.intake.enabled ? 'off' : 'on' : snapshot.ventilation.exhaust.enabled ? 'off' : 'on')}>{(selectedId === 'fan.intake' ? snapshot.ventilation.intake.enabled : snapshot.ventilation.exhaust.enabled) ? 'Выключить' : 'Включить'}</button></div> : <p className="sim-readonly-note">Выберите окно или вентилятор, чтобы отправить команду. Сцена обновится после подтверждения устройства.</p>}
+        {!isOperator ? <div className="sim-readonly-note">Для отправки команд войдите с правами оператора. <a href={getLoginHref('/simulator')}>Войти →</a></div> : selectedId === 'window.assembly' || selectedId === 'window.actuator' ? <div className="sim-command-buttons"><button type="button" className="sim-button sim-button-primary" disabled={busy || windowMoving(snapshot)} onClick={() => void onCommand('window', 'open')}>Открыть окно</button><button type="button" className="sim-button" disabled={busy || windowClosed(snapshot)} onClick={() => void onCommand('window', 'close')}>Закрыть</button></div> : selectedId === 'fan.intake' || selectedId === 'fan.exhaust' ? <div className="sim-command-buttons"><button type="button" className="sim-button sim-button-primary" disabled={busy || (selectedId === 'fan.intake' ? snapshot.ventilation.intake.enabled : snapshot.ventilation.exhaust.enabled) === null} onClick={() => void onCommand(selectedId === 'fan.intake' ? 'intake' : 'exhaust', selectedId === 'fan.intake' ? snapshot.ventilation.intake.enabled ? 'off' : 'on' : snapshot.ventilation.exhaust.enabled ? 'off' : 'on')}>{(selectedId === 'fan.intake' ? snapshot.ventilation.intake.enabled : snapshot.ventilation.exhaust.enabled) ? 'Выключить' : 'Включить'}</button></div> : <p className="sim-readonly-note">Выберите окно или вентилятор, чтобы отправить команду. Сцена обновится после подтверждения устройства.</p>}
       </div>
     </>
   )

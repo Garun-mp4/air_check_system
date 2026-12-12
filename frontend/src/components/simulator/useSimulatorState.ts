@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { getNodeSettings } from '../../lib/client-api'
+import { getLatestDashboard, getNodeSettings } from '../../lib/client-api'
 
 import type { SimulatorSnapshot } from './types'
 
@@ -36,13 +36,31 @@ export function isSystemSnapshot(value: unknown): value is SimulatorSnapshot {
   return value.sensors.every(sensor => record(sensor) && typeof sensor.id === 'string' && typeof sensor.online === 'boolean' && Array.isArray(sensor.measurements) && record(sensor.readings))
 }
 
+export function createSnapshotGuard() {
+  const retired = new Set<string>()
+  let last: Pick<SimulatorSnapshot, 'revision' | 'mode' | 'run_id'> | undefined
+  return (value: Pick<SimulatorSnapshot, 'revision' | 'mode' | 'run_id'>) => {
+    const key = (v: typeof value) => (v.mode ?? 'simulation') + ':' + (v.run_id ?? '')
+    if (retired.has(key(value))) return false
+    if (last && key(last) === key(value) && value.revision < last.revision) return false
+    if (last && key(last) !== key(value)) retired.add(key(last))
+    last = value
+    return true
+  }
+}
+
 export function useSimulatorState() {
   const [snapshot, setSnapshot] = useState<SimulatorSnapshot | null>(null)
+  const [diagnostics, setDiagnostics] = useState<Awaited<ReturnType<typeof getLatestDashboard>>['diagnostics']>()
   const [connected, setConnected] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
+    let received = 0
+    const accepts = createSnapshotGuard()
+    let watchdog: ReturnType<typeof setTimeout> | undefined
+    let request = 0
     let retryTimer: ReturnType<typeof setTimeout> | undefined
     let latest: SimulatorSnapshot | null = null
     let thresholds: SimulatorSnapshot['settings']
@@ -51,8 +69,16 @@ export function useSimulatorState() {
       if (!isSystemSnapshot(value)) throw new Error('Получен некорректный снимок системы')
       if (!active) return
       const mode = value.mode ?? 'simulation'
-      if (latest && (latest.mode ?? 'simulation') !== mode) lastPosition = undefined
-      if (latest && (latest.mode ?? 'simulation') === mode && value.revision < latest.revision) return
+      if (!accepts(value)) return
+      if (latest && (latest.run_id !== value.run_id || (latest.mode ?? 'simulation') !== mode)) lastPosition = undefined
+      received++
+      clearTimeout(watchdog)
+      watchdog = setTimeout(() => {
+        if (!active) return
+        setConnected(false)
+        setError('Нет свежих обновлений')
+        void loadSnapshot()
+      }, 10000)
       if (value.settings && (!thresholds?.updated_at || !value.settings.updated_at || Date.parse(value.settings.updated_at) >= Date.parse(thresholds.updated_at))) thresholds = value.settings
       if (value.window.actual_position_percent !== null) lastPosition = value.window.actual_position_percent
       latest = { ...value, mode, data_source: mode === 'real' ? 'real' : 'simulator', settings: thresholds, window: { ...value.window, last_known_position_percent: lastPosition } }
@@ -60,13 +86,16 @@ export function useSimulatorState() {
       setSnapshot(latest); setConnected(true); setError(null)
     }
     const loadSnapshot = async () => {
+      const before = received
+      const id = ++request
       try {
         const response = await fetch('/api/simulator/state', { cache: 'no-store' })
         const result = await response.json() as { data?: unknown }
+        if (!active || id !== request || before !== received) return
         if (!response.ok || !result.data) throw new Error('Не удалось получить состояние системы')
         receive(result.data)
       } catch (loadError) {
-        if (active) {
+        if (active && id === request && before === received) {
           setConnected(false)
           setError(loadError instanceof Error ? loadError.message : 'Нет связи с сервером')
           retryTimer = setTimeout(() => {
@@ -84,9 +113,16 @@ export function useSimulatorState() {
       } catch { /* Keep the last confirmed settings while the API reconnects. */ }
     }
     void loadSnapshot()
+    const refreshDiagnostics = async () => {
+      const result = await getLatestDashboard().catch(() => undefined)
+      if (active) setDiagnostics(result?.diagnostics)
+    }
+    void refreshDiagnostics()
+    const qualityTimer = setInterval(() => void refreshDiagnostics(), 15000)
     void loadThresholds()
     const settingsTimer = setInterval(() => void loadThresholds(), 5000)
     const stream = new EventSource('/api/simulator/events')
+    stream.onopen = () => { if (active && received) void loadSnapshot() }
     stream.addEventListener('snapshot', (event) => {
       try {
         receive(JSON.parse((event as MessageEvent<string>).data))
@@ -102,9 +138,11 @@ export function useSimulatorState() {
       active = false
       if (retryTimer) clearTimeout(retryTimer)
       clearInterval(settingsTimer)
+      clearInterval(qualityTimer)
+      clearTimeout(watchdog)
       stream.close()
     }
   }, [])
 
-  return { snapshot, connected, error }
+  return { snapshot, connected, error, diagnostics }
 }

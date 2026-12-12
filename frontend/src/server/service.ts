@@ -182,6 +182,13 @@ export class AirQualityService {
     let freshness: DashboardDiagnostics['measurement'] = age === null ? 'missing' : age < -5000 || age > this.config.deviceHeartbeatTimeoutMs ? 'stale' : 'fresh'
     let prediction = candidate && freshness === 'fresh' && candidate.targetTime > now ? candidate : null
     let recommendation = freshness === 'fresh' ? candidateRecommendation : null
+    if (recommendation && !prediction) {
+      if (recommendation.type === 'normal') {
+        recommendation = { ...recommendation, reason: 'Сейчас CO₂ в комфортной зоне. Прогноз недоступен.' }
+      } else if (recommendation.forecastUsed || recommendation.type === 'forecast_warning' || /прогноз/i.test(recommendation.reason)) {
+        recommendation = null
+      }
+    }
     let status: DashboardDiagnostics['prediction'] = candidate && !prediction ? 'stale' : prediction ? 'ready'
       : measurement?.predictionErrorCode === 'model_unavailable' ? 'model_untrained'
       : measurement?.predictionErrorCode === 'invalid_response' ? 'error'

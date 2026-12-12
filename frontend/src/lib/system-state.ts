@@ -46,6 +46,7 @@ export interface SystemSnapshot {
   warnings?: string[]
   schema_version: number
   revision: number
+  run_id?: string
   device_id: string
   timestamp: string
   simulation: {
