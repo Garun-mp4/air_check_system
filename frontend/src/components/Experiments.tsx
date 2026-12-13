@@ -1,4 +1,5 @@
 'use client'
+import Studies from './Studies'
 import Link from 'next/link'
 
 import React, { useEffect, useState, useCallback } from 'react'
@@ -353,16 +354,13 @@ export default function Experiments() {
                       </select>
                     </label>
                     <label>
-                      Объём помещения
-                      <select
+                      Объём опыта, м³
+                      <input type="number" step="0.01" min={5} max={3000} required
                         value={form.volume}
                         onChange={(e) =>
                           update({ volume: Number(e.target.value) })
                         }
-                      >
-                        <option value={48}>Базовый · 48 м³</option>
-                        <option value={80.64}>CAD R02 · 80,64 м³</option>
-                      </select>
+                      />
                     </label>
                     <label>
                       Скорость симуляции
@@ -449,6 +447,7 @@ export default function Experiments() {
           </>
         )}
       </div>
+      {!!access?.userId && <Studies operator={operator}/>}
       {!!access?.userId && reports.length > 0 && (
         <>
           {reports.length === 2 && <Comparison reports={reports} />}

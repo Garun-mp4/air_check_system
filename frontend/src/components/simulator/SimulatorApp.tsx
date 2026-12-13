@@ -6,6 +6,8 @@ import type { ReactNode } from 'react'
 import { sendControlCommand } from '../../lib/client-api'
 import { getCo2Level } from '../../lib/air-quality'
 import { sensorQualityLabels } from '../../lib/telemetry'
+import { CameraPanel, useStandCamera } from './CameraPanel'
+import { cameraId } from './scene/roomLayout'
 import SceneCanvas from './SceneLoader'
 import StandBootScreen from './StandBootScreen'
 import SimulatorParameter from './SimulatorParameter'
@@ -39,6 +41,7 @@ const CUTAWAY_LABELS: Record<CutawayMode, string> = {
 }
 
 const DEVICE_INFO: Record<string, DeviceDescription> = {
+  [cameraId]: { title: 'XIAO ESP32S3 Sense', category: 'Камера', zone: 'Над окном', interface: 'USB-C · 5 В · Wi-Fi', purpose: 'Локальный подсчёт людей по кадрам OV5640 без распознавания лиц.' },
   'sensor.scd41.indoor': { title: 'Sensirion SCD41', category: 'Датчик воздуха', zone: 'Внутренний узел', interface: 'I²C', purpose: 'Измерение CO₂, температуры и относительной влажности в комнате.' },
   'sensor.sps30.indoor': { title: 'Sensirion SPS30', category: 'Датчик частиц', zone: 'Внутренний узел', interface: 'UART', purpose: 'Измерение массовой концентрации частиц PM1.0–PM10 в комнате.' },
   'sensor.sht45.outdoor': { title: 'Sensirion SHT45', category: 'Датчик воздуха', zone: 'Наружный узел', interface: 'I²C', purpose: 'Измерение наружной температуры и относительной влажности в погодозащитном экране.' },
@@ -118,6 +121,8 @@ export default function SimulatorApp() {
     }
   }, [reportedSnapshot, connected])
   const realMode = snapshot?.mode === 'real'
+  const camera = useStandCamera(snapshot?.device_id)
+  const {size} = camera
   const { access, status: accessStatus } = useAccessSession()
   const [mode, setMode] = useState<VisualizationMode>('normal')
   const [cutaway, setCutaway] = useState<CutawayMode>('hidden')
@@ -200,6 +205,14 @@ export default function SimulatorApp() {
     setPanel('devices')
     setCameraCommand((previous) => ({ id: previous.id + 1, focus: point }))
   }, [])
+
+  useEffect(() => {
+    const point = selectedId && anchors.get(selectedId)
+    if (point && point !== selectedPoint) {
+      setSelectedPoint(point)
+      setCameraCommand(previous=>({...previous,id:previous.id+1,focus:point}))
+    }
+  },[selectedId,anchors,selectedPoint])
 
   const [hidden, setHidden] = useState(false)
   useEffect(() => {
@@ -290,7 +303,8 @@ export default function SimulatorApp() {
       <main className={`simulator-page ${styles.viewer}`} aria-hidden={bootStage ? true : undefined} inert={bootStage ? true : undefined}>
         <section id="simulator-workspace" ref={workspaceRef} className={'simulator-workspace' + (fullscreen.expanded ? ' is-expanded' : '')} role={fullscreen.expanded ? 'dialog' : undefined} aria-modal={fullscreen.expanded ? true : undefined} aria-label="Рабочая область 3D-стенда">
           <div className={styles.stage}>
-            <SceneCanvas hidden={hidden} key={sceneAttempt} snapshot={snapshot} mode={mode} cutaway={cutaway} selectedId={selectedId} cameraCommand={cameraCommand} touchCameraMode={touchCameraMode} touchDevice={coarsePointer} onSelect={pick} onAnchors={setAnchors} onClearSelection={() => {
+            <SceneCanvas size={size} angle={camera.angle} capture={camera.capture} layout={camera.layout}
+              cameraCount={camera.current?.cameraPeople??null} online={camera.online} hidden={hidden} key={sceneAttempt} snapshot={snapshot} mode={mode} cutaway={cutaway} selectedId={selectedId} cameraCommand={cameraCommand} touchCameraMode={touchCameraMode} touchDevice={coarsePointer} onSelect={pick} onAnchors={setAnchors} onClearSelection={() => {
               setSelectedId(null)
               setSelectedPoint(null)
               if (panel === 'devices') setPanel(null)
@@ -377,17 +391,21 @@ export default function SimulatorApp() {
                 <button className="sim-icon-button" type="button" onClick={closePanel} aria-label={panel === 'devices' ? 'Закрыть сведения об устройстве' : 'Закрыть панель'} title="Закрыть панель"><ControlIcon kind="close" /></button>
               </div>
               {panel === 'devices' ? (
-                <DevicePanel snapshot={snapshot} selectedId={selectedId} info={selectedInfo} sensor={selectedSensor} isOperator={isOperator} busy={busy || !connected} onCommand={sendDeviceCommand} />
+                <DevicePanel camera={camera} onPeople={value=>void callAction('debug_set',{key:'occupancy',value})} snapshot={snapshot} selectedId={selectedId} info={selectedInfo} sensor={selectedSensor} isOperator={isOperator} busy={busy || !connected} onCommand={sendDeviceCommand} />
               ) : panel === 'controls' ? (
                 <ScenarioPanel snapshot={snapshot} isOperator={isOperator} busy={busy || !connected} onAction={callAction} />
               ) : (
                 <ToolsPanel snapshot={snapshot} isOperator={isOperator} busy={busy || !connected} onAction={callAction} mode={mode} cutaway={cutaway} onMode={setMode} onCutaway={setCutaway} />
               )}
               <div className="simulator-sidebar-bottom">
-                {!realMode && <p className="sim-muted">Расчёт {fmt(snapshot.simulation.room_volume_m3,2)} м³ · CAD R02 80,64 м³{snapshot.simulation.experiment_id ? ' · идёт запись' : ''}</p>}
+                {selectedId!==cameraId && anchors.has(cameraId) &&
+                  <button type="button" className="sim-button" onClick={()=>pick(cameraId,anchors.get(cameraId)!)}>Камера и подсчёт людей</button>}
+                <p className="sim-muted">{camera.room?.profile.name ?? 'Эталон CAD R02'} · {fmt(size.length,2)} × {fmt(size.width,2)} × {fmt(size.height,2)} м
+                  {!realMode && <> · расчёт {fmt(snapshot.simulation.room_volume_m3,2)} м³{snapshot.simulation.experiment_id ? ' · идёт запись' : ''}</>}
+                </p>
                 <details className="sim-muted"><summary>Паспорт стенда</summary>
-                  <p>Один контроллер ESP32. Объём по геометрии R02 — 80,64 м³. Физический объём требует замера.</p>
-                  {!realMode && <p>Начальный расчёт — 48 м³. Для сравнения выберите объём и скорость в экспериментах. Расход и кратность воздухообмена вычисляет модель.</p>}
+                  <p>Контроллер ESP32 и отдельный узел камеры. Геометрический объём {fmt(size.length*size.width*size.height,2)} м³. Исходный R02 — 80,64 м³.</p>
+                  {!realMode && <p>Для помещений сложной формы расчётный объём задаётся отдельно. Расход и кратность воздухообмена вычисляет модель.</p>}
                 </details>
                 <a className="sensor-link" href="/experiments">Эксперименты и протоколы →</a>
                 {notice ? <p className="sim-feedback" role="status">{notice}</p> : null}
@@ -450,6 +468,8 @@ function DeviceChanges({state,at}:{state?:string;at:string}) {
 }
 
 function DevicePanel({
+  camera,
+  onPeople,
   snapshot,
   selectedId,
   info,
@@ -460,6 +480,8 @@ function DevicePanel({
 }: {
   snapshot: SimulatorSnapshot
   selectedId: string | null
+  camera: ReturnType<typeof useStandCamera>
+  onPeople:(value:number)=>void
   info: DeviceDescription | null
   sensor: SimulatorSnapshot['sensors'][number] | undefined
   isOperator: boolean
@@ -481,7 +503,7 @@ function DevicePanel({
     <>
       <div className="sim-sidebar-primary">
         <PanelHeading eyebrow="Узел стенда" title={info?.title ?? 'Выберите устройство'} description={info?.purpose ?? 'Нажмите на оборудование в 3D-сцене, чтобы открыть назначение и текущие показания.'}>
-          {selectedId ? <span className="sim-device-chip"><i className={sensor?.online === false ? 'is-offline' : ''} />{info?.category ?? 'Оборудование'} · {selectedId}</span> : null}
+          {selectedId ? <span className="sim-device-chip"><i className={sensor?.online === false || (selectedId===cameraId && !camera.online) ? 'is-offline' : ''} />{info?.category ?? 'Оборудование'} · {selectedId}</span> : null}
         </PanelHeading>
         {info ? <dl className="sim-device-meta"><div><dt>Размещение</dt><dd>{info.zone}</dd></div><div><dt>Интерфейс</dt><dd>{info.interface}</dd></div><div><dt>Доступ</dt><dd>{isOperator ? 'Управление доступно' : 'Только просмотр'}</dd></div></dl> : null}
         {sensor ? (
@@ -496,10 +518,11 @@ function DevicePanel({
           selectedId==='device.esp32' ? stateRows[0]?.[1] : undefined}/>}
         {info && stateRows.length ? <div className="sim-reading-group"><div className="sim-reading-group-title"><span>Состояние узла</span><span className="sim-live-label">СОСТОЯНИЕ</span></div>{stateRows.map(([label, value]) => <div className="sim-reading-row" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div> : null}
       </div>
+      {selectedId===cameraId ? <CameraPanel camera={camera} snapshot={snapshot} canTest={isOperator} busy={busy} onPeople={onPeople}/> :
       <div className="sim-sidebar-control-block">
         <div className="sim-control-block-heading"><span>Команды устройствам</span><small>через очередь AirCheck</small></div>
         {!isOperator ? <div className="sim-readonly-note">Для отправки команд войдите с правами оператора. <a href={getLoginHref('/simulator')}>Войти →</a></div> : selectedId === 'window.assembly' || selectedId === 'window.actuator' ? <div className="sim-command-buttons"><button type="button" className="sim-button sim-button-primary" disabled={busy || windowMoving(snapshot)} onClick={() => void onCommand('window', 'open')}>Открыть окно</button><button type="button" className="sim-button" disabled={busy || windowClosed(snapshot)} onClick={() => void onCommand('window', 'close')}>Закрыть</button></div> : selectedId === 'fan.intake' || selectedId === 'fan.exhaust' ? <div className="sim-command-buttons"><button type="button" className="sim-button sim-button-primary" disabled={busy || (selectedId === 'fan.intake' ? snapshot.ventilation.intake.enabled : snapshot.ventilation.exhaust.enabled) === null} onClick={() => void onCommand(selectedId === 'fan.intake' ? 'intake' : 'exhaust', selectedId === 'fan.intake' ? snapshot.ventilation.intake.enabled ? 'off' : 'on' : snapshot.ventilation.exhaust.enabled ? 'off' : 'on')}>{(selectedId === 'fan.intake' ? snapshot.ventilation.intake.enabled : snapshot.ventilation.exhaust.enabled) ? 'Выключить' : 'Включить'}</button></div> : <p className="sim-readonly-note">Выберите окно или вентилятор, чтобы отправить команду. Сцена обновится после подтверждения устройства.</p>}
-      </div>
+      </div>}
     </>
   )
 }

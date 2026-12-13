@@ -1,3 +1,4 @@
+import {roomForecast} from '../lib/room'
 import { assessOutdoor, defaultOutdoorPolicy, validateOutdoorPolicy } from './outdoor-policy'
 import { IngestConflictError, measurementContentHash, measurementIdentity } from './ingest-identity'
 import { assessSensor } from '../lib/telemetry'
@@ -138,6 +139,21 @@ export class AirQualityService {
       }
     }
 
+    // A cold start or absent model must not masquerade as an ML prediction.
+    // Use only current, complete, time-aligned telemetry for this independent estimate.
+    if (!prediction && measurement.room && measurement.outdoorSampledAt) {
+      const age = measurement.timestamp.getTime() - measurement.outdoorSampledAt.getTime()
+      const horizonMinutes = this.config.mlForecastHorizonMinutes ?? 15
+      const estimate = roomForecast(measurement, horizonMinutes)
+      if (age >= -5000 && age <= 15000 && estimate !== null && estimate >= 0 && estimate <= 20000) {
+        prediction = await this.savePrediction(measurement, {
+          model:'room_balance', modelVersion:'balance-1', horizonMinutes, predictedCo2_15min:estimate,
+        })
+        predictionStatus='ready'
+        predictionError=null
+        predictionErrorCode=null
+      }
+    }
     await this.repository.setPredictionOutcome(measurement.id, predictionStatus, predictionError, predictionErrorCode)
     measurement.predictionStatus = predictionStatus; measurement.predictionError = predictionError; measurement.predictionErrorCode = predictionErrorCode
     const latest = await this.repository.getLatestMeasurement(this.config.dataSource)

@@ -285,7 +285,7 @@ def test_git_ignores_local_env_but_keeps_the_example_template() -> None:
 
 def test_default_compose_config_contains_only_core_services(compose_runner: ComposeRunner) -> None:
     services = set(_services(compose_runner.config()))
-    assert services == {"postgres", "ml-service", "backend", "https-proxy", "web-simulator", "migrations"}
+    assert services == {"vision", "postgres", "ml-service", "backend", "https-proxy", "web-simulator", "migrations"}
 
 
 def test_compose_render_requires_better_auth_secret(compose_runner: ComposeRunner) -> None:
@@ -305,7 +305,7 @@ def test_each_optional_profile_enables_only_its_service(
     compose_runner: ComposeRunner, profile: str, expected_optional_service: str
 ) -> None:
     services = set(_services(compose_runner.config(profile)))
-    expected = {"postgres", "ml-service", "backend", "https-proxy", "web-simulator", "migrations"}
+    expected = {"vision", "postgres", "ml-service", "backend", "https-proxy", "web-simulator", "migrations"}
     if expected_optional_service != "web-simulator":
         expected.add(expected_optional_service)
     assert services == expected
@@ -390,6 +390,8 @@ def test_python_simulators_do_not_publish_direct_http_ports(compose_runner: Comp
     services = _services(compose_runner.config("demo"))
     assert services["simulator"].get("ports", []) == []
     assert services["web-simulator"].get("ports", []) == []
+    assert services["vision"].get("ports", []) == []
+    assert "vision" not in services["backend"]["depends_on"]
 
 
 def test_postgres_healthcheck_and_read_only_migration_mount(compose_runner: ComposeRunner) -> None:
@@ -457,6 +459,7 @@ def test_all_compose_build_contexts_and_dockerfiles_exist(compose_runner: Compos
     services = _services(compose_runner.config("demo", "maintenance"))
     build_services = {name: service for name, service in services.items() if "build" in service}
     assert set(build_services) == {
+        "vision",
         "backend",
         "ml-service",
         "simulator",

@@ -92,6 +92,7 @@ export function serializeNodeSettings(settings: NodeSettings) {
 
 export function serializeMeasurement(measurement: Measurement) {
   return {
+    ...(measurement.room ? {room:measurement.room} : {}),
     id: measurement.id,
     created_at: measurement.createdAt.toISOString(),
     timestamp: measurement.timestamp.toISOString(),

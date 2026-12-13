@@ -1,18 +1,25 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
-type Metrics = { mae: number; rmse: number }
-type Training = {
-  horizon_minutes?: number
-  baseline?: Metrics
-  beats_baseline?: boolean
-  source: string
-  train_rows: number
-  test_rows: number
-  data_from: string
-  data_to: string
-  models: Record<string, Metrics>
-  selected_model: string
-}
+import {
+  algorithm,
+  ModelStudy,
+  QualityPlot,
+  type Metrics,
+  type Training,
+} from './ModelStudy'
+import styles from './ModelStudy.module.css'
+
+const candidates = [
+  'persistence', 'linear_regression', 'trend', 'physics', 'ridge',
+  'hybrid', 'knn', 'hist_gradient', 'extra_trees', 'random_forest',
+]
+const stages = [
+  ['prepare', 'Подготовка выборки'],
+  ['validation', 'Сравнение на временных интервалах'],
+  ['test', 'Проверка на отложенных данных'],
+  ['ablations', 'Оценка вклада численности и объёма'],
+  ['check', 'Проверка кандидата'],
+]
 type ModelStatus = {
   previous_version?: string
   configured_horizon_minutes?: number
@@ -27,13 +34,15 @@ type ModelStatus = {
     id: string
     source: string
     status: string
-    algorithm?:string
-    rmse?:number
-    baseline_rmse?:number
+    has_study?: boolean
+    algorithm?: string
+    rmse?: number
+    baseline_rmse?: number
     finished_at: string
     horizon_minutes: number
   }[]
   job: {
+    stage?: string
     report?: Training
     id: string
     status: string
@@ -95,6 +104,25 @@ export default function ModelPanel({
     reasons: string[]
     next_steps: string[]
   } | null>(null)
+  const [methods, setMethods] = useState(candidates)
+  const stage = stages.findIndex(([key]) => key === data?.job?.stage)
+  const [archive, setArchive] = useState<Training | null>(null)
+  async function loadStudy(id: string) {
+    setBusy(true)
+    try {
+      const response = await fetch('/api/v1/model?study=' + id, {
+        cache: 'no-store',
+      })
+      const json = await response.json()
+      if (!response.ok) throw new Error(json.error?.message)
+      setArchive(json.data)
+      document.getElementById('ml-research')?.scrollIntoView()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Отчёт недоступен')
+    } finally {
+      setBusy(false)
+    }
+  }
   const refresh = useCallback(async () => {
     try {
       const r = await fetch('/api/v1/model', { cache: 'no-store' })
@@ -108,19 +136,20 @@ export default function ModelPanel({
   }, [])
   useEffect(() => {
     void refresh()
-    const timer = setInterval(() => void refresh(), 5000)
+    const timer = setInterval(() => void refresh(), ['queued', 'running'].includes(data?.job?.status ?? '') ? 1000 : 5000)
     return () => clearInterval(timer)
-  }, [refresh])
+  }, [refresh, data?.job?.status])
   async function action(action: string) {
     setBusy(true)
     try {
       const r = await fetch('/api/v1/model', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, source, id: data?.job?.id }),
+        body: JSON.stringify({ action, source, id: data?.job?.id, methods }),
       })
       const j = await r.json()
       if (!r.ok) throw new Error(j.error?.message)
+      if (action === 'train') setArchive(null)
       if (action === 'readiness') setReadiness(j.data)
       await refresh()
     } catch (e) {
@@ -132,6 +161,7 @@ export default function ModelPanel({
   const working =
     busy || data?.job?.status === 'queued' || data?.job?.status === 'running'
   const training = data?.model.training
+  const study = archive ?? data?.job?.report ?? training
   const labels: Record<string, string> = {
     review: 'Ожидает подтверждения владельца',
     queued: 'В очереди',
@@ -162,7 +192,9 @@ export default function ModelPanel({
             Состояние: {data.model.status === 'ready' ? 'Готова' : 'Не обучена'}{' '}
             · Версия: {data.model.model_version ?? '—'}
             {data.model.model && <> · Алгоритм {data.model.model}</>}
-            {data.previous_version && <> · Для отката {data.previous_version}</>}
+            {data.previous_version && (
+              <> · Для отката {data.previous_version}</>
+            )}
           </p>
           <p>
             Обучена:{' '}
@@ -180,7 +212,7 @@ export default function ModelPanel({
                 {training.data_from} — {training.data_to}
               </p>
               <p>
-                Метрики обучения: MAE{' '}
+                Метрики на тесте · MAE{' '}
                 {training.models[training.selected_model].mae.toFixed(1)} ppm ·
                 RMSE {training.models[training.selected_model].rmse.toFixed(1)}{' '}
                 ppm
@@ -197,6 +229,9 @@ export default function ModelPanel({
                   : 'Обучение не запускалось'}
             </span>
           </p>
+          {data.job?.status === 'running' && stage >= 0 && (
+            <p role="status">Этап {stage + 1} из {stages.length} · {stages[stage][1]}</p>
+          )}
           <p>Горизонт прогноза: {data.configured_horizon_minutes ?? 15} мин.</p>
           {training?.baseline ? (
             <p>
@@ -309,29 +344,11 @@ export default function ModelPanel({
           )}
         </article>
       )}
-      <details>
-        <summary>Журнал обучения и архив ошибок</summary>
-        {data?.history?.map((job) => (
-          <p key={job.id}>
-            {new Date(job.finished_at).toLocaleString('ru-RU')} ·{' '}
-            {sources[job.source]} · {job.horizon_minutes} мин ·{' '}
-            {labels[job.status]} · {job.id.slice(0, 8)}
-            {job.rmse!=null && <> · {job.algorithm} · RMSE {job.rmse.toFixed(1)} ppm
-              {job.baseline_rmse!=null && <> · базовый {job.baseline_rmse.toFixed(1)} ppm</>}</>}
-          </p>
-        ))}
-        {data?.quality.archive?.map((row, i) => (
-          <p key={i}>
-            {row.day} UTC · {row.source} · {row.model_version} · +{row.horizon}{' '}
-            мин · {row.matches} точек · MAE {row.mae?.toFixed(1) ?? '—'} ppm
-          </p>
-        ))}
-      </details>
       <label>
         Данные для обучения{' '}
         <select
           value={source}
-          onChange={(e) => setSource(e.target.value)}
+          onChange={(e) => {setReadiness(null); setSource(e.target.value)}}
           disabled={working || !canTrain}
         >
           {Object.entries(sources).map(([key, label]) => (
@@ -345,6 +362,30 @@ export default function ModelPanel({
           ))}
         </select>
       </label>
+      <details className={styles.methods}>
+        <summary>Алгоритмы для обучения · {methods.length} из {candidates.length}</summary>
+        <p>Текущее значение нужно для сравнения, линейная модель — для экспорта на контроллер.
+          Баланс и гибрид доступны при наличии параметров помещения в обучающей части.</p>
+        <div>
+          {candidates.map((name) => (
+            <label key={name}>
+              <input
+                type="checkbox"
+                disabled={!canTrain || working || name === 'persistence' || name === 'linear_regression'}
+                checked={methods.includes(name)}
+                onChange={(event) => {
+                  const checked = event.currentTarget.checked
+                  setMethods((list) => checked ? [...list, name] : list.filter((m) => m !== name))
+                }}
+              />
+              {algorithm[name]}
+            </label>
+          ))}
+        </div>
+      </details>
+      {source === 'real' && data && data.quality.retention_hours <= 24 && (
+        <p role="status">Для обучения на реальных данных нужны полные 24 часа между первым и последним измерениями. Увеличьте DATA_RETENTION_HOURS до 48 или более и накопите историю.</p>
+      )}
       <div className="settings-form-actions">
         <button
           className="button-secondary"
@@ -385,66 +426,63 @@ export default function ModelPanel({
       {!canTrain ? (
         <p>Запуск обучения и возврат версии доступны владельцу.</p>
       ) : null}
-    </section>
-  )
-}
-
-function QualityPlot({
-  points,
-}: {
-  points: NonNullable<ModelStatus['quality']['timeline']>
-}) {
-  const values = points.flatMap((p) => [p.forecast, p.actual])
-  const low = Math.min(...values)
-  const high = Math.max(...values)
-  const start = Date.parse(points[0].target_time)
-  const end = Date.parse(points[points.length - 1].target_time)
-  const path = (key: 'forecast' | 'actual') =>
-    points
-      .map((p) =>
-        [
-          (480 * (Date.parse(p.target_time) - start)) /
-            Math.max(1, end - start),
-          94 - (88 * (p[key] - low)) / Math.max(1, high - low),
-        ].join(','),
-      )
-      .join(' ')
-  return (
-    <figure>
-      <figcaption>
-        {Math.round(low)}–{Math.round(high)} ppm · прогноз синим, измерение
-        чёрным
-      </figcaption>
-      <svg
-        viewBox="0 0 480 100"
-        role="img"
-        aria-label="Прогноз и фактический CO₂"
-        width="100%"
-      >
-        {(['forecast', 'actual'] as const).map((key) => (
-          <polyline
-            key={key}
-            points={path(key)}
-            fill="none"
-            stroke={key === 'forecast' ? '#2256b6' : '#111'}
-            strokeWidth="2"
-          />
-        ))}
-      </svg>
-      <small>
-        {new Date(start).toLocaleString('ru-RU')} —{' '}
-        {new Date(end).toLocaleString('ru-RU')}
-      </small>
+      <div id="ml-research" style={{minWidth:0}}>
+        {archive && (
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={() => setArchive(null)}
+          >
+            Закрыть архивный отчёт
+          </button>
+        )}
+        {study?.ranking ? (
+          <ModelStudy report={study} source={sources[study.source]} />
+        ) : (
+          <p>
+            Для сравнения алгоритмов, влияния камеры и объёма запустите обучение
+            на выбранном источнике. Результаты можно выгрузить до активации.
+          </p>
+        )}
+      </div>
       <details>
-        <summary>Ошибка по времени</summary>
-        {points.map((p, i) => (
+        <summary>Журнал обучения и архив ошибок</summary>
+        {data?.history?.map((job) => (
+          <p key={job.id}>
+            {new Date(job.finished_at).toLocaleString('ru-RU')} ·{' '}
+            {sources[job.source]} · {job.horizon_minutes} мин ·{' '}
+            {labels[job.status]} · {job.id.slice(0, 8)}
+            {job.rmse != null && (
+              <>
+                {' '}
+                · {job.algorithm} · RMSE {job.rmse.toFixed(1)} ppm
+                {job.baseline_rmse != null && (
+                  <> · базовый {job.baseline_rmse.toFixed(1)} ppm</>
+                )}
+              </>
+            )}
+            {job.has_study && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className="button-secondary"
+                  disabled={busy}
+                  onClick={() => void loadStudy(job.id)}
+                >
+                  Открыть отчёт
+                </button>
+              </>
+            )}
+          </p>
+        ))}
+        {data?.quality.archive?.map((row, i) => (
           <p key={i}>
-            {new Date(p.target_time).toLocaleString('ru-RU')} ·{' '}
-            {p.forecast.toFixed(1)} / {p.actual.toFixed(1)} · |Δ|{' '}
-            {Math.abs(p.actual - p.forecast).toFixed(1)} ppm
+            {row.day} UTC · {row.source} · {row.model_version} · +{row.horizon}{' '}
+            мин · {row.matches} точек · MAE {row.mae?.toFixed(1) ?? '—'} ppm
           </p>
         ))}
       </details>
-    </figure>
+    </section>
   )
 }

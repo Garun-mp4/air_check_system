@@ -6,6 +6,8 @@ import { useEffect, useMemo } from 'react'
 import { AnimationMixer, Box3, MathUtils, Mesh, Vector3 } from 'three'
 import type { Material, Object3D } from 'three'
 import type { CutawayMode, FanState, SimulatorSnapshot, VisualizationMode } from '../types'
+import { adaptCad } from './adaptCad'
+import { cameraId, reference, roomLayout, type Dimensions } from './roomLayout'
 import { useReducedMotion } from '../useReducedMotion'
 
 export const CAD_MODEL_URL = '/models/aircheck-r02.glb'
@@ -33,8 +35,9 @@ function deviceAt(object: Object3D): string | undefined {
   return undefined
 }
 
-function inspectModel(scene: Object3D) {
+function inspectModel(scene: Object3D, size: Dimensions) {
   const root = scene.clone(true)
+  const resources = adaptCad(root, size)
   root.updateMatrixWorld(true)
   const layers = new Map<string, Object3D[]>()
   const bounds = new Map<string, Box3>()
@@ -60,6 +63,8 @@ function inspectModel(scene: Object3D) {
     const previous = bounds.get(id)
     bounds.set(id, previous ? previous.union(part) : part)
   })
+  const camera = new Vector3(...roomLayout(size).camera)
+  bounds.set(cameraId, new Box3().setFromCenterAndSize(camera, new Vector3(.055,.058,.052)))
   const anchors: CadAnchors = new Map([...bounds].map(([id, box]) => [id, box.getCenter(new Vector3()).toArray()]))
   const named = (name: string) => {
     const node = root.getObjectByName(name)
@@ -67,7 +72,7 @@ function inspectModel(scene: Object3D) {
     return node
   }
   return {
-    root, layers, anchors, bounds, shell,
+    root, layers, anchors, bounds, shell, resources,
     closedChain: named('WINDOW_CHAIN_CLOSED'), travelChain: named('WINDOW_CHAIN_TRAVEL'),
     intake: named('IntakeRotor'), exhaust: named('ExhaustRotor'),
   }
@@ -81,9 +86,10 @@ function fanRotation(state: FanState) {
 }
 
 export default function CadRoom({
-  snapshot, mode, cutaway, selectedId, onSelect, onAnchors, onClearSelection,
+  snapshot, mode, cutaway, selectedId, size = reference, onSelect, onAnchors, onClearSelection,
 }: {
   snapshot: SimulatorSnapshot
+  size?: Dimensions
   mode: VisualizationMode
   cutaway: CutawayMode
   selectedId: string | null
@@ -92,7 +98,7 @@ export default function CadRoom({
   onClearSelection: () => void
 }) {
   const model = useGLTF(CAD_MODEL_URL, false, true)
-  const cad = useMemo(() => inspectModel(model.scene), [model.scene])
+  const cad = useMemo(() => inspectModel(model.scene, size), [model.scene, size])
   const travel = useMemo(() => {
     const clip = model.animations.find(item => item.name === 'WindowTravel')
     if (!clip) throw new Error('В CAD отсутствует кинематика створки')
@@ -114,6 +120,7 @@ export default function CadRoom({
     onAnchors(cad.anchors)
     return () => {
       for (const { transparent } of cad.shell) transparent.dispose()
+      for (const resource of cad.resources) resource.dispose()
     }
   }, [cad, onAnchors])
 
@@ -213,7 +220,7 @@ function Selection({ box }: { box: Box3 }) {
       .flatMap(index => corners[index]))
   }, [box])
   return (
-    <lineSegments position={center} raycast={() => undefined}>
+    <lineSegments userData={{ helper: true }} position={center} raycast={() => undefined}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[edges, 3]} />
       </bufferGeometry>

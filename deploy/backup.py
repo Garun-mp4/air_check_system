@@ -107,6 +107,8 @@ def restore_new(path, env_out, project, port):
     override=env_out.with_name(env_out.name+'.restore.yml')
     with override.open('x',encoding='utf-8') as file:
         file.write(f'''services:
+  migrations:
+    env_file: !override []
   postgres:
     ports: !override []
   ml-service:

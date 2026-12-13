@@ -420,3 +420,28 @@
   .viewer:has(.inspector:not([hidden])) .tabs,.inspector:not([hidden]) ~ .bottom .toolbar {display:none}
   .viewer:has(.inspector:not([hidden])) .bottom {max-width:calc(100% - 394px)}
 }
+
+.cameraPanel {
+  display: grid;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  min-width: 0;
+  color: var(--color-body);
+  font-size: var(--body-sm-size);
+}
+
+.cameraPanel :is(p, h3, figure, dl) { margin: 0; }
+.cameraPanel h3 { font-size: var(--title-sm-size); color: var(--color-ink); }
+.cameraPanel [role="alert"] { color: var(--color-error-strong); }
+.cameraPanel img { display: block; width: 100%; aspect-ratio: 4/3; border-radius: var(--rounded-md); }
+.cameraPanel figcaption { margin-top: var(--spacing-xs); font-size: var(--caption-size); }
+.cameraPanel :global(.sim-command-buttons) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--spacing-xs); }
+.cameraPanel :global(.sim-button) { min-height:44px; flex:1 1 auto; }
+.inspector:has(.cameraPanel) { scroll-padding-top: 100px; }
+.cameraPanel img { object-fit: contain; background:var(--color-surface-soft); }
+@media (max-width:680px) {
+  .inspector[data-tall=false] .cameraPanel img { max-height:clamp(90px, calc(42dvh - 160px), 180px); }
+}
+@media (max-height:540px) and (min-width:681px) {
+  .cameraPanel img { max-height:max(90px, calc(100dvh - 240px)); }
+}

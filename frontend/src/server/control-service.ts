@@ -1,3 +1,4 @@
+import {roomForecast,riskReason} from '../lib/room'
 import { defaultOutdoorPolicy, type OutdoorSafety } from './outdoor-policy'
 import { randomUUID } from 'node:crypto'
 import { ValidationError } from './validation'
@@ -265,10 +266,11 @@ export class ControlService {
     outdoorSafety?: OutdoorSafety,
   ): Promise<ControlCommand[]> {
     const settings = await this.settings(this.config.deviceId)
+    let physical = roomForecast(measurement)
     if (this.config.dataSource === 'simulator') {
       const policy = await this.repository.experimentPolicy?.(this.config.deviceId)
       if (policy === 'observe') return []
-      if (policy === 'threshold') prediction = null
+      if (policy === 'threshold') {prediction = null; physical=null}
     }
     if (!settings.automationEnabled) {
       return []
@@ -295,7 +297,17 @@ export class ControlService {
     if (latestMeasurement && latestMeasurement.timestamp > measurement.timestamp) return []
     const safety = outdoorSafety ?? await this.repository.assessOutdoorAir(this.config.deviceId, measurement, settings.outdoorPolicy ?? defaultOutdoorPolicy)
     const currentCo2 = measurement.indoor.co2
-    const predictedCo2 = predictedValue(prediction)
+    const ml=prediction?.modelName==='room_balance'?null:predictedValue(prediction)
+    // Only initiate early ventilation after two consecutive high estimates.
+    let early=false
+    if(physical!==null && physical>=settings.co2CriticalThreshold && currentCo2<settings.co2CriticalThreshold){
+      const samples=await this.repository.listMeasurements({dataSource:measurement.dataSource,
+        from:new Date(measurement.timestamp.getTime()-90000),to:measurement.timestamp,limit:4})
+      const prior=samples.filter(s=>!s.historicalOnly && s.timestamp<measurement.timestamp).at(-1)
+      early=!!prior&&prior.room?.profileId===measurement.room?.profileId&&(roomForecast(prior)??0)>=settings.co2CriticalThreshold
+    }
+    const predictedCo2=physical!==null && (early||physical<settings.co2CriticalThreshold)
+      ? Math.max(ml??0,physical) : ml
     const critical =
       currentCo2 >= settings.co2CriticalThreshold ||
       (predictedCo2 !== null && predictedCo2 >= settings.co2CriticalThreshold)
@@ -345,7 +357,7 @@ export class ControlService {
       return commandPlans.length ? this.repository.queueControlCommands(commandPlans.map(plan => ({ ...plan, deviceId: this.config.deviceId, source: 'automatic', batchId }))) : []
     }
     if (critical) {
-      const reason =
+      const reason = early && measurement.room && physical!==null ? riskReason(measurement.room,physical) :
         'Автоматика: CO₂ достиг критического порога или прогнозирует его через 15 минут.'
       if (
         settings.autoWindowEnabled &&

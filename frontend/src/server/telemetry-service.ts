@@ -41,7 +41,7 @@ export class TelemetryService {
     private readonly now = () => Date.now(),
   ) {}
 
-  async ingest(frame: TelemetryFrame, delivery: 'live' | 'archive' = 'live') {
+  async ingest(frame: TelemetryFrame, delivery: 'live' | 'archive' = 'live', room?:MeasurementInput["room"]) {
     if (frame.device_id !== this.deviceId) throw new ValidationError([{ field: 'device_id', message: 'не соответствует устройству установки' }])
     const saved = await this.store.save(frame, delivery)
     const now = this.now()
@@ -71,7 +71,7 @@ export class TelemetryService {
       })
     }
     const measurement = completeMeasurement(frame)
-    const projected = measurement ? await this.air.ingest({ ...measurement, historicalOnly: delivery === 'archive' || !saved.current }) : null
+    const projected = measurement ? await this.air.ingest({ ...measurement, ...(delivery==='live' && saved.current && room ? {room} : {}), historicalOnly: delivery === 'archive' || !saved.current }) : null
     return { ...saved, measurementId: projected?.measurement.id ?? null, prediction: projected?.prediction ?? null }
   }
 

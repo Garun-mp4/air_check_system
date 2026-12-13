@@ -59,6 +59,18 @@ class RequestHandler(BaseHTTPRequestHandler):
         return True
 
     def do_GET(self) -> None:
+        if self.path.startswith('/management/study/'):
+            if not self._management_auth():
+                return
+            identifier = self.path.split('/')[-1]
+            jobs = model_jobs()
+            if len(identifier) == 32 and all(ch in '0123456789abcdef' for ch in identifier):
+                path = jobs.path.parent / ('study-' + identifier + '.json')
+                if path.is_file():
+                    self._write_json(HTTPStatus.OK,json.loads(path.read_text(encoding="utf-8")))
+                    return
+            self._write_json(HTTPStatus.NOT_FOUND,error_payload('missing_study','Подробного отчёта для этого запуска нет'))
+            return
         if self.path == '/management/status':
             if self._management_auth():
                 self._write_json(HTTPStatus.OK,{'model':PREDICTOR.info(),**model_jobs().status()})
@@ -81,14 +93,14 @@ class RequestHandler(BaseHTTPRequestHandler):
                 if self.path.endswith('/rollback'):
                     self._write_json(HTTPStatus.OK,model_jobs().rollback()); return
                 length = int(self.headers.get('Content-Length','0'))
-                if not 0<length<=10_485_760: raise ValueError('Request too large or empty')
+                if not 0<length<=33_554_432: raise ValueError('Request too large or empty')
                 payload = json.loads(self.rfile.read(length))
                 if self.path.endswith('/activate'):
                     self._write_json(HTTPStatus.OK,model_jobs().activate(payload.get('id'))); return
                 if self.path.endswith('/readiness'):
                     from readiness import dataset_readiness
                     self._write_json(HTTPStatus.OK, dataset_readiness(payload.get('measurements', []), payload.get('source'), payload.get('horizon_minutes', 15))); return
-                job = model_jobs().submit(payload.get('measurements'),payload.get('source'),horizon_minutes=payload.get('horizon_minutes',15),review=True)
+                job = model_jobs().submit(payload.get('measurements'),payload.get('source'),horizon_minutes=payload.get('horizon_minutes',15),review=True,methods=payload.get('methods'))
                 self._write_json(HTTPStatus.ACCEPTED,job)
             except BusyError as exc:
                 self._write_json(HTTPStatus.CONFLICT,error_payload('training_busy',str(exc)))

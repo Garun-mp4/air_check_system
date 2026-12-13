@@ -7,7 +7,7 @@ import secrets
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
-SECRET_KEYS = ('BETTER_AUTH_SECRET','DEVICE_API_TOKEN','SIMULATOR_DEVICE_TOKEN','SIMULATOR_INTERNAL_TOKEN','ML_MANAGEMENT_TOKEN')
+SECRET_KEYS = ('BETTER_AUTH_SECRET','DEVICE_API_TOKEN','SIMULATOR_DEVICE_TOKEN','SIMULATOR_INTERNAL_TOKEN','ML_MANAGEMENT_TOKEN','CAMERA_TOKEN')
 
 def private_text(path):
     return os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', encoding='utf-8')

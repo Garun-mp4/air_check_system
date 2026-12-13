@@ -64,6 +64,7 @@ def test_migration_files_are_ordered_and_complete() -> None:
         "015_archived_telemetry.sql",
         "016_forecast_quality.sql",
         "017_experiments.sql",
+        "018_room.sql",
     ]
 
 

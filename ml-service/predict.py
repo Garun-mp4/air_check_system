@@ -7,7 +7,7 @@ from typing import Any
 
 import joblib
 
-from feature_schema import FEATURE_NAMES, feature_row_from_prediction_payload
+from feature_schema import FEATURE_NAMES, SERVER_NAMES, extended_row, feature_row_from_prediction_payload
 
 
 class ModelUnavailableError(RuntimeError):
@@ -34,7 +34,7 @@ class Predictor:
                 artifact = joblib.load(self.model_path)
                 if not isinstance(artifact, dict) or "model" not in artifact:
                     raise ModelUnavailableError("Сохранённая модель имеет неверный формат")
-                if artifact.get("feature_names") != FEATURE_NAMES:
+                if artifact.get("feature_names") not in (FEATURE_NAMES, SERVER_NAMES):
                     raise ModelUnavailableError("Сохранённая модель использует другую схему признаков")
                 self._artifact = artifact
                 self._loaded_mtime_ns = mtime_ns
@@ -50,6 +50,8 @@ class Predictor:
         horizon = artifact.get('horizon_minutes', 15)
         if payload.get('horizon_minutes', 15) != horizon or artifact.get('schema_version', 1) != payload.get('schema_version', 1):
             raise ModelUnavailableError('Горизонт или схема модели не соответствует запросу')
+        if artifact["feature_names"] == SERVER_NAMES:
+            features = extended_row(features, payload, horizon)
         result = artifact["model"].predict([features])
         value = float(result[0])
         if not math.isfinite(value) or value < 0:
@@ -72,7 +74,7 @@ class Predictor:
             "status": "ready",
             "model": artifact.get("model_name"),
             "model_version": artifact.get("model_version", self.default_model_version),
-            "feature_names": FEATURE_NAMES,
+            "feature_names": artifact["feature_names"],
             "trained_at": artifact.get("trained_at"),
             "data_source": artifact.get('data_source', 'unknown'), "horizon_minutes": artifact.get('horizon_minutes', 15),
             "training": artifact.get("training_report"),

@@ -8,7 +8,7 @@ sensor_noise_max_percent = 5.0
 
 [developer.occupancy]
 minimum = 0
-maximum = 8
+maximum = 50
 step = 1
 integral = true
 

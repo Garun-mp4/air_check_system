@@ -40,11 +40,19 @@ services:
     volumes:
       - ml-model:/app/model
 
+  vision:
+    restart: unless-stopped
+    build: ./vision
+    mem_limit: 512m
+    cpus: 1.5
+
   backend:
     restart: unless-stopped
     build:
       context: ./frontend
     environment:
+      CAMERA_TOKEN: ${CAMERA_TOKEN:-}
+      VISION_URL: http://vision:8000
       AIRCHECK_MODE: ${AIRCHECK_MODE:-simulation}
       SIMULATOR_DEVICE_TOKEN: ${SIMULATOR_DEVICE_TOKEN:-${DEVICE_API_TOKEN:-}}
       PORT: ${PORT:-3000}
@@ -55,7 +63,7 @@ services:
       HISTORY_LIMIT: ${HISTORY_LIMIT:-5000}
       ML_FORECAST_HORIZON_MINUTES: ${ML_FORECAST_HORIZON_MINUTES:-15}
       ML_HISTORY_LIMIT: ${ML_HISTORY_LIMIT:-200}
-      DATA_RETENTION_HOURS: ${DATA_RETENTION_HOURS:-24}
+      DATA_RETENTION_HOURS: ${DATA_RETENTION_HOURS:-48}
       ML_REQUEST_TIMEOUT_MS: ${ML_REQUEST_TIMEOUT_MS:-5000}
       CO2_NORMAL_THRESHOLD: ${CO2_NORMAL_THRESHOLD:-800}
       CO2_CRITICAL_THRESHOLD: ${CO2_CRITICAL_THRESHOLD:-1000}
@@ -158,7 +166,7 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-air_quality}:${POSTGRES_PASSWORD:-air_quality_dev}@postgres:5432/${POSTGRES_DB:-air_quality}
       MIGRATIONS_DIR: /migrations
-      AIRCHECK_SCHEMA_VERSION: "017"
+      AIRCHECK_SCHEMA_VERSION: "018"
     volumes:
       - ./database/migrations:/migrations:ro
     depends_on:

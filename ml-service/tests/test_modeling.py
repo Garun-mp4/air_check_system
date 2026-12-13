@@ -38,7 +38,7 @@ def test_training_evaluates_both_models_and_persists_selected_model(tmp_path):
 
     report = train_and_evaluate(rows, tmp_path, min_training_rows=30)
 
-    assert set(report["models"]) == {"linear_regression", "random_forest"}
+    assert set(report["models"]) > {"linear_regression", "random_forest"}
     assert report["selected_model"] in report["models"]
     assert (tmp_path / "model.joblib").exists()
     assert (tmp_path / "training_metrics.json").exists()
@@ -107,5 +107,5 @@ def test_predictor_uses_the_saved_model_for_a_real_prediction(tmp_path):
     )
 
     assert result["predicted_co2_15min"] >= 0
-    assert result["model"] in {"linear_regression", "random_forest"}
+    assert result["model"] == "persistence"  # Not enough independent history for validation.
     assert result["model_version"] == "1.0"

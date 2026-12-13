@@ -12,8 +12,8 @@ def test_generated_installation_secrets_are_independent_and_existing_values_pres
     prepare=load('prepare_env','deploy/prepare_env.py').prepare
     path=tmp_path/'real.env'; prepare(path)
     values=dict(line.split('=',1) for line in path.read_text().splitlines() if line and not line.startswith('#'))
-    keys=['BETTER_AUTH_SECRET','DEVICE_API_TOKEN','SIMULATOR_DEVICE_TOKEN','SIMULATOR_INTERNAL_TOKEN','ML_MANAGEMENT_TOKEN']
-    assert len({values[key] for key in keys})==5 and all(len(values[key])>=32 for key in keys)
+    keys=['BETTER_AUTH_SECRET','DEVICE_API_TOKEN','SIMULATOR_DEVICE_TOKEN','SIMULATOR_INTERNAL_TOKEN','ML_MANAGEMENT_TOKEN','CAMERA_TOKEN']
+    assert len({values[key] for key in keys})==6 and all(len(values[key])>=32 for key in keys)
     assert values['POSTGRES_PASSWORD']!='air_quality_dev'
     assert values['POSTGRES_PASSWORD'] in values['DATABASE_URL']
     original=path.read_bytes()

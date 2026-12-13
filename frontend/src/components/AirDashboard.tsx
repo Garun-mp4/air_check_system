@@ -8,6 +8,7 @@ export { AirContextCards, AirComparison, SettingsPanel }
 import LongHistoryPanel from './LongHistoryPanel'
 import EventJournal from './EventJournal'
 import { liveMeasurement, mergeObservationHistory } from '../lib/telemetry-view'
+import {RoomDetails,peopleLabel} from './RoomPanel'
 import TelemetryDiagnostics, { SensorHealth } from './TelemetryDiagnostics'
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -413,6 +414,14 @@ function ActuatorRow({
       </div>
     </div>
   )
+}
+
+function RoomHistory({history,range,onRangeChange}:{history:ClientMeasurement[],range:RangeKey,onRangeChange:(range:RangeKey)=>void}){
+  const data=history.map(m=>({timestamp:m.timestamp,value:m.room?.people??null}))
+  return <>
+    <ChartCard title="Люди" caption="пропуски при потере оценки" unit="чел." range={range} onRangeChange={onRangeChange}>
+      {props=><LineChart {...props} data={data} unit="чел." ariaLabel="Количество людей" rangeKey={range}/>}
+    </ChartCard></>
 }
 
 function ChartCard({
@@ -906,6 +915,8 @@ export default function AirDashboard() {
     const applyHashView = () => {
       const nextViewId = getViewIdFromHash(window.location.hash)
       if (nextViewId === 'settings') {
+        const tab=new URLSearchParams(location.search).get('tab')
+        if(tab==='model'||tab==='room')setSettingsTab(tab)
         settingsOpenRef.current = true
         setSettingsOpen(true)
         window.scrollTo({ top: 0, behavior: 'auto' })
@@ -1008,16 +1019,21 @@ export default function AirDashboard() {
     return [{time, label: controlActionLabel(command.target, command.target === 'window' ?
       command.desired_state ? 'open' : 'close' : command.desired_state ? 'on' : 'off')}]
   }).slice(0, 5), [history, controls?.recent_commands])
-  const co2Series = history.map((item) => ({
+  const [historyProfile,setHistoryProfile]=useState('')
+  const profileNames=new Map(history.flatMap(m=>m.room?[[m.room.profileId,m.room.name] as const]:[]))
+  const profileFilter=profileNames.has(historyProfile)?historyProfile:''
+  const chartHistory=profileFilter?history.map(m=>m.room?.profileId===profileFilter?m:{...m,room:undefined,indoor:{...m.indoor,co2:null,temperature:null}}):history
+  const selectedPoints=profileFilter?history.filter(m=>m.room?.profileId===profileFilter):history
+  const co2Series = chartHistory.map((item) => ({
     timestamp: item.timestamp,
     value: item.indoor.co2,
   }))
-  const temperatureSeries = history.map((item) => ({
+  const temperatureSeries = chartHistory.map((item) => ({
     timestamp: item.timestamp,
     value: item.indoor.temperature,
   }))
   const windowHistory = useMemo(() => getWindowHistorySummary(history), [history])
-  const lastHistoryPoint = history.at(-1)
+  const lastHistoryPoint = selectedPoints.at(-1)
   const isEmpty = !loading && !error && !measurement && history.length === 0
   const sourceLabel = lastUpdated
     ? 'обновлено в ' + formatTime(lastUpdated)
@@ -1139,6 +1155,7 @@ export default function AirDashboard() {
               <div>
                 <span className="eyebrow">{dashboard?.diagnostics?.source === 'simulator' ? 'Симуляция' : dashboard?.diagnostics?.source === 'real' ? 'ESP32' : 'Сейчас'} · {deviceId}</span>
                 <h2>Воздух в комнате</h2>
+                {measurement?.room && <button type="button" className="room-link" onClick={event=>{setSettingsTab('room');openSettings(event.currentTarget)}}>{measurement.room.name} · {peopleLabel(measurement.room)} · {measurement.room.volumeM3} м³</button>}
               </div>
               <div className="current-air-tools">
                 <div className="current-air-status-row">
@@ -1180,7 +1197,7 @@ export default function AirDashboard() {
                 <div className="forecast-reading-head">
                   <span>{prediction ? 'Прогноз на ' + formatTime(prediction.target_time) : 'Прогноз CO₂'}</span>
                   <span className={'forecast-status forecast-status-' + (prediction ? 'ready' : 'waiting')}>
-                    {dashboard?.diagnostics ? predictionStatusLabels[dashboard.diagnostics.prediction] : prediction ? 'готов' : 'нет данных'}
+                    {prediction?.model_name==='room_balance'?'Баланс воздуха':dashboard?.diagnostics ? predictionStatusLabels[dashboard.diagnostics.prediction] : prediction ? 'готов' : 'нет данных'}
                   </span>
                 </div>
                 {prediction ? <div className="forecast-reading-values">
@@ -1418,6 +1435,7 @@ export default function AirDashboard() {
             <span className="section-context"><span className={'status-dot status-dot-' + deviceConnectionTone} /> <span translate="no">{deviceId}</span> · {deviceConnectionLabel}</span>
           </div>
 
+          <RoomDetails onOpen={trigger=>{setSettingsTab('room');openSettings(trigger)}} room={measurement?.room} co2={currentCo2} threshold={activeCo2Thresholds.critical}/>
           <SensorHealth telemetry={error ? null : dashboard?.telemetry} />
           <AirContextCards
             measurement={measurement}
@@ -1450,12 +1468,16 @@ export default function AirDashboard() {
           </div>
 
           <div className="history-summary">
-            <span><strong>{history.length}</strong> точек за {rangeLabels[range]}</span>
-            <span>изменение CO₂: <strong>{formatDelta(change10, 10)}</strong></span>
+            <span><strong>{selectedPoints.length}</strong> точек за {rangeLabels[range]}</span>
+            <span>изменение CO₂: <strong>{formatDelta(profileFilter?getCo2Change(selectedPoints,10):change10, 10)}</strong></span>
             <span><Icon name="clock" /> последнее: <strong>{formatTimestamp(lastHistoryPoint?.timestamp)}</strong></span>
           </div>
 
           <div className="chart-grid dashboard-chart-grid">
+            {profileNames.size>0&&<label className="room-history">Помещение<select value={profileFilter} onChange={e=>setHistoryProfile(e.target.value)}>
+              <option value="">Вся история узла</option>
+              {Array.from(profileNames,([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>}
+            {profileNames.size>0&&<RoomHistory history={chartHistory} range={range} onRangeChange={setRange}/>}
             <ChartCard
               title="CO₂"
               caption="концентрация"

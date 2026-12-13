@@ -23,8 +23,9 @@ export async function GET(request: Request) {
       getTelemetryStore().history(config.deviceId, activeDataSource(), from, to, limit),
       service.history({ ...query, from, to, limit }),
     ])
+    const rooms=new Map(complete.map(m=>[m.ingestKey,m.room]))
     const data = [
-      ...raw.flatMap(record => { const value = liveMeasurement(record, null, Date.parse(record.frame.sampled_at ?? '')); return value ? [value] : [] }),
+      ...raw.flatMap(record => { const value = liveMeasurement(record, null, Date.parse(record.frame.sampled_at ?? '')); return value ? [{...value,room:rooms.get(value.observation_key)}] : [] }),
       ...complete.filter(value => !value.ingestKey?.startsWith('v2:')).map(value => ({ ...serializeMeasurement(value), observation_key: 'legacy:' + value.id })),
     ].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp) || a.id - b.id).slice(-limit)
     return NextResponse.json({ data, meta: { count: data.length, from: from.toISOString(), to: to.toISOString(), limit } }, { headers: { 'Cache-Control': 'no-store' } })

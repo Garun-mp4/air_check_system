@@ -1,0 +1,133 @@
+.methods {
+  min-width: 0;
+  font-size: var(--body-sm-size);
+}
+.methods summary {
+  cursor: pointer;
+  padding-block: var(--spacing-sm);
+}
+.methods div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--spacing-sm);
+}
+.methods div label {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: var(--spacing-sm);
+  min-height: 44px;
+}
+.methods input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.study {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-sm);
+  margin-block: var(--spacing-lg);
+  padding-block: var(--spacing-lg);
+  border-block: 1px solid var(--color-hairline);
+  font-size: var(--body-sm-size);
+  font-variant-numeric: tabular-nums;
+}
+.study :is(h4, h5, p, figure) {
+  margin: 0;
+}
+.study h4 {
+  font-size: var(--title-md-size);
+  color: var(--color-ink);
+}
+.study h5 {
+  font-size: var(--body-md-size);
+  margin-top: var(--spacing-sm);
+}
+.study summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: var(--spacing-sm);
+}
+.result {
+  padding: var(--spacing-md);
+  border-radius: var(--rounded-md);
+  background: var(--color-surface-soft);
+}
+.scroller {
+  overflow: auto;
+  max-width: 100%;
+}
+.scroller:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.study table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--caption-size);
+}
+.study :is(th, td) {
+  padding: var(--spacing-xs);
+  text-align: right;
+  border-bottom: 1px solid var(--color-hairline);
+  white-space: nowrap;
+}
+.study th:first-child {
+  text-align: left;
+}
+.study tbody th {
+  font-weight: 500;
+}
+.study tr[aria-current] {
+  background: var(--color-surface-soft);
+  color: var(--color-ink);
+}
+.bars {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+.bars div {
+  display: grid;
+  grid-template-columns: 72px 1fr 44px;
+  gap: var(--spacing-xs);
+  align-items: center;
+}
+.bars span {
+  background: var(--color-brand-accent);
+  height: 8px;
+  border-radius: var(--rounded-sm);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+.actions button {
+  min-height: 44px;
+  white-space: normal;
+}
+@media print {
+  .actions {
+    display: none;
+  }
+  .study {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .study :is(figure, table, .bars) {
+    break-inside: avoid;
+  }
+  .study :is(th, td) {
+    padding: 4px;
+    white-space: normal;
+  }
+  .scroller {
+    overflow: visible;
+  }
+  .bars span {
+    print-color-adjust: exact;
+  }
+}

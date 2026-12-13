@@ -588,6 +588,8 @@ export class MemoryRepository implements Repository {
 }
 
 interface MeasurementRow {
+  ventilation_on: boolean|null
+  room?: Measurement['room']
   historical_only: boolean
   ingest_key: string | null
   outdoor_sampled_at: Date | string | null
@@ -689,6 +691,8 @@ function asNumber(value: number | string): number {
 
 function mapMeasurement(row: MeasurementRow): Measurement {
   return {
+    ventilationOn: row.ventilation_on,
+    ...(row.room ? {room:row.room} : {}),
     ...(row.historical_only ? { historicalOnly: true } : {}),
     id: Number(row.id),
     createdAt: asDate(row.created_at),
@@ -825,7 +829,7 @@ const measurementColumns = [
   'outdoor_humidity',
   'outdoor_pm25',
   'window_open',
-  'prediction_status', 'prediction_error', 'prediction_error_code', 'data_source', 'ingest_key', 'outdoor_sampled_at', 'historical_only',
+  'prediction_status', 'prediction_error', 'prediction_error_code', 'data_source', 'ingest_key', 'outdoor_sampled_at', 'historical_only', 'room', 'ventilation_on',
 ].join(', ')
 
 export class PostgresRepository implements Repository {
@@ -872,8 +876,8 @@ export class PostgresRepository implements Repository {
     const key = measurementIdentity(input)
     const result = await this.pool.query<MeasurementRow>(
       'INSERT INTO measurements ("timestamp", indoor_co2, indoor_temperature, indoor_humidity, ' +
-        'indoor_pm25, outdoor_temperature, outdoor_humidity, outdoor_pm25, window_open, data_source, co2_limit, pm25_limit, ventilation_on, ingest_key, outdoor_sampled_at, historical_only) ' +
-        'VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) ON CONFLICT (ingest_key) DO NOTHING RETURNING ' +
+        'indoor_pm25, outdoor_temperature, outdoor_humidity, outdoor_pm25, window_open, data_source, co2_limit, pm25_limit, ventilation_on, ingest_key, outdoor_sampled_at, historical_only, room) ' +
+        'VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) ON CONFLICT (ingest_key) DO NOTHING RETURNING ' +
         measurementColumns,
       [
         input.timestamp,
@@ -886,7 +890,7 @@ export class PostgresRepository implements Repository {
         input.outdoor.pm25,
         input.windowOpen,
         input.dataSource ?? 'unknown',
-        input.co2Limit ?? null, input.pm25Limit ?? null, input.ventilationOn ?? null, key, input.outdoorSampledAt ?? null, input.historicalOnly ?? false,
+        input.co2Limit ?? null, input.pm25Limit ?? null, input.ventilationOn ?? null, key, input.outdoorSampledAt ?? null, input.historicalOnly ?? false, input.room ?? null,
       ],
     )
     if (result.rows[0]) return mapMeasurement(result.rows[0])

@@ -21,6 +21,7 @@ CHANNELS = {
 @dataclass(frozen=True)
 class DeviceTelemetryPayload:
     _payload: dict[str, object]
+    room: dict | None = None
 
     def to_mapping(self) -> dict[str, object]:
         return deepcopy(self._payload)
@@ -30,6 +31,7 @@ class TelemetryBuilder:
         self.device_id = device_id
         self.boot_id = 'sim-' + uuid.uuid4().hex
         self.sequence = 0
+        self.profile: dict | None = None
         self.started = time.monotonic()
         self.last_good: dict[str, tuple[datetime, dict[str, float]]] = {}
         self.failures: dict[str, int] = {}
@@ -71,4 +73,10 @@ class TelemetryBuilder:
                 'position_quality': 'measured', 'motion': str(window.motor_state)},
                 'intake': fan(state.ventilation.intake), 'exhaust': fan(state.ventilation.exhaust)}, 'command_results': []}
         self.sequence += 1
-        return DeviceTelemetryPayload(payload)
+        return DeviceTelemetryPayload(payload, {
+            "id": (self.profile or {}).get("id", "reference"),
+            "volume": state.room_volume_m3, "speed": state.simulation_speed,
+            "people": state.environment.occupancy, "outdoor": state.outdoor.co2_ppm,
+            "generation": 60 * state.environment.co2_generation_l_min_per_person,
+            "flow": state.airflow.total_effective_m3_h,
+        })

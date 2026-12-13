@@ -7,7 +7,7 @@ import queue
 import threading
 import time
 from concurrent.futures import Future
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from typing import Any
 
@@ -292,11 +292,36 @@ class SimulationCoordinator:
             else:
                 future.set_result(result)
 
+    def _apply_room(self, profile: dict) -> None:
+        if self._experiment_id or profile == self._telemetry.profile:
+            return
+        state = self.simulation.state
+        previous = self._telemetry.profile
+        state.room_volume_m3 = profile["volumeM3"]
+        state.environment.infiltration_ach = profile["infiltration"]
+        state.environment.co2_generation_l_min_per_person = profile["generationLph"] / 60
+        state.outdoor.co2_ppm = profile["outdoorCo2"]
+        if profile["mode"] == "manual":
+            state.environment.occupancy = profile["manual"]
+        elif not previous or any(previous[k] != profile[k] for k in ("id", "typical", "mode")):
+            state.environment.occupancy = profile["typical"]
+        fans = state.ventilation
+        state.ventilation = replace(
+            fans, filter_efficiency=profile["filter"] / 100,
+            intake=replace(fans.intake, nominal_airflow_m3_h=profile["intake"]),
+            exhaust=replace(fans.exhaust, nominal_airflow_m3_h=profile["exhaust"]),
+        )
+        self._telemetry.profile = profile
+
     def _end_experiment(self) -> None:
         self._experiment_end = self._recover_at = 0.0
         self._experiment_id = ''
         self.simulation.state.room_volume_m3 = self.config.room.volume_m3
         self.scenarios.apply("normal_room")
+        profile = self._telemetry.profile
+        if profile:
+            self._telemetry.profile = None
+            self._apply_room(profile)
 
     def _execute_action(self, action: str, payload: dict[str, Any]) -> dict[str, Any]:
         if action == "experiment_stop":
@@ -309,7 +334,7 @@ class SimulationCoordinator:
             duration, volume, speed = payload.get("seconds"), payload.get("volume"), payload.get("speed")
             co2, identifier = payload.get("co2"), payload.get("id")
             if (not isinstance(identifier, str) or not identifier or type(duration) is not int or not 30 <= duration <= 7200
-                    or volume not in (48, 80.64) or speed not in self.simulation.supported_speeds
+                    or type(volume) not in (int, float) or not 5 <= volume <= 3000 or speed not in self.simulation.supported_speeds
                     or type(co2) is not int or not 400 <= co2 <= 5000):
                 raise ValueError("Недопустимые условия эксперимента")
             preset = self.scenarios.apply(payload.get("scenario"))
@@ -404,6 +429,8 @@ class SimulationCoordinator:
                     self.forecast = self._forecast_mapping(event.forecast)
             elif isinstance(event, TelemetryAccepted):
                 self.last_telemetry_at = event.accepted_at
+                if event.profile:
+                    self._apply_room(event.profile)
                 if event.forecast is not None:
                     self.forecast = self._forecast_mapping(event.forecast)
                 self.demo.forecast_received(event.forecast)

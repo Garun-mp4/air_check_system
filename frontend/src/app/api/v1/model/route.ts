@@ -17,14 +17,22 @@ import { serializeMeasurement } from '../../../../server/serializers'
 import { getConfig } from '../../../../server/config'
 import { getRepository } from '../../../../server/repository'
 export const runtime = 'nodejs'
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const id = new URL(request.url).searchParams.get('study')
+    if (id && /^[a-f0-9]{32}$/.test(id)) {
+      return NextResponse.json(
+        { data: await modelRequest('study/' + id) },
+        { headers: { 'Cache-Control': 'no-store' } },
+      )
+    }
     return NextResponse.json(
       {
         data: {
           ...(await modelRequest('status')),
           quality: await operationalQuality(),
-          configured_horizon_minutes: getConfig().mlForecastHorizonMinutes ?? 15,
+          configured_horizon_minutes:
+            getConfig().mlForecastHorizonMinutes ?? 15,
         },
       },
       { headers: { 'Cache-Control': 'no-store' } },
@@ -40,10 +48,19 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => null)
     if (body?.action === 'activate' && typeof body.id === 'string') {
       const current = await modelRequest('status')
-      if (current.job?.id !== body.id || current.job?.source !== getConfig().dataSource ||
-          current.job?.horizon_minutes !== getConfig().mlForecastHorizonMinutes)
-        throw new ApiError('invalid_candidate','Кандидат не соответствует источнику или горизонту установки',409)
-      return NextResponse.json({data: await modelRequest('activate',{id:body.id})})
+      if (
+        current.job?.id !== body.id ||
+        current.job?.source !== getConfig().dataSource ||
+        current.job?.horizon_minutes !== getConfig().mlForecastHorizonMinutes
+      )
+        throw new ApiError(
+          'invalid_candidate',
+          'Кандидат не соответствует источнику или горизонту установки',
+          409,
+        )
+      return NextResponse.json({
+        data: await modelRequest('activate', { id: body.id }),
+      })
     }
     if (body?.action === 'rollback')
       return NextResponse.json({ data: await modelRequest('rollback', {}) })
@@ -68,8 +85,12 @@ export async function POST(request: Request) {
       {
         data: await modelRequest(body.action, {
           source: body.source,
+          ...(body.action === 'train' ? { methods: body.methods } : {}),
           horizon_minutes: config.mlForecastHorizonMinutes ?? 15,
-          measurements: records.map(serializeMeasurement),
+          measurements: records.map((record) => ({
+            ...serializeMeasurement(record),
+            ventilation_on: record.ventilationOn ?? null,
+          })),
         }),
       },
       { status: body.action === 'train' ? 202 : 200 },

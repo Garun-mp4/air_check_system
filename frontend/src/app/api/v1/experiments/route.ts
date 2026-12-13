@@ -1,3 +1,4 @@
+import {roomProfiles} from '../../../../server/room'
 import { randomUUID } from 'node:crypto'
 import { getAuthPool } from '../../../../server/auth'
 import { getConfig } from '../../../../server/config'
@@ -139,7 +140,7 @@ export async function POST(request: Request) {
         !Number.isInteger(co2) ||
         co2 < 400 ||
         co2 > 5000 ||
-        ![48, 80.64].includes(volume) ||
+        !Number.isFinite(volume) || volume<5 || volume>3000 ||
         ![1, 2, 5, 10, 30, 60].includes(speed))
     )
       throw invalid()
@@ -182,6 +183,7 @@ export async function POST(request: Request) {
       )
       const config = {
         seconds,
+        room:(await roomProfiles())[0],
         critical: settings.co2CriticalThreshold,
         normal: settings.co2NormalThreshold,
         horizon: mlForecastHorizonMinutes,

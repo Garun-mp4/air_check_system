@@ -63,6 +63,8 @@ export type RecordedEvent = {
     version?: string
     created?: string
     ack?: string
+    people?: number|null
+    volumeM3?: number
     sequence?: number
     actuators?: {
       window: {position_percent: number|null;position_quality:string}
@@ -73,6 +75,7 @@ export type RecordedEvent = {
   }
 }
 export const eventNames: Record<string, string> = {
+  room:'Помещение',
   measurement: 'Измерение',
   advice: 'Рекомендация',
   command: 'Команда',
@@ -83,6 +86,7 @@ export const eventNames: Record<string, string> = {
 }
 export function eventDescription({ kind, details: d }: RecordedEvent) {
   switch (kind) {
+    case 'room': return (d.people??'—')+' чел. · '+d.volumeM3+' м³'
     case 'measurement':
       return (
         (d.limit != null && d.co2 != null && d.co2 >= d.limit

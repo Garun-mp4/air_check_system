@@ -7,6 +7,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { PerspectiveCamera, Vector3 } from 'three'
 
 import type { SimulatorSnapshot } from '../types'
+import { reference, roomLayout, type Dimensions } from './roomLayout'
 import { CameraTransition } from './cameraTransition'
 import { useReducedMotion } from '../useReducedMotion'
 import { CAMERA_MOUSE_BUTTONS, CAMERA_TOUCHES, trackCameraKeyDown, trackCameraKeyUp } from './cameraInput'
@@ -15,9 +16,9 @@ type Point = [number, number, number]
 export type CameraView = 'overview' | 'exterior' | 'plan'
 export type CameraCommand = { id: number; focus: Point | null; view?: CameraView }
 
-function roomView(view: CameraView, aspect: number) {
-  const scale = Math.max(0.87, Math.min(3, 1.16 / aspect))
-  const target = new Vector3(0, view === 'plan' ? 0 : 1.34, .18)
+function roomView(view: CameraView, aspect: number, room: Dimensions) {
+  const scale = Math.max(room.length / 6, room.width / 4.2, room.height / 3.2) * Math.max(.87, Math.min(3, 1.16 / aspect))
+  const target = new Vector3(0, view === 'plan' ? 0 : room.height * .42, .18)
   const offset = view === 'plan' ? new Vector3(0, 11.6, -1.65)
     : view === 'exterior' ? new Vector3(-3.7, 3.4, 9.2)
     : new Vector3(-2.2, 4.65, -9.0)
@@ -26,10 +27,12 @@ function roomView(view: CameraView, aspect: number) {
 
 export default function CameraRig({
   snapshot,
+  dimensions = reference,
   command,
   touchNavigationEnabled,
 }: {
   snapshot: SimulatorSnapshot
+  dimensions?: Dimensions
   command: CameraCommand
   touchNavigationEnabled: boolean
 }) {
@@ -78,7 +81,7 @@ export default function CameraRig({
   }, [])
 
   useEffect(() => {
-    const { position, target } = roomView('overview', size.width / Math.max(1, size.height))
+    const { position, target } = roomView('overview', size.width / Math.max(1, size.height), dimensions)
     if (ready.current) return
     camera.position.copy(position)
     if (camera instanceof PerspectiveCamera) camera.fov = cameraSettings.field_of_view_degrees
@@ -89,7 +92,7 @@ export default function CameraRig({
     controls.current?.update()
     transition.current.cancel()
     ready.current = true
-  }, [size.width, size.height, camera, cameraSettings.far_plane_m, cameraSettings.field_of_view_degrees, cameraSettings.near_plane_m])
+  }, [dimensions, size.width, size.height, camera, cameraSettings.far_plane_m, cameraSettings.field_of_view_degrees, cameraSettings.near_plane_m])
 
   useEffect(() => {
     if (!ready.current || !controls.current) return
@@ -99,16 +102,21 @@ export default function CameraRig({
     followsPreset.current = true
     if (command.focus) {
       const target = new Vector3(...command.focus)
-      const outdoor = target.z > 2.26
+      const outdoor = target.z > dimensions.width / 2 + .16
+      const sensor = target.x < -dimensions.length / 2 + .12
+      const optical = target.distanceTo(new Vector3(...roomLayout(dimensions).camera)) < .001
       const detailScale = Math.max(1, .84 / aspect)
-      const offset = new Vector3(target.x < -2.65 ? .95 : -.35, .43, outdoor ? 1.75 : -1.70).multiplyScalar(detailScale)
+      const offset = optical ? new Vector3(-.052, -.085, -.19)
+        : sensor ? new Vector3(.76,.18,-.34)
+        : new Vector3(target.x < 0 ? .35 : -.35, .22, outdoor ? 1.75 : -1.4)
+      offset.multiplyScalar(Math.min(detailScale, outdoor ? 3 : dimensions.width / 1.6))
       transition.current.reset(target.clone().add(offset), target)
     } else {
-      const { position, target } = roomView(command.view ?? 'overview', aspect)
+      const { position, target } = roomView(command.view ?? 'overview', aspect, dimensions)
       transition.current.reset(position, target)
     }
     invalidate()
-  }, [command, aspect, invalidate])
+  }, [command, aspect, dimensions, invalidate])
 
   useFrame((_, elapsed) => {
     const orbit = controls.current
@@ -142,8 +150,8 @@ export default function CameraRig({
       enabled={touchNavigationEnabled}
       enableDamping={!reducedMotion}
       dampingFactor={0.085}
-      minDistance={cameraSettings.focus_distance_min_m ?? 1.1}
-      maxDistance={Math.max(24, snapshot.simulation.room_dimensions.outdoor_depth_m * 3)}
+      minDistance={command.focus ? .115 : cameraSettings.focus_distance_min_m ?? 1.1}
+      maxDistance={Math.max(24, dimensions.length * 9, dimensions.width * 9, dimensions.height * 14)}
       minPolarAngle={Math.PI * 8 / 180}
       maxPolarAngle={Math.PI * 0.94}
       screenSpacePanning

@@ -66,7 +66,11 @@ class HttpAirCheckBackend:
 
     def send_measurement(self, payload: MeasurementPayload | DeviceTelemetryPayload) -> BackendForecast | None:
         endpoint = f"{self.routes.backend_url}/api/v1/telemetry" if isinstance(payload, DeviceTelemetryPayload) else self.routes.measurements
-        response = self._request("POST", endpoint, payload.to_mapping())
+        body = payload.to_mapping()
+        if isinstance(payload, DeviceTelemetryPayload) and payload.room:
+            body['simulation_room'] = payload.room
+        response = self._request("POST", endpoint, body)
+        self.room_profile = response.get("room_profile")
         data = response.get("data")
         if not isinstance(data, dict) or "prediction" not in data:
             raise BackendProtocolError("measurement response must contain data.prediction")

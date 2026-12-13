@@ -2,7 +2,7 @@
 from datetime import timedelta
 from feature_schema import FeatureError, build_training_rows, flatten_measurement
 
-def dataset_readiness(records, source, horizon_minutes=15):
+def clean_measurements(records, source):
     valid, rejected, duplicates = [], 0, 0
     seen = set()
     for record in records:
@@ -16,6 +16,10 @@ def dataset_readiness(records, source, horizon_minutes=15):
             seen.add(flat['timestamp']); valid.append(record)
         except (FeatureError, TypeError, ValueError):
             rejected += 1
+    return valid,rejected,duplicates
+
+def dataset_readiness(records, source, horizon_minutes=15):
+    valid,rejected,duplicates=clean_measurements(records,source)
     ordered = sorted((flatten_measurement(record) for record in valid), key=lambda item: item['timestamp'])
     hours = (ordered[-1]['timestamp'] - ordered[0]['timestamp']).total_seconds() / 3600 if ordered else 0
     gaps = sum(b['timestamp'] - a['timestamp'] > timedelta(minutes=2) for a, b in zip(ordered, ordered[1:]))

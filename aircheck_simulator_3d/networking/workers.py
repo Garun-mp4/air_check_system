@@ -53,6 +53,7 @@ class AcknowledgementAccepted:
 class TelemetryAccepted:
     forecast: BackendForecast | None
     accepted_at: str
+    profile: dict | None = None
 
 
 NetworkEvent = BackendStatusUpdate | CommandReceived | AcknowledgementAccepted | TelemetryAccepted
@@ -321,6 +322,7 @@ class NetworkIntegration:
                             TelemetryAccepted(
                                 forecast,
                                 datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                                getattr(self._backend, "room_profile", None),
                             )
                         )
 

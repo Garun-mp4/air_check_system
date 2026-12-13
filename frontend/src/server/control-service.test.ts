@@ -51,6 +51,19 @@ function prediction(predictedCo2: number): Prediction {
 }
 
 describe('climate control service', () => {
+  it('requires two consecutive physical warnings in one room before early ventilation', async()=>{
+    const repository=new MemoryRepository()
+    const service=new ControlService(repository,config)
+    const point=measurement(740)
+    point.room={deviceId:'room-01',profileId:'small',at:point.timestamp.toISOString(),people:4,actualPeople:4,
+      name:'Office',volumeM3:24,flowM3h:7.2,outdoorCo2:420,generationLph:18,windowPercent:0,speed:1,
+      source:'manual',cameraAt:null,cameraStatus:'offline',cameraPeople:null,confidence:null,cameraConfidence:null}
+    expect(await service.reconcile(point,null)).toEqual([])
+    await repository.createMeasurement({...point,timestamp:new Date(point.timestamp.getTime()-5000)})
+    const commands=await service.reconcile(point,null)
+    expect(commands).toHaveLength(3)
+    expect(commands[0].reason).toContain('24 м³')
+  })
   it('queues a manual actuator command once while it remains pending', async () => {
     const repository = new MemoryRepository()
     const service = new ControlService(repository, config)

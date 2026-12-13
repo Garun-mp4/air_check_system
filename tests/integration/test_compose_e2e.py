@@ -114,6 +114,8 @@ class IsolatedComposeStack:
         )
         self.override_file.write_text(
             """services:
+  migrations:
+    env_file: !override []
   https-proxy:
     ports: !override
       - "127.0.0.1:${E2E_HTTP_PORT}:80"
@@ -329,6 +331,14 @@ def e2e_stack(request: pytest.FixtureRequest) -> IsolatedComposeStack:
         timeout=180,
     )
     stack.seed_training_history()
+    # These synthetic rows belong to the same test room as the first live packet.
+    # An untagged legacy history is deliberately isolated from the new segment.
+    stack.compose("exec", "-T", "postgres", "sh", "-ec",
+                  'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
+                  input_text="""UPDATE measurements SET room=jsonb_build_object(
+                    'profileId','reference','speed',1,'volumeM3',48,'flowM3h',14.4,
+                    'outdoorCo2',420,'generationLph',18,'people',1,'actualPeople',1)
+                    WHERE data_source='simulator';""")
     stack.compose(
         "run",
         "--rm",
@@ -391,7 +401,7 @@ def test_web_simulator_publishes_telemetry_and_real_ml_forecast(e2e_stack: Isola
     prediction = _wait_for(latest_prediction, "a forecast produced by the trained ML service", timeout=30)
     assert isinstance(prediction["predicted_co2_15min"], (int, float))
     assert prediction["predicted_co2_15min"] >= 0
-    assert prediction["model_name"]
+    assert prediction["model_name"] and prediction["model_name"] != "room_balance"
 
     snapshot = _wait_for(
         lambda: (

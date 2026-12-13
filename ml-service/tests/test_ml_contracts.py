@@ -13,7 +13,7 @@ import joblib
 import pytest
 
 import app as ml_app
-import modeling
+import forecast_models
 import predict as predict_module
 from feature_schema import (
     FEATURE_NAMES,
@@ -208,6 +208,10 @@ def test_training_features_ignore_measurements_after_the_current_timestamp():
 def test_training_split_fits_only_the_oldest_rows_and_evaluates_the_newest(
     tmp_path, monkeypatch
 ):
+    from sklearn.pipeline import make_pipeline
+    import modeling
+    monkeypatch.setattr(modeling.pickle, "dumps", lambda model: b"mock")
+    monkeypatch.setattr(modeling.joblib, "dump", lambda _artifact,_path: None)
     class RecordingRegressor:
         def __init__(self, name: str):
             self.name = name
@@ -235,9 +239,9 @@ def test_training_split_fits_only_the_oldest_rows_and_evaluates_the_newest(
 
         return create
 
-    monkeypatch.setattr(modeling, "LinearRegression", make_regressor("linear_regression"))
-    monkeypatch.setattr(modeling, "RandomForestRegressor", make_regressor("random_forest"))
-    monkeypatch.setattr(modeling.joblib, "dump", lambda _artifact, _path: None)
+    monkeypatch.setattr(forecast_models, "LinearRegression", make_regressor("linear_regression"))
+    monkeypatch.setattr(forecast_models, "RandomForestRegressor", make_regressor("random_forest"))
+    monkeypatch.setattr(forecast_models, "make_pipeline", lambda *steps: steps[-1] if isinstance(steps[-1], RecordingRegressor) else make_pipeline(*steps))
 
     start = datetime(2026, 9, 6, tzinfo=timezone.utc)
     rows = []
@@ -277,7 +281,7 @@ def test_trained_artifact_round_trips_schema_metrics_and_model_version(tmp_path)
     metrics = json.loads((tmp_path / "training_metrics.json").read_text(encoding="utf-8"))
     prediction = Predictor(tmp_path / "model.joblib").predict(prediction_payload())
 
-    assert artifact["feature_names"] == EXPECTED_FEATURE_NAMES
+    assert artifact["feature_names"][:11] == EXPECTED_FEATURE_NAMES
     assert artifact["model_name"] == report["selected_model"]
     assert artifact["model_version"] == "2.4"
     assert artifact["training_rows"] == report["train_rows"]
@@ -286,11 +290,11 @@ def test_trained_artifact_round_trips_schema_metrics_and_model_version(tmp_path)
     assert report["train_rows"] + report["purged_rows"] == int(len(rows) * 0.8)
     assert report["train_last_target"] < report["test_start"]
     assert metrics == report
-    assert set(metrics["models"]) == {"linear_regression", "random_forest"}
+    assert set(metrics["models"]) > {"linear_regression", "random_forest"}
     assert all(
         value >= 0
         for model_metrics in metrics["models"].values()
-        for value in model_metrics.values()
+        for value in (model_metrics["mae"], model_metrics["rmse"])
     )
     assert set(prediction) == {"predicted_co2_15min", "predicted_co2", "horizon_minutes", "data_source", "schema_version", "model", "model_version"}
     assert math.isfinite(prediction["predicted_co2_15min"])

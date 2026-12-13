@@ -1,3 +1,4 @@
+import {roomForecast,riskReason} from '../lib/room'
 import type { OutdoorSafety } from './outdoor-policy'
 import type {
   Measurement,
@@ -27,6 +28,7 @@ export function evaluateRecommendation(
   thresholds: RecommendationThresholds,
 ): RecommendationDraft {
   const currentCo2 = measurement.indoor.co2
+  const physical=roomForecast(measurement)
   const predictedCo2 = predictionValue(prediction)
   const horizon = prediction && typeof prediction === 'object'
     ? Math.round((prediction.targetTime.getTime() - (prediction.sourceTimestamp ?? measurement.timestamp).getTime()) / 60000)
@@ -66,6 +68,12 @@ export function evaluateRecommendation(
         thresholds.critical +
         ' ppm.',
     }
+  }
+
+  if (physical!==null && physical>=thresholds.critical && measurement.room){
+    return { type:measurement.windowOpen?'ventilating':'monitor',
+      message:measurement.windowOpen?'Следите за снижением CO₂':'Возможен быстрый рост CO₂',
+      durationMinutes:null,reason:riskReason(measurement.room,physical) }
   }
 
   if (predictedCo2 !== null && predictedCo2 >= thresholds.critical) {

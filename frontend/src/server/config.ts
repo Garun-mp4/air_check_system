@@ -71,7 +71,7 @@ export function getConfig(): AppConfig {
     mlServiceUrl: (process.env.ML_SERVICE_URL ?? 'http://localhost:8000').replace(/\/+$/, ''),
     historyLimit: Math.min(5000, Math.floor(readNumber('HISTORY_LIMIT', 5000, 1))),
     mlHistoryLimit: Math.floor(readNumber('ML_HISTORY_LIMIT', 200, 1)),
-    dataRetentionHours: Math.floor(readNumber('DATA_RETENTION_HOURS', 24, 1)),
+    dataRetentionHours: Math.floor(readNumber('DATA_RETENTION_HOURS', 48, 1)),
     mlRequestTimeoutMs: Math.floor(readNumber('ML_REQUEST_TIMEOUT_MS', 5000, 100)),
     co2NormalThreshold: normal,
     co2CriticalThreshold: critical,

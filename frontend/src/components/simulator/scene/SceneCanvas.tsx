@@ -5,6 +5,12 @@ import { useFrame } from '@react-three/fiber'
 import { Suspense, useEffect, useRef } from 'react'
 import { ACESFilmicToneMapping } from 'three'
 import type { SimulatorSnapshot, CutawayMode, VisualizationMode } from '../types'
+import type { RefObject } from 'react'
+import Capture, { type CaptureFrame } from './Capture'
+import { reference, type Dimensions } from './roomLayout'
+import type { Layout } from './arrangePeople'
+import People from './People'
+import OccupancyCamera from './OccupancyCamera'
 import Airflow from './Airflow'
 import CameraRig, { type CameraCommand } from './CameraRig'
 import CadRoom, { type CadAnchors, type Point } from './CadRoom'
@@ -13,6 +19,7 @@ const noop = () => undefined
 
 export default function SceneCanvas({
   snapshot,
+  size = reference, angle = 28, layout = 'rows', capture, cameraCount = null, online = false,
   mode,
   cutaway,
   selectedId,
@@ -29,6 +36,12 @@ export default function SceneCanvas({
   onSceneError = noop,
 }: {
   snapshot: SimulatorSnapshot
+  size?: Dimensions
+  angle?: number
+  layout?: Layout
+  capture?: RefObject<CaptureFrame|null>
+  cameraCount?: number|null
+  online?: boolean
   mode: VisualizationMode
   cutaway: CutawayMode
   selectedId: string | null
@@ -68,11 +81,14 @@ export default function SceneCanvas({
           <directionalLight position={[-5, 9, -6]} intensity={2.25} color="#fff7ed" />
           <directionalLight position={[6, 4, 8]} intensity={1.15} color="#edf5ff" />
           <Suspense fallback={null}>
-            <CadRoom snapshot={snapshot} cutaway={cutaway} mode={mode} selectedId={selectedId} onSelect={onSelect} onAnchors={onAnchors} onClearSelection={onClearSelection} />
-            {mode === 'airflow' ? <Airflow snapshot={snapshot} visible /> : null}
+            <OccupancyCamera size={size} mode={mode} angle={angle} online={online} count={cameraCount} onSelect={onSelect} />
+            {snapshot.mode !== 'real' && <People size={size} count={snapshot.simulation.occupancy ?? 0} layout={layout} />}
+            {capture && <Capture target={capture} size={size} angle={angle}/>}
+            <CadRoom size={size} snapshot={snapshot} cutaway={cutaway} mode={mode} selectedId={selectedId} onSelect={onSelect} onAnchors={onAnchors} onClearSelection={onClearSelection} />
+            {mode === 'airflow' ? <Airflow size={size} snapshot={snapshot} visible /> : null}
             <FirstFrameSignal onFirstFrame={onFirstFrame} />
           </Suspense>
-          <CameraRig snapshot={snapshot} command={cameraCommand} touchNavigationEnabled={!touchDevice || touchCameraMode} />
+          <CameraRig dimensions={size} snapshot={snapshot} command={cameraCommand} touchNavigationEnabled={!touchDevice || touchCameraMode} />
         </Canvas>
       </SceneStartupBoundary>
     </div>

@@ -1,0 +1,20 @@
+name: AirCheck local vision
+on:
+  push:
+    paths: ['vision/**', '.github/workflows/vision.yml']
+  pull_request:
+    paths: ['vision/**', '.github/workflows/vision.yml']
+permissions:
+  contents: read
+jobs:
+  vision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r vision/requirements.txt pytest httpx
+      - run: python vision/model.py
+      - run: python -m pytest vision -q

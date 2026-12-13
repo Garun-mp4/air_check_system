@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 import sys
 import time
@@ -11,7 +12,7 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from feature_schema import FEATURE_NAMES, build_training_rows
+from feature_schema import SERVER_NAMES, build_training_rows, server_matrix
 from jobs import ModelJobs
 
 
@@ -47,16 +48,19 @@ def read_measurements(path: str | Path) -> list[dict[str, Any]]:
 def save_dataset(rows: list[dict[str, Any]], path: str | Path) -> None:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    fieldnames = ["timestamp", *FEATURE_NAMES, "co2_after_15min"]
+    fieldnames = ["timestamp", *SERVER_NAMES, "target_timestamp","horizon_minutes","target_co2"]
+    matrix,_=server_matrix(rows,rows[0]["horizon_minutes"] if rows else 15)
     with destination.open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=fieldnames)
         writer.writeheader()
-        for row in rows:
+        for row, vector in zip(rows,matrix):
             writer.writerow(
                 {
                     "timestamp": row["timestamp"].isoformat(),
-                    **row["features"],
-                    "co2_after_15min": row["co2_after_15min"],
+                    **{k:v if math.isfinite(v) else "" for k,v in zip(SERVER_NAMES,vector)},
+                    "target_timestamp":row["target_timestamp"].isoformat(),
+                    "horizon_minutes":row["horizon_minutes"],
+                    "target_co2":row["target_co2"],
                 }
             )
 

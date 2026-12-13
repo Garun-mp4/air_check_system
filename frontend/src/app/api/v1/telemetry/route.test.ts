@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+vi.mock('../../../../server/room',()=>({roomProfiles:async()=>[], projectRoom:vi.fn()}))
 const mocks = vi.hoisted(() => ({ ingest: vi.fn(), latest: vi.fn() }))
 vi.mock('../../../../server/api', async importOriginal => {
   const actual = await importOriginal<typeof import('../../../../server/api')>()
@@ -26,7 +27,7 @@ describe('HTTP device telemetry', () => {
     const archived=request(JSON.stringify(frameFixture())); archived.headers.set('x-aircheck-delivery','archive')
     mocks.ingest.mockResolvedValue({ record: { id: 7, received_at: new Date(now).toISOString() }, duplicate: false, current: false, measurementId: null })
     expect((await POST(archived)).status).toBe(201)
-    expect(mocks.ingest).toHaveBeenCalledWith(frameFixture(),'archive')
+    expect(mocks.ingest).toHaveBeenCalledWith(frameFixture(),'archive',undefined)
     mocks.ingest.mockClear()
     const invalid=request(JSON.stringify(frameFixture())); invalid.headers.set('x-aircheck-delivery','other')
     expect((await POST(invalid)).status).toBe(400); expect(mocks.ingest).not.toHaveBeenCalled()

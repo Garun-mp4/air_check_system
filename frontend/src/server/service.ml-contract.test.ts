@@ -52,6 +52,17 @@ afterEach(() => {
 })
 
 describe('ML service persistence and API serialization boundary', () => {
+  it('distinguishes a physical cold-start estimate from ML and rejects a stale outside sample',async()=>{
+    const now=new Date(Date.now()-20000)
+    const service=new AirQualityService(new MemoryRepository(),{predict:vi.fn()},config)
+    const input=inputAt(now,650)
+    input.outdoorSampledAt=now
+    input.room={profileId:'r',deviceId:'d',name:'test',people:2,actualPeople:2,cameraPeople:null,cameraAt:null,
+      cameraConfidence:null,cameraStatus:'offline',source:'simulation',confidence:null,volumeM3:48,flowM3h:0,
+      generationLph:18,outdoorCo2:420,speed:1,windowPercent:0,at:now.toISOString()}
+    expect((await service.ingest(input)).prediction).toMatchObject({modelName:'room_balance',predictedCo2:837.5})
+    expect((await service.ingest({...input,timestamp:new Date(+now+20000)})).prediction).toBeNull()
+  })
   it('stores an explicit 20 minute target and never labels its value as a 15 minute forecast', async () => {
     const repository = new MemoryRepository()
     const now = await seedSufficientHistory(repository)

@@ -5,11 +5,12 @@ import type { DataSource } from '../server/types'
 import { formatTimestamp, formatValue } from '../lib/format'
 import { Icon } from './Icon'
 import { getLoginHref } from '../lib/auth-navigation'
+import RoomPanel from './RoomPanel'
 import ModelPanel from './ModelPanel'
 import NotificationPanel from './NotificationPanel'
 import InstallationHealth from './InstallationHealth'
 import OutdoorPolicyPanel from './OutdoorPolicyPanel'
-export type SettingsTab = 'automation' | 'thresholds' | 'technical' | 'model' | 'notifications' | 'hardware'
+export type SettingsTab = 'room' | 'automation' | 'thresholds' | 'technical' | 'model' | 'notifications' | 'hardware'
 function SettingsFact({
   icon,
   label,
@@ -388,10 +389,10 @@ export function SettingsPanel({
 
         <div className="settings-tabs" onClickCapture={event=>{
           if (!outsideDirty || !(event.target instanceof Element) || !event.target.closest('button[aria-selected=false]')) return
-          if (!window.confirm('Покинуть вкладку и потерять изменения правил наружного воздуха?')) {
+          if (!window.confirm('Покинуть вкладку и потерять несохранённые изменения?')) {
             event.preventDefault()
             event.stopPropagation()
-          }
+          } else setOutsideDirty(false)
         }} role="tablist" aria-label="Разделы настроек">
           <button
             className={'settings-tab ' + (tab === 'automation' ? 'is-active' : '')}
@@ -415,10 +416,10 @@ export function SettingsPanel({
           >
             Пороги и сигналы
           </button>
-          {(['notifications','model','hardware'] as const).map(key => (
+          {(['room','notifications','model','hardware'] as const).map(key => (
             <button type="button" key={key} className={'settings-tab ' + (tab === key ? 'is-active' : '')} role="tab" id={'settings-tab-' + key}
               aria-controls={'settings-panel-' + key} aria-selected={tab === key} onClick={() => onTabChange(key)}>
-              {{notifications:'Уведомления', model:'Модель CO₂', hardware:'Оборудование'}[key]}
+              {{room:'Помещение',notifications:'Уведомления', model:'Модель CO₂', hardware:'Оборудование'}[key]}
             </button>
           ))}
           <button
@@ -438,9 +439,9 @@ export function SettingsPanel({
           <div className="settings-feedback settings-feedback-error" role="alert">{settingsError}</div>
         ) : null}
 
-        {tab === 'model' || tab === 'notifications' || tab === 'hardware' ? (
+        {tab === 'room' || tab === 'model' || tab === 'notifications' || tab === 'hardware' ? (
           <section className="settings-panel" id={'settings-panel-' + tab} role="tabpanel" aria-labelledby={'settings-tab-' + tab}>
-            {tab === 'model' ? <ModelPanel canTrain={canTrain} /> : tab === 'notifications' ? <NotificationPanel canManage={canTrain} /> : <InstallationHealth controls={controls} />}
+            {tab === 'room' ? <RoomPanel onDirty={setOutsideDirty} canEdit={canEdit}/> : tab === 'model' ? <ModelPanel canTrain={canTrain} /> : tab === 'notifications' ? <NotificationPanel canManage={canTrain} /> : <InstallationHealth controls={controls} />}
           </section>
         ) : tab === 'technical' ? (
           <div

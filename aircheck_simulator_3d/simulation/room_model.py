@@ -180,7 +180,7 @@ class RoomModel:
         internal_heat_w = physics.sensible_heat_w_per_person * state.environment.occupancy
         equilibrium = state.outdoor.temperature_c + internal_heat_w / total_conductance
         attenuation = math.exp(
-            -total_conductance * delta_seconds / physics.thermal_capacity_j_k
+            -total_conductance * delta_seconds / (physics.thermal_capacity_j_k * state.room_volume_m3 / 48.0)
         )
         return min(
             max(
@@ -303,9 +303,8 @@ def _integrate_mixed_concentration(
     """Exact solution for dC/dt = source + loss * (outdoor - C)."""
     if loss_rate_per_second <= 0:
         return current + source_rate_per_second * delta_seconds
-    attenuation = math.exp(-loss_rate_per_second * delta_seconds)
-    equilibrium = outdoor + source_rate_per_second / loss_rate_per_second
-    return equilibrium + (current - equilibrium) * attenuation
+    slope = source_rate_per_second + loss_rate_per_second * (outdoor - current)
+    return current + slope * (-math.expm1(-loss_rate_per_second * delta_seconds) / loss_rate_per_second)
 
 
 def _require_finite(name: str, value: float) -> None:
